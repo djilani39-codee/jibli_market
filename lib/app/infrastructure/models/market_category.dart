@@ -1,0 +1,46 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter/cupertino.dart';
+
+import 'market.dart';
+
+class MarketCategory {
+  String? id;
+  String? _name;
+  String? _nameEn;
+  String? _nameAr;
+  String? description;
+  List<Market>? markets;
+
+  MarketCategory.fromJson(Map<String, dynamic> json) {
+    id = json['id'].toString();
+    _name = json['name'];
+    _nameEn = json['name_en'];
+    _nameAr = json['name_ar'];
+    description = json['description'];
+    markets = json['markets'] != null && (json['markets'] as List).isNotEmpty
+        ? List.from(json['markets'] as Iterable)
+            .map((element) => Market.fromJSON(element))
+            .toSet()
+            .toList()
+        : [];
+  }
+
+  String name(BuildContext context) {
+    if (context.locale == const Locale('ar')) {
+      return _nameAr ?? _name!;
+    } else if (context.locale == const Locale('en')) {
+      return _nameEn ?? _name!;
+    } else {
+      return _name! ?? '';
+    }
+  }
+
+  String coverUrl (){
+    const start = '>';
+    const end = '<';
+    final startIndex = description!.indexOf(start);
+
+    final endIndex = description!.indexOf(end, startIndex + start.length);
+    return description!.substring(startIndex + start.length, endIndex);
+  }
+}

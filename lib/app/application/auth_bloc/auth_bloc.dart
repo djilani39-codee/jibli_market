@@ -1,0 +1,144 @@
+import 'package:easy_localization/easy_localization.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_cache_manager/flutter_cache_manager.dart';
+import 'package:google_sign_in/google_sign_in.dart';
+import 'package:injectable/injectable.dart';
+import 'package:market/app/infrastructure/models/user.dart';
+import 'package:market/app/infrastructure/repositories/auth_repository.dart';
+
+part 'auth_event.dart';
+part 'auth_state.dart';
+
+@injectable
+class AuthBloc extends Bloc<AuthEvent, AuthState> {
+  final AuthRepository _authRepository;
+  final GoogleSignIn _googleSignIn;
+
+  String? get email => _googleSignIn.currentUser?.email;
+
+  String? get name => _googleSignIn.currentUser?.displayName;
+
+  AuthBloc(
+    this._googleSignIn,
+    this._authRepository,
+  ) : super(UnAuthenticated()) {
+    on<SignInRequested>((event, emit) async {
+      if (await _googleSignIn.isSignedIn() ||
+          _googleSignIn.currentUser != null) {
+        await _googleSignIn.signOut();
+      }
+      GoogleSignInAccount? googleSignInAccount = await _googleSignIn.signIn();
+      if (googleSignInAccount != null) {
+        emit(Loading());
+        try {
+          final either = await _authRepository.signIn(
+              googleSignInAccount: googleSignInAccount);
+          either.fold(
+            (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+            (user) {
+              emit(Authenticated(user));
+            },
+          );
+        } catch (e) {
+          await DefaultCacheManager().emptyCache();
+          emit(UnAuthenticated());
+        }
+      } else {
+        await DefaultCacheManager().emptyCache();
+        emit(UnAuthenticated());
+      }
+    });
+
+    on<SignUpRequested>((event, emit) async {
+      emit(Loading());
+      if (event.phone.length != 10) {
+        emit(AuthError('الرجاء التثبت من رقم الهاتف'));
+        return;
+      }
+      try {
+        final either = await _authRepository.signUp(
+            googleSignInAccount: _googleSignIn.currentUser!,
+            phone: event.phone,
+            name: event.name);
+        either.fold(
+          (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+          (user) => emit(Authenticated(user)),
+        );
+      } catch (e) {
+        emit(UnAuthenticated());
+      }
+    });
+
+    on<SignOutRequested>((event, emit) async {
+      emit(Loading());
+
+      await _authRepository.signOut();
+      await DefaultCacheManager().emptyCache();
+      emit(UnAuthenticated());
+    });
+    on<OnUpdateProfile>((event, emit) async {
+      emit(Loading());
+      final either = await _authRepository.update(
+        name: event.name,
+        phone: event.phone,
+        points: event.points,
+      );
+      either.fold(
+        (failure) => emit(Authenticated(failure)),
+        (user) => emit(Updated(user)),
+      );
+    });
+    on<CheckSignedUser>((event, emit) async {
+      emit(Loading());
+      final logged = await _authRepository.isLogged();
+      if (logged) {
+        final either = await _authRepository.signInWithEmailAndPassword();
+        either.fold(
+          (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+          (user) => emit(Authenticated(user)),
+        );
+      } else {
+        await DefaultCacheManager().emptyCache();
+        emit(UnAuthenticated());
+      }
+    });
+  }
+}
+
+@injectable
+class OTPBloc extends Cubit<OTPState> {
+  OTPBloc(
+    this._authRepository,
+  ) : super(OTPInitial());
+  final AuthRepository _authRepository;
+
+  OtpResource? otp;
+
+  void sendOTP(String number) async {
+    if (state is SendingOTP) return;
+    emit(SendingOTP());
+    try {
+      final either = await _authRepository.sendOtp(
+        phone: number,
+      );
+      either.fold(
+        (failure) => emit(OTPError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+        (user) {
+          otp = user;
+          emit(OPTSent(user));
+        },
+      );
+    } catch (e) {
+      emit(OTPError('حصل خطا ما, الرجاء حاول مرة اخرى'));
+    }
+  }
+
+  verifyOTP(String code) {
+    // Simulate OTP verification
+    if (code == otp!.code) {
+      emit(OPTVerifyed());
+    } else {
+      emit(OTPError("invalid_otp".tr()));
+    }
+  }
+}
