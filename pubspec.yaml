@@ -1,7 +1,7 @@
 name: market
 description: A new Flutter project.
 publish_to: 'none'
-version: 4.8.6+83
+version: 4.8.6+85
 
 environment:
   sdk: '>=3.0.2 <4.0.0'
@@ -26,8 +26,8 @@ dependencies:
   scroll_to_index: ^3.0.1
   rect_getter: ^1.1.0
   flutter_fortune_wheel: ^1.3.0
-  carousel_slider: ^4.2.1
-  url_launcher: ^6.1.4
+  carousel_slider: ^5.0.0
+  url_launcher: ^6.2.4
   iconly:
   lottie:
 
@@ -65,18 +65,20 @@ dependencies:
   cupertino_icons: ^1.0.5
 
   #Firebase
-#  firebase_messaging: ^15.0.3
-#  firebase_core: ^3.2.0
-  firebase_messaging: ^14.6.4
-  firebase_core: ^2.15.0
+  firebase_messaging: ^15.0.3
+  firebase_core: ^3.2.0
+#  firebase_messaging: ^14.6.4
+#  firebase_core: ^2.15.0
 
   #Notification
-  flutter_local_notifications: ^13.0.0
+  flutter_local_notifications: ^15.0.0
+  rename_app: ^1.6.3
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
-
+  flutter_launcher_icons: ^0.14.3
+  #Code generator
   flutter_lints: ^2.0.1
   build_runner:
   freezed:
@@ -84,12 +86,12 @@ dev_dependencies:
 
 
 
-flutter_icons:
-  image_path: "assets/img/ic_launcher.png"
-  image_path_android: "assets/img/ic_launcher.png"
-  android: true
-  adaptive_icon_background: "assets/img/ic_launcher.png"
-  adaptive_icon_foreground: "assets/img/ic_launcher.png"
+#flutter_icons:
+#  image_path: "assets/img/ic_launcher.png"
+#  image_path_android: "assets/img/ic_launcher.png"
+#  android: true
+#  adaptive_icon_background: "assets/img/ic_launcher.png"
+#  adaptive_icon_foreground: "assets/img/ic_launcher.png"
 
 flutter:
   uses-material-design: true
