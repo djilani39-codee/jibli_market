@@ -63,5 +63,7 @@
     	</dict>
     </array>
     <!-- End of the Google Sign-in Section -->
+    <key>NSLocationWhenInUseUsageDescription</key>
+    <string>We need access to your location to get the nearest restaurants available to you.</string>
 </dict>
 </plist>
