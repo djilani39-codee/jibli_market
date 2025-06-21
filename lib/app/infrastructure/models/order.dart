@@ -32,7 +32,7 @@ class Order {
     orderStatus = jsonMap['order_status'] != null
         ? OrderStatus.fromJSON(jsonMap['order_status'])
         : OrderStatus.fromJSON({});
-    dateTime = DateTime.parse(jsonMap['updated_at']);
+    dateTime =  jsonMap['updated_at'] != null ? DateTime.parse(jsonMap['updated_at']): null;
     user = jsonMap['user'] != null
         ? User.fromJSON(jsonMap['user'])
         : User.fromJSON({});
@@ -64,5 +64,25 @@ class Order {
       map["delivery_address_id"] = deliveryAddress?.id;
     }
     return map;
+  }
+}
+
+class OrderResponse {
+  List<Order>? data;
+  final bool? success;
+  final bool more;
+
+  OrderResponse({this.data, this.more = false, this.success});
+
+  factory OrderResponse.fromJSON(Map<String, dynamic> jsonMap) {
+    return OrderResponse(
+      data: jsonMap['data'] != null
+          ? List.from(jsonMap['data'])
+              .map((element) => Order.fromJSON(element))
+              .toList()
+          : [],
+      more: jsonMap['more'] ?? false,
+      success: jsonMap['success'] ?? false,
+    );
   }
 }

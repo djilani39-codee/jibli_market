@@ -47,7 +47,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     ));
   }
 
-  void checkCart(Product product) {
+  void checkCart(Offer product) {
     if (state.products.isNotEmpty) {
       if (state.products.first.product!.market!.id! != product.market!.id!) {
         state.products.clear();
@@ -84,7 +84,7 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     ));
   }
 
-  bool isProductInCart(Product product) {
+  bool isProductInCart(Offer product) {
     int index = state.products
         .indexWhere((element) => element.product!.id! == product.id!);
     if (index == -1) {
@@ -133,6 +133,6 @@ class CartBloc extends Bloc<CartEvent, CartState> {
     return optionsPrice;
   }
 
-  ProductOrder productOrder(Product product) => state.products
+  ProductOrder productOrder(Offer product) => state.products
       .singleWhere((element) => element.product!.id! == product.id!);
 }

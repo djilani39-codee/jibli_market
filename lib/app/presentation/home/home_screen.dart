@@ -5,9 +5,13 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconly/iconly.dart';
+import 'package:infinite_scroll_pagination/infinite_scroll_pagination.dart';
 import 'package:market/app/application/auth_bloc/auth_bloc.dart';
 import 'package:market/app/application/market_categories_bloc/market_category_bloc.dart';
+import 'package:market/app/application/order_cubit/order_cubit.dart';
 import 'package:market/app/application/settings_bloc/settings_bloc.dart';
+import 'package:market/app/infrastructure/models/order.dart';
+import 'package:market/app/infrastructure/repositories/order_repository.dart';
 import 'package:market/app/presentation/home/tabs/markets/markets_tab.dart';
 import 'package:market/app/presentation/home/tabs/orders/orders_tab.dart';
 import 'package:market/app/presentation/home/tabs/profile/profile_tab.dart';
@@ -38,6 +42,9 @@ class _HomeScreenState extends State<HomeScreen>
   int _tabIndex = 1;
 
   int get tabIndex => _tabIndex;
+  final cubit = OrderCubit(getIt<OrderRepository>());
+  late PagingController<int, Order> pagingController =
+      PagingController(firstPageKey: 1);
 
   set tabIndex(int v) {
     _tabIndex = v;
@@ -46,24 +53,24 @@ class _HomeScreenState extends State<HomeScreen>
 
   late PageController pageController;
 
-  MarketBloc get _marketBloc => context.read<MarketBloc>();
+  // MarketBloc get _marketBloc => context.read<MarketBloc>();
 
   MarketCategoryBloc get _marketCategoryBloc =>
       context.read<MarketCategoryBloc>();
 
-  OrderBloc get _orderBloc => context.read<OrderBloc>();
+  // OrderBloc get _orderBloc => context.read<OrderBloc>();
 
-  OfferBloc get _offerBloc => context.read<OfferBloc>();
+  // OfferBloc get _offerBloc => context.read<OfferBloc>();
 
   SettingsBloc get _settingsBloc => context.read<SettingsBloc>();
 
   @override
   void initState() {
     pageController = PageController(initialPage: _tabIndex);
-    _marketBloc.add(OnFetchMarketsRequested());
+    // _marketBloc.add(OnFetchMarketsRequested());
     _marketCategoryBloc.add(GetCategoriesList());
-    _orderBloc.add(OnGetAllOrdersRequested());
-    _offerBloc.add(GetAllOffers());
+    // _orderBloc.add(OnGetAllOrdersRequested());
+    // _offerBloc.add(GetAllOffers());
     _settingsBloc.add(GetSettingsRequested());
     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
       getIt<SettingsRepository>().wheelState.addListener(() {
@@ -83,6 +90,11 @@ class _HomeScreenState extends State<HomeScreen>
         }
       });
     });
+    pagingController.addPageRequestListener(
+      (pageKey) {
+        cubit.getOrders(pageKey);
+      },
+    );
     super.initState();
   }
 
@@ -133,7 +145,7 @@ class _HomeScreenState extends State<HomeScreen>
                                 .value!
                                 .points);
                       }
-                      return SizedBox.shrink();
+                      return const SizedBox.shrink();
                     },
                   ),
                 ],
@@ -159,7 +171,7 @@ class _HomeScreenState extends State<HomeScreen>
               : '${user.address ?? "0"} نقطة ',
           style: TextStyles.caption.copyWith(color: scheme.primary),
         ),
-        Text('/${points}',
+        Text('/$points',
             style: TextStyles.caption.copyWith(
               color: scheme.primary,
               fontWeight: FontWeight.w600,
@@ -219,80 +231,85 @@ class _HomeScreenState extends State<HomeScreen>
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      extendBody: true,
-      appBar: appBar,
-      bottomNavigationBar: Directionality(
-        textDirection: ui.TextDirection.ltr,
-        child: CircleNavBar(
-          activeIcons: const [
-            Icon(
-              IconlyBold.bag_2,
-              color: Colors.white,
-            ),
-            Icon(
-              IconlyBold.home,
-              color: Colors.white,
-            ),
-            Icon(
-              IconlyBold.profile,
-              color: Colors.white,
-            ),
-          ],
-          inactiveIcons: const [
-            Icon(
-              IconlyLight.bag_2,
-              color: Colors.white,
-            ),
-            Icon(
-              IconlyLight.home,
-              color: Colors.white,
-            ),
-            Icon(
-              IconlyLight.profile,
-              color: Colors.white,
-            ),
-          ],
-          color: Theme.of(context).primaryColor,
-          shadowColor: Theme.of(context).primaryColor,
-          height: 60,
-          circleWidth: 60,
-          activeIndex: tabIndex,
-          onTap: (index) {
-            tabIndex = index;
-            pageController.jumpToPage(tabIndex);
-          },
-          elevation: 0,
+    return BlocProvider.value(
+      value: cubit,
+      child: Scaffold(
+        extendBody: true,
+        appBar: appBar,
+        bottomNavigationBar: Directionality(
+          textDirection: ui.TextDirection.ltr,
+          child: CircleNavBar(
+            activeIcons: const [
+              Icon(
+                IconlyBold.bag_2,
+                color: Colors.white,
+              ),
+              Icon(
+                IconlyBold.home,
+                color: Colors.white,
+              ),
+              Icon(
+                IconlyBold.profile,
+                color: Colors.white,
+              ),
+            ],
+            inactiveIcons: const [
+              Icon(
+                IconlyLight.bag_2,
+                color: Colors.white,
+              ),
+              Icon(
+                IconlyLight.home,
+                color: Colors.white,
+              ),
+              Icon(
+                IconlyLight.profile,
+                color: Colors.white,
+              ),
+            ],
+            color: Theme.of(context).primaryColor,
+            shadowColor: Theme.of(context).primaryColor,
+            height: 60,
+            circleWidth: 60,
+            activeIndex: tabIndex,
+            onTap: (index) {
+              tabIndex = index;
+              pageController.jumpToPage(tabIndex);
+            },
+            elevation: 0,
+          ),
         ),
-      ),
-      body: PageView(
-        controller: pageController,
-        onPageChanged: (v) {
-          tabIndex = v;
-        },
-        children: const [
-          OrderTab(),
-          MarketsTab(),
-          ProfileTab(),
-        ],
-      ),
-      floatingActionButton: ValueListenableBuilder(
-        valueListenable: getIt<SettingsRepository>().phoneNumber,
-        builder: (context, value, _) {
-          return value != null
-              ? FloatingActionButton(
-                  onPressed: () {
-                    _makePhoneCall(
-                        getIt<SettingsRepository>().phoneNumber.value!);
-                  },
-                  backgroundColor: scheme.primary,
-                  tooltip: 'call_us'.tr(),
-                  enableFeedback: true,
-                  splashColor: Theme.of(context).primaryColor,
-                  child: const Icon(IconlyBroken.call),
-                )
-              : SizedBox.shrink();
-        },
+        body: PageView(
+          controller: pageController,
+          onPageChanged: (v) {
+            tabIndex = v;
+          },
+          children: [
+            OrderTab(
+              pagingController: pagingController,
+            ),
+            const MarketsTab(),
+            const ProfileTab(),
+          ],
+        ),
+        floatingActionButton: ValueListenableBuilder(
+          valueListenable: getIt<SettingsRepository>().phoneNumber,
+          builder: (context, value, _) {
+            return value != null
+                ? FloatingActionButton(
+                    onPressed: () {
+                      _makePhoneCall(
+                          getIt<SettingsRepository>().phoneNumber.value!);
+                    },
+                    backgroundColor: scheme.primary,
+                    tooltip: 'call_us'.tr(),
+                    enableFeedback: true,
+                    splashColor: Theme.of(context).primaryColor,
+                    child: const Icon(IconlyBroken.call),
+                  )
+                : const SizedBox.shrink();
+          },
+        ),
       ),
     );
   }

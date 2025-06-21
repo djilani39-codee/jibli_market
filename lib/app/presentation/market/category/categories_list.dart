@@ -118,36 +118,38 @@ class _CategoriesListState extends State<CategoriesList>
       ),
       bottomNavigationBar: BlocBuilder<CartBloc, CartState>(
         builder: (context, state) {
-          return Container(
-            width: context.width,
-            height: 55,
-            margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            padding: const EdgeInsets.symmetric(horizontal: 10),
-            decoration: BoxDecoration(
-                color: lightAccentColor,
-                borderRadius: BorderRadius.circular(50)),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceAround,
-              children: [
-                Text(
-                  'عرض الفاتورة',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 22,
-                      ),
-                ),
-                Text(
-                  '${state.totalCartPrice.toString()} دج ',
-                  style: Theme.of(context).textTheme.bodyLarge?.copyWith(
-                        color: Colors.white,
-                        fontWeight: FontWeight.w700,
-                        fontSize: 22,
-                      ),
-                ),
-              ],
-            ),
-          ).ripple(() => Navigator.pushNamed(context, CartScreen.route));
+          return SafeArea(
+            child: Container(
+              width: context.width,
+              height: 55,
+              margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              padding: const EdgeInsets.symmetric(horizontal: 10),
+              decoration: BoxDecoration(
+                  color: lightAccentColor,
+                  borderRadius: BorderRadius.circular(50)),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  Text(
+                    'عرض الفاتورة',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                        ),
+                  ),
+                  Text(
+                    '${state.totalCartPrice.toString()} دج ',
+                    style: Theme.of(context).textTheme.bodyLarge?.copyWith(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w700,
+                          fontSize: 22,
+                        ),
+                  ),
+                ],
+              ),
+            ).ripple(() => Navigator.pushNamed(context, CartScreen.route)),
+          );
         },
       ),
     );

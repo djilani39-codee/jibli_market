@@ -16,7 +16,7 @@ class MarketCategoryRepository {
 
   MarketCategoryRepository(this._marketCategoryRemoteDataSource);
 
-  Future<Either<Failure, List<MarketCategory>>> getMarketCategories() async {
+  Future<Either<Failure,ResponseMarketCategory>> getMarketCategories() async {
     try {
       final either = await getCurrentAddress();
       final address = either.fold(

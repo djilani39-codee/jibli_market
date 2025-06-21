@@ -42,7 +42,6 @@ class _ProfileTabState extends State<ProfileTab> {
         crossAxisAlignment: CrossAxisAlignment.center,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-
           ListTile(
             title: Text(
               'user_name'.tr(),
@@ -105,7 +104,9 @@ class _ProfileTabState extends State<ProfileTab> {
               context.read<AuthBloc>().add(SignOutRequested());
             },
           ),
-          const SizedBox(height: 50,),
+          const SizedBox(
+            height: 50,
+          ),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             crossAxisAlignment: CrossAxisAlignment.center,
@@ -126,6 +127,7 @@ class _ProfileTabState extends State<ProfileTab> {
                           : Colors.black87),
                 ),
               ),
+              const SizedBox(width: 5),
               ActionChip(
                 onPressed: () {
                   context.setLocale(const Locale('fr'));
@@ -142,6 +144,7 @@ class _ProfileTabState extends State<ProfileTab> {
                           : Colors.black87),
                 ),
               ),
+              const SizedBox(width: 5),
               ActionChip(
                 onPressed: () {
                   context.setLocale(const Locale('en'));

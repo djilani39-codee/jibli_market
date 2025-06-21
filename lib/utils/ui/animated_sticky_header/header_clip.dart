@@ -47,9 +47,10 @@ class HeaderClip extends StatelessWidget {
           ),
           Padding(
             padding: EdgeInsets.only(
-              top: MediaQuery.of(context).viewPadding.top + kToolbarHeight,
+              top:( MediaQuery.of(context).viewPadding.top + kToolbarHeight) - 20,
             ),
             child: Column(
+              mainAxisSize: MainAxisSize.min,
               children: [
                 const SizedBox(height: 4.0),
                 Text(

@@ -6,6 +6,8 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/models/market_category.dart';
+import 'package:market/app/infrastructure/models/user.dart';
+import 'package:market/config/constants/keys.dart';
 
 import '../../../../config/error/exceptions.dart';
 import '../../../../di/injector.dart';
@@ -18,9 +20,10 @@ class MarketCategoryRemoteDataSource {
   final http.Client _client;
 
   MarketCategoryRemoteDataSource(this._client, this._secureStorage);
+
   final FlutterSecureStorage _secureStorage;
 
-  Future<List<MarketCategory>> getCategories({Address? address}) async {
+  Future<ResponseMarketCategory> getCategories({Address? address}) async {
     final uri = Uri.https('foodwood.site', '/jibli/api/markets.php', {
       if (address != null)
         'coordinates': '${address.latitude},${address.longitude}',
@@ -37,9 +40,7 @@ class MarketCategoryRemoteDataSource {
       throw AppClosedException(res['message']);
     }
 
-    final parsed = json
-        .decode(utf8.decode(response.bodyBytes))['data']
-        .cast<Map<String, dynamic>>();
+    final parsed = json.decode(utf8.decode(response.bodyBytes));
     try {
       final wheelState = WheelState.formJson(
           json.decode(utf8.decode(response.bodyBytes))["wheel_of_fortune"]);
@@ -52,25 +53,23 @@ class MarketCategoryRemoteDataSource {
         print("error in wheel state");
       }
     }
-    List<MarketCategory> categories = parsed
-        .map<MarketCategory>((json) => MarketCategory.fromJson(json))
-        .toList();
-    return categories;
+
+    return ResponseMarketCategory.fromJson(parsed);
   }
 
-  // Future<void> saveWheelState(WheelState state) async {
-  //   await _secureStorage.write(
-  //     key: Keys.WheelPoints,
-  //     value: state.serialize(),
-  //     aOptions: const AndroidOptions(encryptedSharedPreferences: true),
-  //   );
-  // }
-  //
-  // Future<void> saveAdminPhone(String phone) async {
-  //   await _secureStorage.write(
-  //     key: Keys.AdminPhone,
-  //     value: phone,
-  //     aOptions: const AndroidOptions(encryptedSharedPreferences: true),
-  //   );
-  // }
+// Future<void> saveWheelState(WheelState state) async {
+//   await _secureStorage.write(
+//     key: Keys.WheelPoints,
+//     value: state.serialize(),
+//     aOptions: const AndroidOptions(encryptedSharedPreferences: true),
+//   );
+// }
+//
+// Future<void> saveAdminPhone(String phone) async {
+//   await _secureStorage.write(
+//     key: Keys.AdminPhone,
+//     value: phone,
+//     aOptions: const AndroidOptions(encryptedSharedPreferences: true),
+//   );
+// }
 }

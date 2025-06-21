@@ -7,7 +7,7 @@ class Keys {
   static const points = 'POINTS';
 
   /// represents the points of the wheel that the user should access so he can spin the wheel
-  // static const WheelPoints = 'WheelPoints';
-  // static const AdminPhone = 'AdminPhone';
+  static const WheelPoints = 'WheelPoints';
+  static const AdminPhone = 'AdminPhone';
   static const googleId = 'GOOGLE_ID';
 }

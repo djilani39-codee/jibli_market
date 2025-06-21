@@ -22,12 +22,12 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         )) {
     on<OnGetAllOrdersRequested>((event, emit) async {
       emit(state.copyWith(orderState: OrderStates.loading));
-      final either = await _orderRepository.getOrders();
+      final either = await _orderRepository.getOrders(0);
       either.fold(
         (failure) => emit(
             state.copyWith(orderState: OrderStates.error, msg: failure.cause)),
         (orders) => emit(state.copyWith(
-            orderState: OrderStates.loaded, orders: orders as List<o.Order>)),
+            orderState: OrderStates.loaded, orders: orders.data)),
       );
     });
     on<OnAddNewOrder>((event, emit) async {

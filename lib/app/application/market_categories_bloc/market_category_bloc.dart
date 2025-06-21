@@ -13,7 +13,7 @@ class MarketCategoryBloc
   final MarketCategoryRepository _categoryRepository;
 
   MarketCategoryBloc(this._categoryRepository)
-      : super(MarketCategoryState(MarketCategoryStatus.initial, [], null)) {
+      : super(MarketCategoryState(MarketCategoryStatus.initial, ResponseMarketCategory(data: [],offres: []), null)) {
     on<GetCategoriesList>((event, emit) async {
       emit(
           state.copyWith(state.categories, MarketCategoryStatus.loading, null));

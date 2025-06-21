@@ -44,7 +44,7 @@ class MarketsTab extends HookWidget {
   }
 
   Widget _buildCategoriesList(
-    List<MarketCategory> categories,
+    ResponseMarketCategory categories,
     Animation<double> scale,
     AnimationController animationController,
   ) {
@@ -52,11 +52,13 @@ class MarketsTab extends HookWidget {
       children: [
         SizeTransition(
           sizeFactor: scale,
-          child: const OffersSlider(),
+          child: OffersSlider(
+            offers: categories.offres ?? [],
+          ),
         ),
         Flexible(
           child: CategoriesList(
-            categories: categories,
+            categories: categories.data,
             animationController: animationController,
           ),
         ),
@@ -152,6 +154,7 @@ class _CategoriesListState extends State<CategoriesList>
           appBar: AppBar(
             flexibleSpace: TabBar(
               indicatorColor: Theme.of(context).primaryColor,
+              tabAlignment: TabAlignment.start,
               indicatorSize: TabBarIndicatorSize.label,
               indicatorWeight: 3,
               onTap: (value) => setState(() {
@@ -203,18 +206,25 @@ class _CategoriesListState extends State<CategoriesList>
 
                           return true;
                         },
-                        child: ListView.builder(
-                            itemCount: e.markets!.length,
-                            itemBuilder: (context, index) {
-                              var market = e.markets![index];
-                              return MarketTile(
-                                market: market,
-                                itemSize: Size(
-                                  context.width,
-                                  context.height / 9,
-                                ),
-                              );
-                            }),
+                        child: RefreshIndicator.adaptive(
+                          onRefresh: () async {
+                            context
+                                .read<MarketCategoryBloc>()
+                                .add(GetCategoriesList());
+                          },
+                          child: ListView.builder(
+                              itemCount: e.markets!.length,
+                              itemBuilder: (context, index) {
+                                var market = e.markets![index];
+                                return MarketTile(
+                                  market: market,
+                                  itemSize: Size(
+                                    context.width,
+                                    context.height / 9,
+                                  ),
+                                );
+                              }),
+                        ),
                       ))
                   .toList()),
         ));

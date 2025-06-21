@@ -10,6 +10,7 @@ import 'package:market/app/application/offer_bloc/offer_bloc.dart';
 import 'package:market/app/application/order_bloc/order_bloc.dart';
 import 'package:market/app/application/product_bloc/product_bloc.dart';
 import 'package:market/app/application/settings_bloc/settings_bloc.dart';
+import 'package:market/app/presentation/home/home_screen.dart';
 import 'package:market/di/injector.dart';
 
 import '../../../config/routes/app_router.dart';

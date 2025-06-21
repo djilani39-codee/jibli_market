@@ -24,10 +24,11 @@ class OrderRepository {
     this._orderRemoteDataSource,
   );
 
-  Future<Either<Failure, List>> getOrders() async {
+  Future<Either<Failure, order.OrderResponse>> getOrders(int page) async {
     final currentUser = await _authLocalDataSource.getSignedUser();
     try {
-      final orders = await _orderRemoteDataSource.getOrders(currentUser);
+      final orders =
+          await _orderRemoteDataSource.getOrders(currentUser, page: page);
       return Right(orders);
     } catch (e) {
       return Left(ServerFailure(e.toString()));

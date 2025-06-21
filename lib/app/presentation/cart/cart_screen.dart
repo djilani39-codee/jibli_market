@@ -401,49 +401,53 @@ class _CartScreenState extends State<CartScreen> {
         },
         builder: (context, orderState) {
           if (orderState.orderState == OrderStates.sending) {
-            return Stack(
-              alignment: Alignment.center,
-              children: [
-                Shimmer.fromColors(
-                  highlightColor: Colors.white,
-                  baseColor: Theme.of(context).primaryColor,
-                  child: Container(
-                    decoration: BoxDecoration(
-                      borderRadius: BorderRadius.circular(4),
-                      color: Colors.grey,
+            return SafeArea(
+              child: Stack(
+                alignment: Alignment.center,
+                children: [
+                  Shimmer.fromColors(
+                    highlightColor: Colors.white,
+                    baseColor: Theme.of(context).primaryColor,
+                    child: Container(
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(4),
+                        color: Colors.grey,
+                      ),
+                      height: 50,
+                      width: context.width - 20,
                     ),
-                    height: 50,
-                    width: context.width - 20,
                   ),
-                ),
-                Text(
-                  'adding_order'.tr(),
-                  style: const TextStyle(color: Colors.white),
-                )
-              ],
+                  Text(
+                    'adding_order'.tr(),
+                    style: const TextStyle(color: Colors.white),
+                  )
+                ],
+              ),
             );
           } else {
             return BlocBuilder<DeliveryFeeBloc, DeliveryState>(
               builder: (context, cartState) {
                 Reward? reward = discountBloc.state.reward;
-                return MButton(
-                    onTap: () {
-                      if (orderBloc.state.orderState != OrderStates.sending) {
-                        orderBloc.add(OnAddNewOrder(
-                          products,
-                          context.read<DeliveryFeeBloc>().address!,
-                          cartState.deliveryinfo!.deliveryFee.toDouble(),
-                          reward,
-                          noteController.text,
-                        ));
-                      }
-                    },
-                    activated: cartState.deliveryinfo != null &&
-                        cartState.deliveryinfo!.deliveryFee != -1 &&
-                        products.isNotEmpty &&
-                        cartState.locationState == DeliveryStates.loaded,
-                    text:
-                        '${'order_now'.tr()}  (${totalPrice + (cartState.deliveryinfo?.deliveryFee ?? 0)}دج)');
+                return SafeArea(
+                  child: MButton(
+                      onTap: () {
+                        if (orderBloc.state.orderState != OrderStates.sending) {
+                          orderBloc.add(OnAddNewOrder(
+                            products,
+                            context.read<DeliveryFeeBloc>().address!,
+                            cartState.deliveryinfo!.deliveryFee.toDouble(),
+                            reward,
+                            noteController.text,
+                          ));
+                        }
+                      },
+                      activated: cartState.deliveryinfo != null &&
+                          cartState.deliveryinfo!.deliveryFee != -1 &&
+                          products.isNotEmpty &&
+                          cartState.locationState == DeliveryStates.loaded,
+                      text:
+                          '${'order_now'.tr()}  (${totalPrice + (cartState.deliveryinfo?.deliveryFee ?? 0)}دج)'),
+                );
               },
             );
           }

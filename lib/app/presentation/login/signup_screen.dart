@@ -98,6 +98,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                             return "name_is_required".tr();
                           }
                         },
+                        onTapOutside: (_) => FocusScope.of(context).unfocus(),
                         decoration: InputDecoration(
                             hintText: 'full_name'.tr(),
                             errorStyle: const TextStyle(
@@ -120,7 +121,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 borderSide: BorderSide.none),
                             focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(
+                                borderSide: const BorderSide(
                                     color: Color(0xFFA41245), width: 1)),
                             errorBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
@@ -149,7 +150,9 @@ class _SignUpScreenState extends State<SignUpScreen> {
                               .hasMatch(value)) {
                             return "phone_number_must_start_with_06_05_07".tr();
                           }
+                          return null;
                         },
+                        onTapOutside: (_) => FocusScope.of(context).unfocus(),
                         keyboardType: TextInputType.number,
                         decoration: InputDecoration(
                             hintText: 'phone_number'.tr(),
@@ -173,7 +176,7 @@ class _SignUpScreenState extends State<SignUpScreen> {
                                 borderSide: BorderSide.none),
                             focusedBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),
-                                borderSide: BorderSide(
+                                borderSide: const BorderSide(
                                     color: Color(0xFFA41245), width: 1)),
                             errorBorder: OutlineInputBorder(
                                 borderRadius: BorderRadius.circular(10),

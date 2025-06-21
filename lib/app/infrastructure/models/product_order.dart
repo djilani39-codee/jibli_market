@@ -7,7 +7,7 @@ class ProductOrder {
   double? price;
   double? quantity;
   List<Option>? options;
-  Product? product;
+  Offer? product;
 
   DateTime? dateTime;
 
@@ -28,8 +28,8 @@ class ProductOrder {
       quantity =
           jsonMap['quantity'] != null ? jsonMap['quantity'].toDouble() : 0.0;
       product = jsonMap['product'] != null
-          ? Product.fromJSON(jsonMap['product'])
-          : Product.fromJSON({});
+          ? Offer.fromJSON(jsonMap['product'])
+          : Offer.fromJSON({});
       dateTime = DateTime.parse(jsonMap['updated_at']);
 
       options = jsonMap['options'] != null
@@ -41,7 +41,7 @@ class ProductOrder {
       id = '';
       price = 0.0;
       quantity = 0.0;
-      product = Product.fromJSON({});
+      product = Offer.fromJSON({});
       dateTime = DateTime(0);
       options = [];
     }

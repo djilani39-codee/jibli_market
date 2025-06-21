@@ -9,7 +9,11 @@ import '../../../../../application/offer_bloc/offer_bloc.dart';
 import '../../../../../infrastructure/models/product.dart';
 
 class OffersSlider extends StatefulWidget {
-  const OffersSlider({Key? key}) : super(key: key);
+  const OffersSlider({
+    Key? key,
+    required this.offers,
+  }) : super(key: key);
+  final List<Offer> offers;
 
   @override
   State<OffersSlider> createState() => _OffersSliderState();
@@ -18,20 +22,10 @@ class OffersSlider extends StatefulWidget {
 class _OffersSliderState extends State<OffersSlider> {
   @override
   Widget build(BuildContext context) {
-    return BlocBuilder<OfferBloc, OfferState>(
-      builder: (context, state) {
-        if (state.offerStates == OfferStates.loading) {
-          return _loading(context);
-        } else if (state.offerStates == OfferStates.loaded) {
-          return _loaded(state.products, context);
-        } else {
-          return const SizedBox();
-        }
-      },
-    );
+    return _loaded(widget.offers, context);
   }
 
-  _loaded(List<Product> offers, BuildContext context) {
+  _loaded(List<Offer> offers, BuildContext context) {
     return offers.isEmpty
         ? const SizedBox.shrink()
         : CarouselSlider(
@@ -63,7 +57,7 @@ class _OffersSliderState extends State<OffersSlider> {
             Container(
               alignment: Alignment.center,
               width: context.width,
-              margin: const EdgeInsets.only( bottom: 8),
+              margin: const EdgeInsets.only(bottom: 8),
               color: Colors.grey,
             ),
             CarouselSlider(

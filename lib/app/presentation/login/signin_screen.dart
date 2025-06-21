@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -7,6 +9,7 @@ import 'package:market/app/presentation/wheel_of_luck/wheel_screen.dart';
 import 'package:market/config/theme/extension.dart';
 import 'package:market/config/theme/text_styles.dart';
 import 'package:market/utils/ui/mbutton.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../../../di/injector.dart';
 import '../../../utils/ui/animated_sticky_header/custom_shape.dart';
@@ -32,10 +35,18 @@ class _SignInScreenState extends State<SignInScreen> {
   }
 
   Future<void> _onSignUpPressed() async {
-    await getIt<GoogleSignIn>().signOut();
+    if (Platform.isAndroid) {
+      await getIt<GoogleSignIn>().signOut();
     GoogleSignInAccount? googleSignInAccount =
-        await getIt<GoogleSignIn>().signIn();
-    _navigateToSignUpScreen(googleSignInAccount);
+          await getIt<GoogleSignIn>().signIn();
+      _navigateToSignUpScreen(googleSignInAccount);
+    }
+    if (Platform.isIOS) {
+      await getIt<GoogleSignIn>().signOut();
+      GoogleSignInAccount? googleSignInAccount =
+          await getIt<GoogleSignIn>().signIn();
+      _navigateToSignUpScreen(googleSignInAccount);
+    }
   }
 
   @override
@@ -96,6 +107,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 : Colors.black87),
                       ),
                     ),
+                    const SizedBox(width: 5),
                     ActionChip(
                       onPressed: () {
                         context.setLocale(const Locale('fr'));
@@ -112,6 +124,7 @@ class _SignInScreenState extends State<SignInScreen> {
                                 : Colors.black87),
                       ),
                     ),
+                    const SizedBox(width: 5),
                     ActionChip(
                       onPressed: () {
                         context.setLocale(const Locale('en'));
@@ -137,6 +150,21 @@ class _SignInScreenState extends State<SignInScreen> {
                     } else {
                       return Column(
                         children: [
+                          SignInWithAppleButton(
+                            onPressed: () async {
+                              final credential =
+                                  await SignInWithApple.getAppleIDCredential(
+                                scopes: [
+                                  AppleIDAuthorizationScopes.email,
+                                  AppleIDAuthorizationScopes.fullName,
+                                ],
+
+                              );
+                              print(credential);
+                              // Now send the credential (especially `credential.authorizationCode`) to your server to create a session
+                              // after they have been validated with Apple (see `Integration` section for more information on how to do this)
+                            },
+                          ),
                           MButton(
                             onTap: () => authBloc.add(SignInRequested()),
                             text: 'sign_in_with_google'.tr(),
@@ -152,8 +180,10 @@ class _SignInScreenState extends State<SignInScreen> {
                     }
                   },
                 ),
-                const Text('Jibli 2023°',
-                    style: TextStyle(fontWeight: FontWeight.w600))
+                Text(
+                  'Jibli ${DateTime.now().year}°',
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                )
               ],
             ),
           );

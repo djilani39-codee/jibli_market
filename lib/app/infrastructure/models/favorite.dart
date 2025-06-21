@@ -3,7 +3,7 @@ import 'product.dart';
 
 class Favorite {
   String? id;
-  Product? product;
+  Offer? product;
   List<Option>? options;
   String? userId;
 
@@ -13,8 +13,8 @@ class Favorite {
     try {
       id = jsonMap['id'] != null ? jsonMap['id'].toString() : null;
       product = jsonMap['product'] != null
-          ? Product.fromJSON(jsonMap['product'])
-          : Product.fromJSON({});
+          ? Offer.fromJSON(jsonMap['product'])
+          : Offer.fromJSON({});
       options = jsonMap['options'] != null
           ? List.from(jsonMap['options'])
               .map((element) => Option.fromJSON(element))
@@ -22,7 +22,7 @@ class Favorite {
           : null;
     } catch (e) {
       id = '';
-      product = Product.fromJSON({});
+      product = Offer.fromJSON({});
       options = [];
     }
   }

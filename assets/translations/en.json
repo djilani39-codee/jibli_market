@@ -74,5 +74,6 @@
   "otp" : "OTP",
   "invalid_otp" : "Invalid OTP",
   "name_is_required" : "Name is required",
+  "submit" : "Submit",
   "full_name" : "Full name"
 }

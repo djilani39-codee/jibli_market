@@ -1,7 +1,7 @@
 name: market
 description: A new Flutter project.
 publish_to: 'none'
-version: 4.8.6+85
+version: 4.8.7+1
 
 environment:
   sdk: '>=3.0.2 <4.0.0'
@@ -73,7 +73,9 @@ dependencies:
   #Notification
   flutter_local_notifications: ^15.0.0
   rename_app: ^1.6.3
-
+  hidable: ^1.0.6
+  sign_in_with_apple: ^7.0.1
+  infinite_scroll_pagination: ^4.0.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

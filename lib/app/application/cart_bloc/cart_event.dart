@@ -6,7 +6,7 @@ class OnProductOrderAddRequested extends CartEvent {
   final double price;
   final double quantity;
   final List<Option> options;
-  final Product product;
+  final Offer product;
   final Reward reward;
 
   OnProductOrderAddRequested({
@@ -19,7 +19,7 @@ class OnProductOrderAddRequested extends CartEvent {
 }
 
 class OnCartUpdated extends CartEvent {
-  final Product product;
+  final Offer product;
   final double? quantity;
   final List<Option>? options;
   final Reward reward;
@@ -33,7 +33,7 @@ class OnCartUpdated extends CartEvent {
 }
 
 class OnProductOrderRemoveRequested extends CartEvent {
-  final Product product;
+  final Offer product;
   final Reward reward;
 
   OnProductOrderRemoveRequested({

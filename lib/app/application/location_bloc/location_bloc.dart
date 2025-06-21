@@ -13,6 +13,7 @@ import '../../infrastructure/models/delivery_price.dart';
 import '../../infrastructure/models/market.dart';
 
 part 'location_event.dart';
+
 part 'location_state.dart';
 
 @injectable
@@ -101,7 +102,8 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
 }
 
 Future<Either<Failure, Address>> getCurrentAddress() async {
-  if (!await checkPermission()) {
+  final permission = await checkPermission();
+  if (!permission) {
     return Left(PermissionFailure(''));
   }
   try {
@@ -125,18 +127,23 @@ Future<Either<Failure, Address>> getCurrentAddress() async {
 }
 
 Future<bool> checkPermission() async {
-  bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
-  if (!serviceEnabled) {
-    Geolocator.openLocationSettings();
-  }
-  LocationPermission permission = await Geolocator.requestPermission();
+  try {
+    bool serviceEnabled = await Geolocator.isLocationServiceEnabled();
+    if (!serviceEnabled) {
+      Geolocator.openLocationSettings();
+    }
+    LocationPermission permission = await Geolocator.requestPermission();
 
-  if (permission == LocationPermission.denied) {
+    if (permission == LocationPermission.denied) {
+      return false;
+    } else if (permission == LocationPermission.deniedForever) {
+      Geolocator.openLocationSettings();
+
+      return false;
+    } else {
+      return true;
+    }
+  } catch (e) {
     return false;
-  } else if (permission == LocationPermission.deniedForever) {
-    Geolocator.openLocationSettings();
-    return false;
-  } else {
-    return true;
   }
 }

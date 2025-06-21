@@ -8,7 +8,7 @@ part 'product_order_event.dart';
 part 'product_order_state.dart';
 
 class ProductOrderBloc extends Bloc<ProductOrderEvent, ProductOrderState> {
-  final Product product;
+  final Offer product;
 
   ProductOrderBloc(this.product)
       : super(ProductOrderState(

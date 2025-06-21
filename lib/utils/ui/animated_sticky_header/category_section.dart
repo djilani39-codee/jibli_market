@@ -3,6 +3,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:market/app/infrastructure/models/product.dart';
+import 'package:market/app/presentation/market/product/product_screen.dart';
 import 'package:market/config/theme/extension.dart';
 import 'package:market/config/theme/text_styles.dart';
 import 'package:shimmer/shimmer.dart';
@@ -101,7 +102,7 @@ class FoodTile extends StatelessWidget {
       required this.discountBloc})
       : super(key: key);
   final bool isLastIndex;
-  final Product food;
+  final Offer food;
   final CartBloc cartBloc;
   final DiscountBloc discountBloc;
 
@@ -116,19 +117,18 @@ class FoodTile extends StatelessWidget {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               _buildFoodImage(food.image!.thumb!, context)
-              //     .ripple(() {
-              //   showModalBottomSheet(
-              //       shape: RoundedRectangleBorder(
-              //           borderRadius: BorderRadius.circular(10)),
-              //       context: context,
-              //       builder: (_) {
-              //         return BlocProvider(
-              //           create: (context) => ProductOrderBloc(food),
-              //           child: ProductScreen(product: food),
-              //         );
-              //       });
-              // }),,
-              ,
+                  .ripple(() {
+                showModalBottomSheet(
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(10)),
+                    context: context,
+                    builder: (_) {
+                      return BlocProvider(
+                        create: (context) => ProductOrderBloc(food),
+                        child: ProductScreen(product: food),
+                      );
+                    });
+              }),
               const SizedBox(width: 10),
               Flexible(
                 child: SizedBox(
@@ -159,6 +159,14 @@ class FoodTile extends StatelessWidget {
         width: (context.height / 12) - 10,
         fit: BoxFit.cover,
         fadeInCurve: Curves.easeIn,
+        errorWidget: (context, url, error) => Container(
+          height: context.height / 12,
+          width: context.height / 12,
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(10),
+            color: Colors.grey.shade200,
+          ),
+        ),
         placeholder: (context, _) {
           return Shimmer.fromColors(
             baseColor: Colors.grey.shade300,
@@ -178,7 +186,7 @@ class FoodTile extends StatelessWidget {
   }
 
   Widget _buildFoodDetail({
-    required Product food,
+    required Offer food,
   }) {
     return BlocBuilder<CartBloc, CartState>(
       builder: (context, state) {
@@ -189,7 +197,7 @@ class FoodTile extends StatelessWidget {
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
                 SizedBox(
-                  width: (context.width - (context.width / 12) - 60) / 2,
+                  width: (context.width - (context.width / 12) - 60) / 2.5,
                   height: (context.height / 12) - 10,
                   child: Column(
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
@@ -202,7 +210,7 @@ class FoodTile extends StatelessWidget {
                         overflow: TextOverflow.ellipsis,
                       ),
                       Text(
-                        Product.descriptionString(food, context),
+                        Offer.descriptionString(food, context),
                         softWrap: true,
                         overflow: TextOverflow.ellipsis,
                         maxLines: 1,
@@ -318,7 +326,7 @@ class FoodTile extends StatelessWidget {
   Widget _buildPriceAndQuantitySection(
     double quantity,
     double price,
-    Product product,
+    Offer product,
     BuildContext context,
   ) {
     return Padding(

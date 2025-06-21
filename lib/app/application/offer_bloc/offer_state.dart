@@ -8,7 +8,7 @@ enum OfferStates {
 
 class OfferState {
   final OfferStates offerStates;
-  final List<Product> products;
+  final List<Offer> products;
 
   OfferState({
     required this.offerStates,
@@ -16,7 +16,7 @@ class OfferState {
   });
 
   OfferState copyWith({
-    List<Product>? products,
+    List<Offer>? products,
     OfferStates? offerStates,
   }) =>
       OfferState(

@@ -9,11 +9,11 @@ enum MarketCategoryStatus {
 
 class MarketCategoryState {
   final MarketCategoryStatus status;
-  final List<MarketCategory> categories;
+  final ResponseMarketCategory categories;
   final String? errorMessage;
   MarketCategoryState(this.status, this.categories, this.errorMessage);
 
-  MarketCategoryState copyWith(List<MarketCategory>? categories,
+  MarketCategoryState copyWith(ResponseMarketCategory? categories,
       MarketCategoryStatus? status, String? errorMessage) {
     return MarketCategoryState(
       status ?? this.status,

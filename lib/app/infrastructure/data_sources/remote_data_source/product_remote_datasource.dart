@@ -13,7 +13,7 @@ class ProductRemoteDataSource {
 
   ProductRemoteDataSource(this._client);
 
-  Future<List<Product>> getProducts({
+  Future<List<Offer>> getProducts({
     required String market,
     required String category,
   }) async {
@@ -31,13 +31,13 @@ class ProductRemoteDataSource {
       final response = await _client.get(uri);
       final parsed =
           json.decode(response.body)['data'].cast<Map<String, dynamic>>();
-      return parsed.map<Product>((json) => Product.fromJSON(json)).toList();
+      return parsed.map<Offer>((json) => Offer.fromJSON(json)).toList();
     } catch (e) {
       throw ServerException('');
     }
   }
 
-  Future<List<Product>> getFeaturedProductsOfMarket(
+  Future<List<Offer>> getFeaturedProductsOfMarket(
       {required String marketId}) async {
     Uri uri = Uri.parse('${Url.apiBaseUrl}products');
     uri = uri.replace(queryParameters: {
@@ -50,34 +50,34 @@ class ProductRemoteDataSource {
       final response = await _client.get(uri);
       final parsed =
           json.decode(response.body)['data'].cast<Map<String, dynamic>>();
-      return parsed.map<Product>((json) => Product.fromJSON(json)).toList();
+      return parsed.map<Offer>((json) => Offer.fromJSON(json)).toList();
     } catch (e) {
       throw ServerException('');
     }
   }
 
-  Future<Product> getProduct(String productId) async {
+  Future<Offer> getProduct(String productId) async {
     Uri uri = Uri.parse('${Url.apiBaseUrl}products/$productId');
     try {
       final response = await _client.get(uri);
-      Product.fromJSON(json.decode(response.body)['data']).toMap();
-      return Product.fromJSON(json.decode(response.body)['data']);
+      Offer.fromJSON(json.decode(response.body)['data']).toMap();
+      return Offer.fromJSON(json.decode(response.body)['data']);
     } catch (e) {
       throw ServerException('');
     }
   }
 
-  Future<List<Product>> getOffers() async {
-    Uri uri = Uri.parse('${Url.apiBaseUrl}products');
-    Map<String, dynamic> queryParams = {};
-    queryParams['search'] = 'category_id:22';
-    queryParams['with'] = 'market';
-    uri = uri.replace(queryParameters: queryParams);
+  Future<List<Offer>> getOffers() async {
+    // Uri uri = Uri.parse('${Url.apiBaseUrl}markets.php');
+    Uri uri = Uri.parse('https://foodwood.site/jibli/api/markets.php');
     try {
       final response = await _client.get(uri);
-      final parsed =
-          json.decode(response.body)['data'].cast<Map<String, dynamic>>();
-      return parsed.map<Product>((json) => Product.fromJSON(json)).toList();
+      final parsedDecode = json.decode(response.body);
+      final List<Offer> products = (parsedDecode['offres'] as List?)
+              ?.map<Offer>((json) => Offer.fromJSON(json))
+              .toList() ??
+          [];
+      return products;
     } catch (e) {
       throw ServerException('');
     }

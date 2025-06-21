@@ -78,7 +78,7 @@ class AppRouter {
         );
 
       case ProductScreen.route:
-        var product = routeSettings.arguments as Product;
+        var product = routeSettings.arguments as Offer;
         return MaterialPageRoute(
           settings: routeSettings,
           builder: (_) => ResponsivePage(
@@ -88,7 +88,7 @@ class AppRouter {
         );
 
       case OfferScreen.route:
-        var product = routeSettings.arguments as Product;
+        var product = routeSettings.arguments as Offer;
 
         return MaterialPageRoute(
           settings: routeSettings,

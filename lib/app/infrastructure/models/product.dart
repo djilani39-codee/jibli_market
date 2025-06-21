@@ -7,7 +7,7 @@ import 'media.dart';
 import 'option.dart';
 import 'option_group.dart';
 
-class Product {
+class Offer {
   String? id;
   String? _name;
   String? _name_en;
@@ -25,9 +25,9 @@ class Product {
   List<Option>? options;
   List<OptionGroup>? optionGroups;
 
-  Product();
+  Offer();
 
-  Product.fromJSON(Map<String, dynamic> jsonMap) {
+  Offer.fromJSON(Map<String, dynamic> jsonMap) {
     id = jsonMap['id'].toString();
     _name = jsonMap['name'];
     _name_ar = jsonMap['name_ar'];
@@ -76,7 +76,7 @@ class Product {
     }
   }
 
-  static String productDescription(BuildContext context, Product product) {
+  static String productDescription(BuildContext context, Offer product) {
     if (context.locale == const Locale('ar')) {
       return product._description_ar ?? product._description!;
     } else if (context.locale == const Locale('en')) {
@@ -86,7 +86,7 @@ class Product {
     }
   }
 
-  static String descriptionString(Product product, BuildContext context) {
+  static String descriptionString(Offer product, BuildContext context) {
     final description = product._description;
     try {
       if (context.locale == const Locale('ar')) {

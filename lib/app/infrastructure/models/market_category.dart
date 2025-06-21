@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:market/app/infrastructure/models/product.dart';
 
 import 'market.dart';
 
@@ -35,12 +36,29 @@ class MarketCategory {
     }
   }
 
-  String coverUrl (){
+  String coverUrl() {
     const start = '>';
     const end = '<';
     final startIndex = description!.indexOf(start);
 
     final endIndex = description!.indexOf(end, startIndex + start.length);
     return description!.substring(startIndex + start.length, endIndex);
+  }
+}
+
+class ResponseMarketCategory {
+  final List<MarketCategory> data;
+  final List<Offer>? offres;
+
+  ResponseMarketCategory({required this.data, required this.offres});
+
+  factory ResponseMarketCategory.fromJson(Map<String, dynamic> json) {
+    return ResponseMarketCategory(
+        data: (json['data'] as List)
+            .map((e) => MarketCategory.fromJson(e))
+            .toList(),
+        offres: json['offres'] != null
+            ? (json['offres'] as List).map((e) => Offer.fromJSON(e)).toList()
+            : null);
   }
 }

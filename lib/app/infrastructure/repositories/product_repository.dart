@@ -12,7 +12,7 @@ class ProductRepository {
 
   ProductRepository(this._remoteDataSource);
 
-  Future<Either<Failure, List<Product>>> getProductsOfMarket({
+  Future<Either<Failure, List<Offer>>> getProductsOfMarket({
     required String market,
     required String category,
   }) async {
@@ -27,7 +27,7 @@ class ProductRepository {
     }
   }
 
-  Future<Either<Failure, Product>> getProduct(String productId) async {
+  Future<Either<Failure, Offer>> getProduct(String productId) async {
     try {
       final product = await _remoteDataSource.getProduct(productId);
       return Right(product);
@@ -36,7 +36,7 @@ class ProductRepository {
     }
   }
 
-  Future<Either<Failure, List<Product>>> getOffersList() async {
+  Future<Either<Failure, List<Offer>>> getOffersList() async {
     try {
       final products = await _remoteDataSource.getOffers();
 
@@ -46,7 +46,7 @@ class ProductRepository {
     }
   }
 
-  Future<Either<Failure, List<Product>>> getFeaturedProductsOfMarket({
+  Future<Either<Failure, List<Offer>>> getFeaturedProductsOfMarket({
     required String marketId,
   }) async {
     try {

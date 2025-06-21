@@ -13,8 +13,7 @@ class MarketRemoteDataSource {
   MarketRemoteDataSource(this._client);
 
   Future<List<Market>> getMarkets() async {
-    final response =
-        await _client.get(Uri.parse('${Url.apiBaseUrl}markets'));
+    final response = await _client.get(Uri.parse('${Url.apiBaseUrl}markets'));
 
     final parsed =
         json.decode(response.body)['data'].cast<Map<String, dynamic>>();
@@ -31,6 +30,4 @@ class MarketRemoteDataSource {
     final Market market = Market.fromJSON(parsed);
     return market;
   }
-
-
 }

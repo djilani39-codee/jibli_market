@@ -23,7 +23,7 @@ import '../../cart/cart_screen.dart';
 
 class ProductScreen extends StatefulHookWidget {
   static const route = '/ProductScreen';
-  final Product product;
+  final Offer product;
 
   const ProductScreen({
     Key? key,
@@ -101,7 +101,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   //_buildFoodImageSection(widget.product.image!.url!),
                   //_buildPriceAndQuantitySection(state.quantity, state.price),
                   _buildDescriptionSection(
-                      Product.descriptionString(widget.product, context)),
+                      Offer.descriptionString(widget.product, context)),
                   _buildOptionsSection(widget.product.options!, state.quantity),
                 ],
               ),
@@ -212,7 +212,7 @@ class _ProductScreenState extends State<ProductScreen> {
                 style: TextStyles.title,
               ),
               subtitle: Text(
-                Product.descriptionString(widget.product, context),
+                Offer.descriptionString(widget.product, context),
               ))
           : const SizedBox(),
     );
@@ -317,23 +317,36 @@ class _ProductScreenState extends State<ProductScreen> {
     );
   }
 
-  Widget _buildCartButton(
-      Product product, ProductOrderState productOrderState) {
+  Widget _buildCartButton(Offer product, ProductOrderState productOrderState) {
     return !product.deliverable!
         ? LocationBloc.market.isOpen()
             ? BlocBuilder<CartBloc, CartState>(
                 builder: (context, cartState) {
                   var productInCart = cartBloc.isProductInCart(product);
                   return productInCart
-                      ? const SizedBox()
-                      : MButton(
-                          activated: LocationBloc.market.isOpen(),
-                          leading: const Icon(IconlyBroken.plus),
-                          onTap: () =>
-                              addProductToCart(productOrderState, product),
-                          text:
-                              '${'add_to_cart'.tr()}( ${(productOrderState.price + productOrderState.optionsPrice).toInt() * productOrderState.quantity.toInt()}دج )',
-                        );
+                      ? SafeArea(
+                          child: ElevatedButton(
+                            style: ElevatedButton.styleFrom(
+                              elevation: 0
+                            ),
+                            onPressed: () {
+                              Navigator.pop(context);
+                            },
+                            child: Text('submit'.tr()),
+                          ),
+                        )
+                      : SafeArea(
+                        child: MButton(
+                            activated: LocationBloc.market.isOpen(),
+                            leading: const Icon(IconlyBroken.plus),
+                            onTap: () {
+                              Navigator.pop(context);
+                              addProductToCart(productOrderState, product);
+                            },
+                            text:
+                                '${'add_to_cart'.tr()}( ${(productOrderState.price + productOrderState.optionsPrice).toInt() * productOrderState.quantity.toInt()}دج )',
+                          ),
+                      );
                 },
               )
             : Padding(
@@ -352,7 +365,7 @@ class _ProductScreenState extends State<ProductScreen> {
           );
   }
 
-  void addProductToCart(ProductOrderState state, Product product,
+  void addProductToCart(ProductOrderState state, Offer product,
       [String? onRedirectTo]) {
     cartBloc.add(OnProductOrderAddRequested(
       price: state.price,

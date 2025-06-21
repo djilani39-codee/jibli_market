@@ -103,6 +103,7 @@ class FAppBar extends SliverAppBar {
             market.address!,
             style: textTheme.bodySmall?.copyWith(color: scheme.primary),
           ),
+          const SizedBox(height: 10),
         ],
       ),
     );
@@ -117,7 +118,8 @@ class FAppBar extends SliverAppBar {
         child: TabBar(
           isScrollable: true,
           controller: tabController,
-          indicatorPadding: const EdgeInsets.symmetric(horizontal: 16.0),
+          tabAlignment: TabAlignment.start,
+          indicatorPadding: const EdgeInsets.symmetric(horizontal: 0),
           indicatorColor: scheme.primary,
           labelColor: scheme.primary,
           unselectedLabelColor: scheme.onSurface,

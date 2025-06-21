@@ -23,7 +23,7 @@ import '../../../../cart/cart_screen.dart';
 
 class OfferScreen extends StatefulHookWidget {
   static const route = '/OfferScreen';
-  final Product product;
+  final Offer product;
   final Market market;
 
   const OfferScreen({
@@ -104,7 +104,7 @@ class _OfferScreenState extends State<OfferScreen> {
                   _buildFoodImageSection(widget.product.image!.url!),
                   _buildPriceAndQuantitySection(state.quantity, state.price),
                   _buildDescriptionSection(
-                      Product.descriptionString(widget.product, context)),
+                      Offer.descriptionString(widget.product, context)),
                   _buildOptionsSection(widget.product.options!, state.quantity),
                 ],
               ),
@@ -207,7 +207,7 @@ class _OfferScreenState extends State<OfferScreen> {
                 style: TextStyles.title,
               ),
               subtitle: Text(
-                Product.descriptionString(widget.product, context),
+                Offer.descriptionString(widget.product, context),
               ))
           : const SizedBox(),
     );
@@ -312,7 +312,7 @@ class _OfferScreenState extends State<OfferScreen> {
   }
 
   Widget _buildCartButton(
-      Product product, ProductOrderState productOrderState) {
+      Offer product, ProductOrderState productOrderState) {
     return !product.deliverable!
         ? widget.market.isOpen()
             ? BlocBuilder<CartBloc, CartState>(
@@ -359,7 +359,7 @@ class _OfferScreenState extends State<OfferScreen> {
           );
   }
 
-  void addProductToCart(ProductOrderState state, Product product,
+  void addProductToCart(ProductOrderState state, Offer product,
       [String? onRedirectTo]) {
     print(discountBloc.state.reward.toString());
     cartBloc.add(OnProductOrderAddRequested(

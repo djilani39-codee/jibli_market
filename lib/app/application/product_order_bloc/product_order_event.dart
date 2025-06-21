@@ -11,7 +11,7 @@ class OnQuantityChanged extends ProductOrderEvent {
 class OnProductOrderUpdated extends ProductOrderEvent {
   final double quantity;
   final List<Option> options;
-  final Product product;
+  final Offer product;
   final double price;
 
   OnProductOrderUpdated({

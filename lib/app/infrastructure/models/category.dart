@@ -11,7 +11,7 @@ class Category {
   String? _name_ar;
   Media? image;
   String? order_by;
-  List<Product>? foods;
+  List<Offer>? foods;
 
   Category();
 
@@ -34,10 +34,23 @@ class Category {
   }
 
   String categoryName(BuildContext context) {
+    try {
+      if (context.locale == const Locale('ar')) {
+        return _name_ar ?? _name ?? "";
+      } else if (context.locale == const Locale('en')) {
+        return _name_en ?? _name ?? "";
+      } else {
+        return _name ?? '';
+      }
+    }
+    catch (e) {
+
+      return '';
+    }
     if (context.locale == const Locale('ar')) {
-      return _name_ar ?? _name!;
+      return _name_ar ?? _name ?? "";
     } else if (context.locale == const Locale('en')) {
-      return _name_en ?? _name!;
+      return _name_en ?? _name ?? "";
     } else {
       return _name ?? '';
     }

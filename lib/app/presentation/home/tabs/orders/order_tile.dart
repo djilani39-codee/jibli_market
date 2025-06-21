@@ -42,7 +42,6 @@ class _OrderTileState extends State<OrderTile> {
 
   @override
   Widget build(BuildContext context) {
-    print(widget.order.toMap());
     final status = widget.order.orderStatus!.status!;
     return GestureDetector(
       onTap: () {
@@ -65,7 +64,7 @@ class _OrderTileState extends State<OrderTile> {
             header: Padding(
               padding: const EdgeInsets.only(top: 11.0),
               child: Text(
-                'order_number ${widget.order.id!.toString()}'.tr(),
+                '${'order_number'.tr()} ${widget.order.id!.toString()}',
                 style: textStyle,
               ),
             ),
@@ -101,15 +100,13 @@ class _OrderTileState extends State<OrderTile> {
                       crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         _Step(
-                          isActive:
-                              status == 'طلب وارد' ? true : false,
+                          isActive: status == 'طلب وارد' ? true : false,
                           status: status,
                         ),
                         const Flexible(
                             child: Divider(color: Colors.white, thickness: 3)),
                         _Step(
-                          isActive:
-                              status == 'قيد التحضير' ? true : false,
+                          isActive: status == 'قيد التحضير' ? true : false,
                           status: status,
                         ),
                         const Flexible(
@@ -238,7 +235,7 @@ class _OrderTileState extends State<OrderTile> {
               style: textStyle,
             ),
             Text(
-              _getDateString(widget.order.dateTime!),
+              _getDateString(widget.order.dateTime ?? DateTime.now()),
               style: textStyle,
             ),
           ],

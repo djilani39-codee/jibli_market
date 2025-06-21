@@ -24,6 +24,7 @@ class MarketTile extends StatelessWidget {
       height: itemSize.height,
       width: itemSize.width,
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(5),

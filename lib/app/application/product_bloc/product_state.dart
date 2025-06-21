@@ -7,7 +7,7 @@ enum ProductsStates {
 }
 
 class ProductState {
-  final List<Product> products;
+  final List<Offer> products;
   final ProductsStates state;
 
   ProductState(
@@ -15,7 +15,7 @@ class ProductState {
     this.state,
   );
 
-  ProductState copyWith(List<Product>? products, ProductsStates? state) {
+  ProductState copyWith(List<Offer>? products, ProductsStates? state) {
     return ProductState(
       products ?? this.products,
       state ?? this.state,

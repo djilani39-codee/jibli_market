@@ -18,16 +18,17 @@ class OrderRemoteDataSource {
     this._client,
   );
 
-  Future<List<o.Order>> getOrders(User user) async {
-    final String apiToken = 'api_token=${user.apiToken}&';
+  Future<o.OrderResponse> getOrders(User user, {int page = 1}) async {
     final String url =
-        '${Url.apiBaseUrl}orders?${apiToken}with=user;productOrders;productOrders.product;productOrders.options;orderStatus&search=user.id:${user.id}&searchFields=user.id:=&orderBy=id&sortedBy=desc';
+        'https://foodwood.site/jibli/api/orders.php?user_id=${user.id}&api_token=${user.apiToken}&page=$page';
+    https: //foodwood.site/jibli/public/api/orders.php?user_id=5228&api_token=LRwtQSmO2AeyFaXUp6m4WHlxnMIpeKNaQm4hlI8mc9Ba4QaPuT7jzA8w7blM
     try {
       final response = await _client.get(Uri.parse(url));
-      final parsed =
-          json.decode(response.body)['data'].cast<Map<String, dynamic>>();
+      final decodedBody = utf8.decode(latin1.encode(response.body));
+      final parsed = json.decode(decodedBody);
 
-      return parsed.map<o.Order>((json) => o.Order.fromJSON(json)).toList();
+// الآن تمرره لـ OrderResponse:
+      return o.OrderResponse.fromJSON(parsed);
     } catch (e) {
       throw ServerException(e.toString());
     }

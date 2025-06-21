@@ -12,7 +12,7 @@ import '../../../../../infrastructure/models/product.dart';
 class OfferTile extends StatelessWidget {
   const OfferTile({Key? key, required this.offer}) : super(key: key);
 
-  final Product offer;
+  final Offer offer;
 
   _getOfferPercent({required double price, double? discountPrice}) {
     if (discountPrice == null || discountPrice <= 0.0) {
@@ -23,87 +23,106 @@ class OfferTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(5),
-      child: Container(
-        color: Colors.white,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            CachedNetworkImage(
-              fit: BoxFit.cover,
-              imageUrl: offer.image!.url!,
-              progressIndicatorBuilder: (context, _, progress) {
-                return Center(
-                  child: Lottie.asset('assets/lottie/pizza.json',
-                      width: 150, height: 150),
-                );
-              },
-              errorWidget: (context, _, child) {
-                return const Center(
-                  child: Icon(IconlyLight.danger),
-                );
-              },
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                crossAxisAlignment: CrossAxisAlignment.center,
-                children: [
-                  Column(
-                    children: [
-                      Text(
-                        offer.productName(context),
-                        style: Theme.of(context).textTheme.bodyLarge,
+    return Padding(
+      padding: const EdgeInsetsDirectional.only(bottom: 5, end: 5),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(5),
+        child: Container(
+          color: Colors.white,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            crossAxisAlignment: CrossAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Expanded(
+                child: CachedNetworkImage(
+                  fit: BoxFit.cover,
+                  imageUrl: offer.image?.url ?? '',
+                  height: context.height / 4.5,
+                  width: context.width - 20,
+                  progressIndicatorBuilder: (context, _, progress) {
+                    return Center(
+                      child: Lottie.asset('assets/lottie/pizza.json',
+                          width: 150, height: 150),
+                    );
+                  },
+                  errorWidget: (context, _, child) {
+                    return const Center(
+                      child: Icon(
+                        IconlyLight.danger,
+                        color: Colors.red,
                       ),
-                      Text(
-                        offer.market!.marketName(context),
-                        style: Theme.of(context).textTheme.bodySmall,
-                      )
-                    ],
-                  ),
-                  Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      RichText(
-                          text: TextSpan(children: [
-                        TextSpan(
-                          text:
-                              '${(offer.discountPrice?.toInt()).toString()} دج  ',
-                          style: Theme.of(context)
-                              .textTheme
-                              .bodyMedium
-                              ?.copyWith(color: Colors.black87),
-                        ),
-                        TextSpan(
-                            text: ' ${(offer.price?.toInt()).toString()} دج ',
+                    );
+                  },
+                ),
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Expanded(
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            offer.productName(context),
+                            style: Theme.of(context).textTheme.bodyLarge,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          Text(
+                            offer.market!.marketName(context),
+                            style: Theme.of(context).textTheme.bodySmall,
+                            overflow: TextOverflow.ellipsis,
+                          )
+                        ],
+                      ),
+                    ),
+                    Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        RichText(
+                            text: TextSpan(children: [
+                          TextSpan(
+                            text:
+                                '${(offer.discountPrice?.toInt()).toString()} دج  ',
                             style: Theme.of(context)
                                 .textTheme
                                 .bodyMedium
-                                ?.copyWith(
-                                    color: Colors.black87,
-                                    decorationColor: Colors.black87,
-                                    decoration: TextDecoration.lineThrough,
-                                    decorationThickness: 1)),
-                      ])),
-                      Text(
-                        '${'discount'.tr()} ${_getOfferPercent(price: offer.price!, discountPrice: offer.discountPrice).toString()}%',
-                        style: Theme.of(context).textTheme.bodySmall,
-                      )
-                    ],
-                  ),
-                ],
+                                ?.copyWith(color: Colors.black87),
+                          ),
+                          TextSpan(
+                              text: ' ${(offer.price?.toInt()).toString()} دج ',
+                              style: Theme.of(context)
+                                  .textTheme
+                                  .bodyMedium
+                                  ?.copyWith(
+                                      color: Colors.black87,
+                                      decorationColor: Colors.black87,
+                                      decoration: TextDecoration.lineThrough,
+                                      decorationThickness: 1)),
+                        ])),
+                        Text(
+                          '${'discount'.tr()} ${_getOfferPercent(price: offer.price!, discountPrice: offer.discountPrice).toString()}%',
+                          style: Theme.of(context).textTheme.bodySmall,
+                          overflow: TextOverflow.ellipsis,
+                        )
+                      ],
+                    ),
+                  ],
+                ),
               ),
-            ),
-          ],
+            ],
+          ),
         ),
-      ),
-    ).ripple(() {
-      LocationBloc.market = offer.market!;
+      ).ripple(() {
+        LocationBloc.market = offer.market!;
 
-      return Navigator.pushNamed(context, OfferScreen.route, arguments: offer);
-    });
+        return Navigator.pushNamed(context, OfferScreen.route,
+            arguments: offer);
+      }),
+    );
   }
 }

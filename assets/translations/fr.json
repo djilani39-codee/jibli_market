@@ -66,5 +66,6 @@
   "phone_number_required" : "Le numéro de téléphone est requis",
   "phone_number_must_be_10_digits" : "Le numéro de téléphone doit comporter 10 chiffres",
   "phone_number_must_start_with_06_05_07" : "Le numéro de téléphone doit commencer par 06, 05 ou 07",
+  "submit" : "Soumettre",
   "continue" : "Continuer"
 }
