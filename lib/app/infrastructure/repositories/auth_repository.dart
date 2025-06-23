@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:market/app/infrastructure/data_sources/local_data_source/auth_local_datasource.dart';
 import 'package:market/config/error/exceptions.dart';
+import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../data_sources/remote_data_source/auth_remote_datasource.dart';
 import '../models/failure.dart';
@@ -49,6 +50,27 @@ class AuthRepository {
     return Left(ConnectionFailure('Connection lost'));
   }
 
+  Future<Either<Failure, User>> signInSignUpWithApple({
+    required AuthorizationCredentialAppleID credential,
+  }) async {
+    if (await _internetConnectionChecker.hasConnection) {
+      try {
+        final user = await _authRemoteDataSource.signInUpApple(
+          id: credential.userIdentifier,
+          name: credential.familyName,
+        );
+        await _authLocalDataSource.saveSignedUser(user);
+        // await _authLocalDataSource.saveGoogleId(googleSignInAccount.id);
+        return Right(user);
+      } on UserNotFoundException {
+        return Left(SignInFailure('User not found in the database'));
+      } on ResponseException {
+        return Left(ServerFailure("Server didn't respond"));
+      }
+    }
+    return Left(ConnectionFailure('Connection lost'));
+  }
+
   Future<Either<Failure, User>> signInWithEmailAndPassword() async {
     if (await _internetConnectionChecker.hasConnection) {
       try {
@@ -56,6 +78,27 @@ class AuthRepository {
         final password = await _authLocalDataSource.getGoogleId();
         final user =
             await _authRemoteDataSource.signIn(savedUser.email!, password);
+        return Right(user);
+      } on UserNotFoundException {
+        return Left(SignInFailure('User not found in the database'));
+      } on ResponseException {
+        return Left(ServerFailure("Server didn't respond"));
+      } on CacheException {
+        await DefaultCacheManager().emptyCache();
+        return Left(SignInFailure('Cache Exception'));
+      }
+    }
+    return Left(ConnectionFailure('Connection lost'));
+  }
+
+  Future<Either<Failure, User>> signInAgain() async {
+    if (await _internetConnectionChecker.hasConnection) {
+      try {
+        final savedUser = await _authLocalDataSource.getSignedUser();
+        final user = await _authRemoteDataSource.signInUpApple(
+          name: savedUser.name!,
+          id: savedUser.email?.split("@").first,
+        );
         return Right(user);
       } on UserNotFoundException {
         return Left(SignInFailure('User not found in the database'));

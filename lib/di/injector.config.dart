@@ -70,7 +70,6 @@ import 'package:market/app/infrastructure/repositories/product_repository.dart'
 import 'package:market/app/infrastructure/repositories/settings_repository.dart'
     as _i158;
 import 'package:market/di/module.dart' as _i336;
-import 'package:sign_in_with_apple/sign_in_with_apple.dart' as _i264;
 
 extension GetItInjectableX on _i174.GetIt {
 // initializes the registration of main-scope dependencies inside of GetIt
@@ -88,8 +87,6 @@ extension GetItInjectableX on _i174.GetIt {
         () => registerModule.flutterSecureStorage);
     gh.lazySingleton<_i519.Client>(() => registerModule.httpClient);
     gh.lazySingleton<_i116.GoogleSignIn>(() => registerModule.googleSignIn);
-    gh.lazySingleton<_i264.SignInWithApple>(
-        () => registerModule.signInWithApple);
     gh.lazySingleton<_i973.InternetConnectionChecker>(
         () => registerModule.internetConnectionChecker);
     gh.lazySingleton<_i608.MarketRemoteDataSource>(

@@ -49,13 +49,26 @@ class _ProfileTabState extends State<ProfileTab> {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             subtitle: Text(
-              user.name!,
+              user.name ?? 'unknown'.tr(),
               textAlign: TextAlign.start,
             ),
             leading: const Icon(
               IconlyBroken.profile,
               size: 30,
             ),
+            trailing: (user.name == null || (user.name?.isEmpty ?? false))
+                ? InkWell(
+                    onTap: () => Navigator.of(context)
+                        .pushNamed('/EditProfile', arguments: user),
+                    child: Text(
+                      'edit'.tr(),
+                      textAlign: TextAlign.start,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).primaryColor,
+                          ),
+                    ),
+                  )
+                : null,
           ),
           ListTile(
             title: Text(
@@ -79,13 +92,26 @@ class _ProfileTabState extends State<ProfileTab> {
               style: Theme.of(context).textTheme.bodyLarge,
             ),
             subtitle: Text(
-              user.phone!,
+              user.phone ?? 'unknown'.tr(),
               textAlign: TextAlign.start,
             ),
             leading: const Icon(
               IconlyBroken.call,
               size: 30,
             ),
+            trailing: (user.phone == null || (user.phone?.isEmpty ?? false))
+                ? InkWell(
+                    onTap: () => Navigator.of(context)
+                        .pushNamed('/EditProfile', arguments: user),
+                    child: Text(
+                      'edit'.tr(),
+                      textAlign: TextAlign.start,
+                      style: Theme.of(context).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(context).primaryColor,
+                          ),
+                    ),
+                  )
+                : null,
           ),
           const SizedBox(
             height: 50,

@@ -62,10 +62,14 @@
   "from": "Depuis ",
   "to": "jusqu'à ",
   "discount": "Reduction ",
-  "add_note" : "Ajouter une note sur votre commande",
-  "phone_number_required" : "Le numéro de téléphone est requis",
-  "phone_number_must_be_10_digits" : "Le numéro de téléphone doit comporter 10 chiffres",
-  "phone_number_must_start_with_06_05_07" : "Le numéro de téléphone doit commencer par 06, 05 ou 07",
-  "submit" : "Soumettre",
-  "continue" : "Continuer"
+  "add_note": "Ajouter une note sur votre commande",
+  "phone_number_required": "Le numéro de téléphone est requis",
+  "phone_number_must_be_10_digits": "Le numéro de téléphone doit comporter 10 chiffres",
+  "phone_number_must_start_with_06_05_07": "Le numéro de téléphone doit commencer par 06, 05 ou 07",
+  "submit": "Soumettre",
+  "sign_in_with_apple": "Se connecter avec Apple",
+  "unknown": "Inconnu",
+  "edit_profile": "Modifier le profil",
+  "add_new_order": "Ajouter une nouvelle commande",
+  "continue": "Continuer"
 }

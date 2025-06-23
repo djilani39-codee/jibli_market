@@ -21,8 +21,6 @@ abstract class RegisterModule {
   GoogleSignIn get googleSignIn =>
       GoogleSignIn(signInOption: SignInOption.standard);
 
-  @lazySingleton
-  SignInWithApple get signInWithApple => SignInWithApple();
 
   @lazySingleton
   InternetConnectionChecker get internetConnectionChecker =>

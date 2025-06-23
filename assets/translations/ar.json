@@ -74,7 +74,11 @@
   "you_have_not_received_otp": "لم تتلق رمز التحقق؟",
   "otp": "رمز التحقق",
   "invalid_otp": "الرمز غير صحيح",
-  "name_is_required" : "الاسم مطلوب",
-  "submit" : "تاكيد",
-  "full_name" : "الاسم الكامل"
+  "name_is_required": "الاسم مطلوب",
+  "submit": "تاكيد",
+  "sign_in_with_apple": "تسجيل الدخول عبر أبل",
+  "unknown" : "غير معروف",
+  "edit_profile": "عدل معلوماتك الشخصية",
+   "add_new_order" : "اضف طلب جديد",
+  "full_name": "الاسم الكامل"
 }

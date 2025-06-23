@@ -1,3 +1,4 @@
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -17,8 +18,11 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../infrastructure/models/order.dart';
 
 class OrderTab extends StatefulWidget {
-  const OrderTab({Key? key, required this.pagingController}) : super(key: key);
+  const OrderTab(
+      {Key? key, required this.pagingController, required this.jumbToAddOrder})
+      : super(key: key);
   final PagingController<int, Order> pagingController;
+  final Function() jumbToAddOrder;
 
   @override
   State<OrderTab> createState() => _OrderTabState();
@@ -68,8 +72,8 @@ class _OrderTabState extends State<OrderTab> {
                   ),
                   Text('u_dont_have_any_order'.tr()),
                   MButton(
-                    onTap: () => widget.pagingController.refresh(),
-                    text: 'refresh'.tr(),
+                    onTap: () => widget.jumbToAddOrder.call(),
+                    text: 'add_new_order'.tr(),
                   ),
                   const SizedBox(height: 20),
                 ],

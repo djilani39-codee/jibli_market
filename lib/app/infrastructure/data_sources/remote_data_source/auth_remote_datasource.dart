@@ -40,6 +40,29 @@ class AuthRemoteDataSource {
     }
   }
 
+  Future<User> signInUpApple(
+      {required String? id, required String? name}) async {
+    try {
+      Map<String, dynamic> jsonMap = {
+        'email': "$id@foodwood.site",
+        'password': "123456789",
+        if (name != null && name.isNotEmpty) 'name': name
+      };
+      const String url = '${Url.apiBaseUrl}signup_signin';
+      final response = await httpClient.post(
+        Uri.parse(url),
+        headers: {HttpHeaders.contentTypeHeader: 'application/json'},
+        body: json.encode(jsonMap),
+      );
+      if (validateResponse(response)) {
+        return User.fromJSON(json.decode(response.body)['data']);
+      }
+      throw ResponseException('Something wrong happened');
+    } catch (e) {
+      throw UserNotFoundException('User not found in the database');
+    }
+  }
+
   Future<User> signUp({required User user}) async {
     try {
       const String url = '${Url.apiBaseUrl}register';

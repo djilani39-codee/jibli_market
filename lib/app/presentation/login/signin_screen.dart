@@ -8,6 +8,7 @@ import 'package:market/app/presentation/login/signup_screen.dart';
 import 'package:market/app/presentation/wheel_of_luck/wheel_screen.dart';
 import 'package:market/config/theme/extension.dart';
 import 'package:market/config/theme/text_styles.dart';
+import 'package:market/utils/ui/animated_sticky_header/colors.dart';
 import 'package:market/utils/ui/mbutton.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
@@ -37,7 +38,7 @@ class _SignInScreenState extends State<SignInScreen> {
   Future<void> _onSignUpPressed() async {
     if (Platform.isAndroid) {
       await getIt<GoogleSignIn>().signOut();
-    GoogleSignInAccount? googleSignInAccount =
+      GoogleSignInAccount? googleSignInAccount =
           await getIt<GoogleSignIn>().signIn();
       _navigateToSignUpScreen(googleSignInAccount);
     }
@@ -52,6 +53,7 @@ class _SignInScreenState extends State<SignInScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
+      backgroundColor: scheme.onPrimary,
       body: BlocConsumer<AuthBloc, AuthState>(
         listener: (context, state) {
           if (state is Authenticated) {
@@ -143,11 +145,11 @@ class _SignInScreenState extends State<SignInScreen> {
                     ),
                   ],
                 ),
-                BlocBuilder<AuthBloc, AuthState>(
-                  builder: (context, state) {
-                    if (state is Loading) {
-                      return const CircularProgressIndicator();
-                    } else {
+                BlocBuilder<AuthBloc, AuthState>(builder: (context, state) {
+                  if (state is Loading) {
+                    return const CircularProgressIndicator();
+                  } else {
+                    if (Platform.isAndroid) {
                       return Column(
                         children: [
                           SignInWithAppleButton(
@@ -158,9 +160,8 @@ class _SignInScreenState extends State<SignInScreen> {
                                   AppleIDAuthorizationScopes.email,
                                   AppleIDAuthorizationScopes.fullName,
                                 ],
-
                               );
-                              print(credential);
+                              print(credential.userIdentifier);
                               // Now send the credential (especially `credential.authorizationCode`) to your server to create a session
                               // after they have been validated with Apple (see `Integration` section for more information on how to do this)
                             },
@@ -178,8 +179,26 @@ class _SignInScreenState extends State<SignInScreen> {
                         ],
                       );
                     }
-                  },
-                ),
+
+                    return Column(
+                      children: [
+                        MButton(
+                          leading: const SizedBox(
+                            height: 20,
+                            width: 20,
+                            child: CustomPaint(
+                              painter: AppleLogoPainter(
+                                color: Colors.white,
+                              ),
+                            ),
+                          ),
+                          onTap: () => authBloc.add(SignInSignUpAppleRequested()),
+                          text: 'sign_in_with_apple'.tr(),
+                        ),
+                      ],
+                    );
+                  }
+                }),
                 Text(
                   'Jibli ${DateTime.now().year}°',
                   style: const TextStyle(fontWeight: FontWeight.w600),

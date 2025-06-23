@@ -6,6 +6,10 @@ class SignInRequested extends AuthEvent {
   SignInRequested();
 }
 
+class SignInSignUpAppleRequested extends AuthEvent {
+  SignInSignUpAppleRequested();
+}
+
 class SignUpRequested extends AuthEvent {
   final String phone;
   final String name;

@@ -209,10 +209,7 @@ class WheelScreen extends HookWidget {
     );
   }
 
-  Future _showDialog(
-    BuildContext context,
-    int index,
-  ) {
+  Future _showDialog(BuildContext context, int index) {
     return showDialog(
         barrierColor: Colors.transparent,
         barrierDismissible: false,

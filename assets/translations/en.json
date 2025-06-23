@@ -75,5 +75,9 @@
   "invalid_otp" : "Invalid OTP",
   "name_is_required" : "Name is required",
   "submit" : "Submit",
+  "sign_in_with_apple" : "Sign in with Apple",
+  "unknown" : "Unknown",
+  "edit_profile": "Edit profile",
+  "add_new_order": "Add new order",
   "full_name" : "Full name"
 }

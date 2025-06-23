@@ -125,10 +125,37 @@ class _HomeScreenState extends State<HomeScreen>
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(
-                    state.user.name!,
-                    style: const TextStyle(color: Colors.black87),
-                  ),
+                  if (state.user.name != null ||
+                      (state.user.name?.isEmpty ?? false))
+                    Text(
+                      state.user.name ?? '',
+                      style: const TextStyle(color: Colors.black87),
+                    )
+                  else
+                    GestureDetector(
+                      onTap: () => Navigator.of(context).pushNamed(
+                        '/EditProfile',
+                        arguments: User(
+                          name: state.user.name,
+                          phone: state.user.phone,
+                        ),
+                      ),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            "edit_profile".tr(),
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(width: 5),
+                          Icon(
+                            IconlyLight.edit,
+                            size: 18,
+                            color: scheme.primary,
+                          ),
+                        ],
+                      ),
+                    ),
                   ValueListenableBuilder(
                     valueListenable: getIt<SettingsRepository>().wheelState,
                     builder: (context, value, child) {
@@ -286,6 +313,10 @@ class _HomeScreenState extends State<HomeScreen>
           },
           children: [
             OrderTab(
+              jumbToAddOrder: () {
+                tabIndex = 1;
+                pageController.jumpToPage(tabIndex);
+              },
               pagingController: pagingController,
             ),
             const MarketsTab(),
