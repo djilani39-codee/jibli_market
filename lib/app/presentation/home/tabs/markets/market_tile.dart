@@ -24,7 +24,6 @@ class MarketTile extends StatelessWidget {
       height: itemSize.height,
       width: itemSize.width,
       margin: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(5),
@@ -65,12 +64,12 @@ class MarketTile extends StatelessWidget {
       margin: const EdgeInsets.all(3),
       decoration: BoxDecoration(
           color: market.isOpen() ? Colors.green : Colors.grey.shade300,
-          borderRadius: BorderRadius.circular(50)),
+          borderRadius: BorderRadius.circular(10)),
       child: Text(
         market.isOpen() ? 'open'.tr() : 'closed'.tr(),
         style: const TextStyle(
           color: Colors.white,
-          fontSize: 12,
+          fontSize: 10,
         ),
       ),
     );

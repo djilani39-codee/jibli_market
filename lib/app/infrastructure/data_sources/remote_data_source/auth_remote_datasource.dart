@@ -39,14 +39,12 @@ class AuthRemoteDataSource {
       throw UserNotFoundException('User not found in the database');
     }
   }
-
-  Future<User> signInUpApple(
-      {required String? id, required String? name}) async {
+  Future<User> signInUpApple({required String? id, required String? name}) async {
     try {
       Map<String, dynamic> jsonMap = {
         'email': "$id@foodwood.site",
         'password': "123456789",
-        if (name != null && name.isNotEmpty) 'name': name
+        if (name != null && name.trim().isNotEmpty) 'name': name
       };
       const String url = '${Url.apiBaseUrl}signup_signin';
       final response = await httpClient.post(
@@ -59,9 +57,10 @@ class AuthRemoteDataSource {
       }
       throw ResponseException('Something wrong happened');
     } catch (e) {
-      throw UserNotFoundException('User not found in the database');
+      throw UserNotFoundException("User not found in the database");
     }
   }
+
 
   Future<User> signUp({required User user}) async {
     try {

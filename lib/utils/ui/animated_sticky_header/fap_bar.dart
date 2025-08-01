@@ -59,7 +59,8 @@ class FAppBar extends SliverAppBar {
       Center(
         child: FIconButton(
           size: 30,
-          onPressed: () => Navigator.pushNamed(context, CartScreen.route),
+          onPressed: () => Navigator.pushNamed(context, CartScreen.route,
+              arguments: market.serviceFee),
           icon: BlocBuilder<CartBloc, CartState>(
             builder: (context, state) {
               return Stack(
@@ -118,7 +119,7 @@ class FAppBar extends SliverAppBar {
         child: TabBar(
           isScrollable: true,
           controller: tabController,
-          tabAlignment: TabAlignment.start,
+          // tabAlignment: TabAlignment.start,
           indicatorPadding: const EdgeInsets.symmetric(horizontal: 0),
           indicatorColor: scheme.primary,
           labelColor: scheme.primary,

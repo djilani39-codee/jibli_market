@@ -22,9 +22,11 @@ class CategorySection extends StatefulWidget {
   const CategorySection({
     Key? key,
     required this.category,
+    required this.serviceFee,
   }) : super(key: key);
 
   final Category category;
+  final double serviceFee;
 
   @override
   State<CategorySection> createState() => _CategorySectionState();
@@ -62,6 +64,7 @@ class _CategorySectionState extends State<CategorySection> {
           return FoodTile(
             food: food,
             isLastIndex: isLastIndex,
+            serviceFee: widget.serviceFee,
             cartBloc: cartBloc,
             discountBloc: discountBloc,
           );
@@ -99,12 +102,14 @@ class FoodTile extends StatelessWidget {
       required this.isLastIndex,
       required this.food,
       required this.cartBloc,
+      required this.serviceFee,
       required this.discountBloc})
       : super(key: key);
   final bool isLastIndex;
   final Offer food;
   final CartBloc cartBloc;
   final DiscountBloc discountBloc;
+  final double? serviceFee;
 
   @override
   Widget build(BuildContext context) {
@@ -116,8 +121,7 @@ class FoodTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildFoodImage(food.image!.thumb!, context)
-                  .ripple(() {
+              _buildFoodImage(food.image!.thumb!, context).ripple(() {
                 showModalBottomSheet(
                     shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(10)),
@@ -125,7 +129,10 @@ class FoodTile extends StatelessWidget {
                     builder: (_) {
                       return BlocProvider(
                         create: (context) => ProductOrderBloc(food),
-                        child: ProductScreen(product: food),
+                        child: ProductScreen(
+                          product: food,
+                          serviceFee: serviceFee,
+                        ),
                       );
                     });
               }),
@@ -203,11 +210,17 @@ class FoodTile extends StatelessWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceAround,
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text(
-                        food.productName(context),
-                        style: TextStyles.header
-                            .copyWith(fontWeight: FontWeight.w400),
-                        overflow: TextOverflow.ellipsis,
+                      Flexible(
+                        child: FittedBox(
+                          fit: BoxFit.fitWidth,
+                          child: Text(
+                            food.productName(context),
+                            style: TextStyles.header.copyWith(
+                              fontWeight: FontWeight.w400,
+                            ),
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                        ),
                       ),
                       Text(
                         Offer.descriptionString(food, context),
@@ -265,6 +278,7 @@ class FoodTile extends StatelessWidget {
                               context)
                           : Center(
                               child: OutlinedButton(
+
                                   onPressed: () {
                                     !food.deliverable!
                                         ? LocationBloc.market.isOpen()

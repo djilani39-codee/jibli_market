@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart' as easy;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:google_sign_in/google_sign_in.dart';
@@ -89,61 +89,73 @@ class _SignInScreenState extends State<SignInScreen> {
                     width: context.width,
                   ),
                 ),
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  crossAxisAlignment: CrossAxisAlignment.center,
-                  children: [
-                    ActionChip(
-                      onPressed: () {
-                        context.setLocale(const Locale('ar'));
-                      },
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      backgroundColor: context.locale == const Locale('ar')
-                          ? Theme.of(context).primaryColor
-                          : Colors.grey.shade100,
-                      label: Text(
-                        'العربية',
-                        style: TextStyle(
-                            color: context.locale == const Locale('ar')
-                                ? Colors.white
-                                : Colors.black87),
+                Directionality(
+                  textDirection: TextDirection.rtl,
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.center,
+                    children: [
+                      ActionChip(
+                        onPressed: () {
+                          context.setLocale(const Locale('ar'));
+                        },
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        backgroundColor: context.locale == const Locale('ar')
+                            ? Theme.of(context).primaryColor
+                            : Colors.grey.shade100,
+                        side: context.locale == const Locale('ar')
+                            ?  BorderSide(color:scheme.primary, width: 1)
+                            : const BorderSide(color: Colors.black87, width: 1),
+                        label: Text(
+                          'العربية',
+                          style: TextStyle(
+                              color: context.locale == const Locale('ar')
+                                  ? Colors.white
+                                  : Colors.black87),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 5),
-                    ActionChip(
-                      onPressed: () {
-                        context.setLocale(const Locale('fr'));
-                      },
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      backgroundColor: context.locale == const Locale('fr')
-                          ? Theme.of(context).primaryColor
-                          : Colors.grey.shade100,
-                      label: Text(
-                        'française',
-                        style: TextStyle(
-                            color: context.locale == const Locale('fr')
-                                ? Colors.white
-                                : Colors.black87),
+                      const SizedBox(width: 5),
+                      ActionChip(
+                        onPressed: () {
+                          context.setLocale(const Locale('fr'));
+                        },
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        backgroundColor: context.locale == const Locale('fr')
+                            ? Theme.of(context).primaryColor
+                            : Colors.grey.shade100,
+                        side: context.locale == const Locale('fr')
+                            ?  BorderSide(color: scheme.primary, width: 1)
+                            : const BorderSide(color: Colors.black87, width: 1),
+                        label: Text(
+                          'française',
+                          style: TextStyle(
+                              color: context.locale == const Locale('fr')
+                                  ? Colors.white
+                                  : Colors.black87),
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 5),
-                    ActionChip(
-                      onPressed: () {
-                        context.setLocale(const Locale('en'));
-                      },
-                      padding: const EdgeInsets.symmetric(horizontal: 5),
-                      backgroundColor: context.locale == const Locale('en')
-                          ? Theme.of(context).primaryColor
-                          : Colors.grey.shade100,
-                      label: Text(
-                        'English',
-                        style: TextStyle(
-                            color: context.locale == const Locale('en')
-                                ? Colors.white
-                                : Colors.black87),
+                      const SizedBox(width: 5),
+                      ActionChip(
+                        onPressed: () {
+                          context.setLocale(const Locale('en'));
+                        },
+                        padding: const EdgeInsets.symmetric(horizontal: 5),
+                        backgroundColor: context.locale == const Locale('en')
+                            ? Theme.of(context).primaryColor
+                            : Colors.grey.shade100,
+                        side: context.locale == const Locale('en')
+                            ?  BorderSide(color:scheme.primary, width: 1)
+                            : const BorderSide(color: Colors.black87, width: 1),
+                        label: Text(
+                          'English',
+                          style: TextStyle(
+                              color: context.locale == const Locale('en')
+                                  ? Colors.white
+                                  : Colors.black87),
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
                 BlocBuilder<AuthBloc, AuthState>(builder: (context, state) {
                   if (state is Loading) {
@@ -152,20 +164,6 @@ class _SignInScreenState extends State<SignInScreen> {
                     if (Platform.isAndroid) {
                       return Column(
                         children: [
-                          SignInWithAppleButton(
-                            onPressed: () async {
-                              final credential =
-                                  await SignInWithApple.getAppleIDCredential(
-                                scopes: [
-                                  AppleIDAuthorizationScopes.email,
-                                  AppleIDAuthorizationScopes.fullName,
-                                ],
-                              );
-                              print(credential.userIdentifier);
-                              // Now send the credential (especially `credential.authorizationCode`) to your server to create a session
-                              // after they have been validated with Apple (see `Integration` section for more information on how to do this)
-                            },
-                          ),
                           MButton(
                             onTap: () => authBloc.add(SignInRequested()),
                             text: 'sign_in_with_google'.tr(),
@@ -192,7 +190,8 @@ class _SignInScreenState extends State<SignInScreen> {
                               ),
                             ),
                           ),
-                          onTap: () => authBloc.add(SignInSignUpAppleRequested()),
+                          onTap: () =>
+                              authBloc.add(SignInSignUpAppleRequested()),
                           text: 'sign_in_with_apple'.tr(),
                         ),
                       ],

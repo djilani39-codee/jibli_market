@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
@@ -32,7 +34,7 @@ void main() async {
   await EasyLocalization.ensureInitialized();
   await AppConfig.init();
   await Firebase.initializeApp(
-    name: 'name-here',
+    name: Platform.isAndroid ?null: 'name-here',
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await configureDependencies();

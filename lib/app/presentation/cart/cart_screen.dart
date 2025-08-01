@@ -25,7 +25,8 @@ import '../home/home_screen.dart';
 class CartScreen extends StatefulWidget {
   static const route = '/CartScreen';
 
-  const CartScreen({Key? key}) : super(key: key);
+  const CartScreen({Key? key, required this.serviceFee}) : super(key: key);
+  final double? serviceFee;
 
   @override
   State<CartScreen> createState() => _CartScreenState();
@@ -74,7 +75,7 @@ class _CartScreenState extends State<CartScreen> {
                       //   '${'address'.tr()}${state.deliveryinfo!.address!}',
                       //   overflow: TextOverflow.ellipsis,
                       // ),
-                      if (state.deliveryinfo!.deliveryFee > 0)
+                      if (state.deliveryinfo!.deliveryFee > 0) ...[
                         Row(
                           children: [
                             Text('delivery_charge'.tr()),
@@ -86,8 +87,8 @@ class _CartScreenState extends State<CartScreen> {
                               ),
                             ),
                           ],
-                        )
-                      else if (state.deliveryinfo!.deliveryFee == -1)
+                        ),
+                      ] else if (state.deliveryinfo!.deliveryFee == -1)
                         Text(
                           'out_of_range'.tr(),
                           overflow: TextOverflow.ellipsis,
@@ -239,17 +240,47 @@ class _CartScreenState extends State<CartScreen> {
   Widget _buildLoadedSection(
       {required List<ProductOrder> products,
       required int totalPrice,
+      // required double serviceFee,
       required BuildContext context}) {
     return Column(
       children: [
         _buildAddressSection(),
+        _buildServiceFee(),
         _buildCouponSection(),
         _buildNoteSection(),
         _buildProductsList(products, context),
         const SizedBox(height: 5),
-        _button(totalPrice, products),
+        _button(
+          totalPrice,
+          products,
+        ),
       ],
     );
+  }
+
+  Widget _buildServiceFee() {
+    if (widget.serviceFee == 0) {
+      return const SizedBox();
+    }
+    return Container(
+        width: context.width,
+        color: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        child: Row(
+          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            if (widget.serviceFee! > 0) ...[
+              Text("${'service_fee'.tr()} :"),
+              Text(
+                '${formatDouble(widget.serviceFee ?? 0)} دج  ',
+                style: TextStyle(
+                  color: scheme.primary,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ],
+        ));
   }
 
   Widget _buildNoteSection() {
@@ -433,12 +464,12 @@ class _CartScreenState extends State<CartScreen> {
                       onTap: () {
                         if (orderBloc.state.orderState != OrderStates.sending) {
                           orderBloc.add(OnAddNewOrder(
-                            products,
-                            context.read<DeliveryFeeBloc>().address!,
-                            cartState.deliveryinfo!.deliveryFee.toDouble(),
-                            reward,
-                            noteController.text,
-                          ));
+                              products,
+                              context.read<DeliveryFeeBloc>().address!,
+                              cartState.deliveryinfo!.deliveryFee.toDouble(),
+                              reward,
+                              noteController.text,
+                              widget.serviceFee ?? 0));
                         }
                       },
                       activated: cartState.deliveryinfo != null &&
@@ -446,7 +477,7 @@ class _CartScreenState extends State<CartScreen> {
                           products.isNotEmpty &&
                           cartState.locationState == DeliveryStates.loaded,
                       text:
-                          '${'order_now'.tr()}  (${totalPrice + (cartState.deliveryinfo?.deliveryFee ?? 0)}دج)'),
+                          '${'order_now'.tr()}  (${totalPrice + (cartState.deliveryinfo?.deliveryFee ?? 0) + (widget.serviceFee ?? 0)}دج)'),
                 );
               },
             );
@@ -529,4 +560,8 @@ class _CartScreenState extends State<CartScreen> {
 
     return optionsPrice;
   }
+}
+
+String formatDouble(double number) {
+  return number % 1 == 0 ? number.toInt().toString() : number.toString();
 }

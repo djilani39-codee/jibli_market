@@ -24,10 +24,12 @@ import '../../cart/cart_screen.dart';
 class ProductScreen extends StatefulHookWidget {
   static const route = '/ProductScreen';
   final Offer product;
+  final double? serviceFee;
 
   const ProductScreen({
     Key? key,
     required this.product,
+    required this.serviceFee,
   }) : super(key: key);
 
   @override
@@ -326,9 +328,7 @@ class _ProductScreenState extends State<ProductScreen> {
                   return productInCart
                       ? SafeArea(
                           child: ElevatedButton(
-                            style: ElevatedButton.styleFrom(
-                              elevation: 0
-                            ),
+                            style: ElevatedButton.styleFrom(elevation: 0),
                             onPressed: () {
                               Navigator.pop(context);
                             },
@@ -336,7 +336,7 @@ class _ProductScreenState extends State<ProductScreen> {
                           ),
                         )
                       : SafeArea(
-                        child: MButton(
+                          child: MButton(
                             activated: LocationBloc.market.isOpen(),
                             leading: const Icon(IconlyBroken.plus),
                             onTap: () {
@@ -346,7 +346,7 @@ class _ProductScreenState extends State<ProductScreen> {
                             text:
                                 '${'add_to_cart'.tr()}( ${(productOrderState.price + productOrderState.optionsPrice).toInt() * productOrderState.quantity.toInt()}دج )',
                           ),
-                      );
+                        );
                 },
               )
             : Padding(

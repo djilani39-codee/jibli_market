@@ -128,27 +128,29 @@ class _CategoriesListState extends State<CategoriesList>
                   color: lightAccentColor,
                   borderRadius: BorderRadius.circular(50)),
               child: Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(
                     'عرض الفاتورة',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          fontSize: 22,
+                          fontSize: 17,
                         ),
                   ),
+                  const SizedBox(width: 10),
                   Text(
                     '${state.totalCartPrice.toString()} دج ',
                     style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
-                          fontSize: 22,
+                          fontSize: 17,
                         ),
                   ),
                 ],
               ),
-            ).ripple(() => Navigator.pushNamed(context, CartScreen.route)),
+            ).ripple(() => Navigator.pushNamed(context, CartScreen.route,
+                arguments: widget.market.serviceFee)),
           );
         },
       ),
@@ -189,7 +191,10 @@ class _CategoriesListState extends State<CategoriesList>
     );
   }
 
-  Widget buildCategoryItem(Category category, int index) {
+  Widget buildCategoryItem(
+    Category category,
+    int index,
+  ) {
     itemKeys[index] = RectGetter.createGlobalKey();
 
     return RectGetter(
@@ -198,7 +203,10 @@ class _CategoriesListState extends State<CategoriesList>
         key: ValueKey(index),
         index: index,
         controller: scrollController,
-        child: CategorySection(category: category),
+        child: CategorySection(
+          category: category,
+          serviceFee: widget.market.serviceFee ?? 0,
+        ),
       ),
     );
   }

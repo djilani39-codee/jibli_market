@@ -38,7 +38,11 @@ class _OrderTileState extends State<OrderTile> {
   }
 
   TextStyle get textStyle =>
-      Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white);
+      Theme
+          .of(context)
+          .textTheme
+          .bodyMedium!
+          .copyWith(color: Colors.white);
 
   @override
   Widget build(BuildContext context) {
@@ -231,11 +235,11 @@ class _OrderTileState extends State<OrderTile> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'order_date'.tr(),
+              'order_date'.tr(context:  context),
               style: textStyle,
             ),
             Text(
-              _getDateString(widget.order.dateTime ?? DateTime.now()),
+              widget.order.date ?? '',
               style: textStyle,
             ),
           ],
@@ -247,11 +251,46 @@ class _OrderTileState extends State<OrderTile> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'total_amount'.tr(),
+              'order_time'.tr(context:  context),
               style: textStyle,
             ),
             Text(
-              '${(_getTotalPrice(widget.order.productOrders!) + widget.order.deliveryFee!.toInt()).toString()} دج ',
+              widget.order.time?.replaceRange(0, 3, "") ?? '',
+              style: textStyle,
+            ),
+          ],
+        ),
+        if (widget.order.serviceFee != null &&
+            ((widget.order.serviceFee ?? 0) > 0)) ...[
+          const SizedBox(
+            height: 10,
+          ),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              Text(
+                'service_fee'.tr(context:  context),
+                style: textStyle,
+              ),
+              Text(
+                '${(widget.order.serviceFee!.toInt()).toString()} دج ',
+                style: textStyle,
+              ),
+            ],
+          ),
+        ],
+        const SizedBox(
+          height: 10,
+        ),
+        Row(
+          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          children: [
+            Text(
+              'total_amount'.tr(context:  context),
+              style: textStyle,
+            ),
+            Text(
+              '${(widget.order.total ?? 0)} دج ',
               style: textStyle,
             ),
           ],
@@ -263,8 +302,9 @@ class _OrderTileState extends State<OrderTile> {
     );
   }
 
-  String _getDateString(DateTime dateTime) {
-    return '${dateTime.hour}:${dateTime.minute} - ${dateTime.year}/${dateTime.month}/${dateTime.day}';
+  String _getDateString(DateTime? dateTime) {
+    return '${dateTime?.hour}:${dateTime?.minute} - ${dateTime?.year}/${dateTime
+        ?.month}/${dateTime?.day}';
   }
 }
 

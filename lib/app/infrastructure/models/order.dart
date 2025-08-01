@@ -10,6 +10,7 @@ class Order {
   List<ProductOrder>? productOrders;
   OrderStatus? orderStatus;
   double? deliveryFee;
+  double? serviceFee;
   bool? active;
   DateTime? dateTime;
   User? user;
@@ -17,6 +18,9 @@ class Order {
   String? clientHint;
   Payment? payment;
   Address? deliveryAddress;
+  double? total;
+  String? date;
+  String? time;
 
   Order();
 
@@ -25,6 +29,9 @@ class Order {
     deliveryFee = jsonMap['delivery_fee'] != null
         ? jsonMap['delivery_fee'].toDouble()
         : 0.0;
+    serviceFee = jsonMap['service_fee'] != null
+        ? jsonMap['service_fee'].toDouble()
+        : 0.0;
     active = jsonMap['active'] ?? false;
 
     clientHint =
@@ -32,7 +39,11 @@ class Order {
     orderStatus = jsonMap['order_status'] != null
         ? OrderStatus.fromJSON(jsonMap['order_status'])
         : OrderStatus.fromJSON({});
-    dateTime =  jsonMap['updated_at'] != null ? DateTime.parse(jsonMap['updated_at']): null;
+    dateTime = (jsonMap['updated_at'] != null)
+        ? DateTime.parse(jsonMap['updated_at'])
+        : null;
+    date = jsonMap['date'];
+    time = jsonMap['time'];
     user = jsonMap['user'] != null
         ? User.fromJSON(jsonMap['user'])
         : User.fromJSON({});
@@ -43,6 +54,8 @@ class Order {
     payment = jsonMap['payment'] != null
         ? Payment.fromJSON(jsonMap['payment'])
         : Payment.fromJSON({});
+    total =
+        jsonMap['paid_cash'] != null ? jsonMap['paid_cash'].toDouble() : 0.0;
     productOrders = jsonMap['product_orders'] != null
         ? List.from(jsonMap['product_orders'])
             .map((element) => ProductOrder.fromJSON(element))
@@ -56,6 +69,7 @@ class Order {
     map["user_id"] = user?.id;
     map["order_status_id"] = orderStatus?.id;
     map["delivery_fee"] = deliveryFee;
+    map["service_fee"] = serviceFee;
     map['hint'] = hint;
     map['client_hint'] = clientHint;
     map["products"] = productOrders?.map((element) => element.toMap()).toList();

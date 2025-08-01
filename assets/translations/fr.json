@@ -71,5 +71,7 @@
   "unknown": "Inconnu",
   "edit_profile": "Modifier le profil",
   "add_new_order": "Ajouter une nouvelle commande",
+  "service_fee": "Frais de service",
+  "order_time": "Temps de commande",
   "continue": "Continuer"
 }

@@ -1,10 +1,13 @@
 name: market
 description: A new Flutter project.
 publish_to: 'none'
-version: 4.8.7+1
+#version: 4.8.9+1
+#android
+version: 4.8.13+91
 
 environment:
-  sdk: '>=3.0.2 <4.0.0'
+#  sdk: '>=3.0.2 <4.0.0'
+  sdk: '>=3.4.3 <4.0.0'
 
 dependencies:
   flutter:
@@ -17,7 +20,7 @@ dependencies:
 
   #UI
   flutter_svg:
-  cool_alert: ^1.1.0
+  cool_alert: ^2.0.1
   circle_nav_bar: ^2.0.1+1
   flutter_rating_bar: ^4.0.1
   cached_network_image:
@@ -31,15 +34,15 @@ dependencies:
   iconly:
   lottie:
 
-  flutter_hooks: ^0.18.5+1
-  confetti: ^0.7.0
+  flutter_hooks: ^0.20.5
+  confetti: ^0.8.0
 
   #State Management
   hydrated_bloc: ^9.0.0
   flutter_bloc: ^8.1.1
 
   #Sign in
-  google_sign_in: ^5.4.2
+  google_sign_in: ^6.1.4
 
   #Functional programming
   dartz: ^0.10.1
@@ -65,13 +68,14 @@ dependencies:
   cupertino_icons: ^1.0.5
 
   #Firebase
-  firebase_messaging: ^15.2.7
-  firebase_core: ^3.2.0
+  firebase_messaging: ^15.2.10
+  firebase_core: ^3.0.0
 #  firebase_messaging: ^14.6.4
 #  firebase_core: ^2.15.0
 
   #Notification
-  flutter_local_notifications: ^16.0.0
+  flutter_local_notifications: ^18.0.1
+#  url_launcher: ^6.1.7
   rename_app: ^1.6.3
   hidable: ^1.0.6
   sign_in_with_apple: ^7.0.1
@@ -79,9 +83,9 @@ dependencies:
 dev_dependencies:
   flutter_test:
     sdk: flutter
-  flutter_launcher_icons: ^0.14.3
+  flutter_launcher_icons: ^0.14.4
   #Code generator
-  flutter_lints: ^2.0.1
+  flutter_lints: ^5.0.0
   build_runner:
   freezed:
   injectable_generator:

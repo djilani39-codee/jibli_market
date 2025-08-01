@@ -24,8 +24,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
 
   String? get name => _googleSignIn.currentUser?.displayName;
 
-  AuthBloc(this._googleSignIn,
-      this._authRepository,) : super(UnAuthenticated()) {
+  AuthBloc(
+    this._googleSignIn,
+    this._authRepository,
+  ) : super(UnAuthenticated()) {
     on<SignInRequested>((event, emit) async {
       if (await _googleSignIn.isSignedIn() ||
           _googleSignIn.currentUser != null) {
@@ -38,9 +40,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
           final either = await _authRepository.signIn(
               googleSignInAccount: googleSignInAccount);
           either.fold(
-                (failure) =>
-                emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
-                (user) {
+            (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+            (user) {
               emit(Authenticated(user));
             },
           );
@@ -57,10 +58,10 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
       emit(Loading());
 
       if (!await SignInWithApple.isAvailable()) {
-        return emit(UnAuthenticated());
+        return emit(AuthError('     كطع الخدمة غير متوفرة في هالت'));
       }
       AuthorizationCredentialAppleID appleSignIn =
-      await SignInWithApple.getAppleIDCredential(scopes: [
+          await SignInWithApple.getAppleIDCredential(scopes: [
         AppleIDAuthorizationScopes.email,
         AppleIDAuthorizationScopes.fullName
       ]);
@@ -68,14 +69,15 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         final either = await _authRepository.signInSignUpWithApple(
             credential: appleSignIn);
         either.fold(
-              (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
-              (user) {
+          (failure) => emit(AuthError(
+              'حصل خطا ما, الرجاء حاول مرة اخرى' + '${failure.cause}')),
+          (user) {
             emit(Authenticated(user));
           },
         );
       } catch (e) {
         await DefaultCacheManager().emptyCache();
-        emit(UnAuthenticated());
+        emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى  $e'));
       }
     });
 
@@ -91,8 +93,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
             phone: event.phone,
             name: event.name);
         either.fold(
-              (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
-              (user) => emit(Authenticated(user)),
+          (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+          (user) => emit(Authenticated(user)),
         );
       } catch (e) {
         emit(UnAuthenticated());
@@ -114,8 +116,8 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         points: event.points,
       );
       either.fold(
-            (failure) => emit(Authenticated(failure)),
-            (user) => emit(Updated(user)),
+        (failure) => emit(Authenticated(failure)),
+        (user) => emit(Updated(user)),
       );
     });
     on<CheckSignedUser>((event, emit) async {
@@ -125,26 +127,26 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         Either<Failure, User> either;
         if (Platform.isIOS) {
           either = await _authRepository.signInAgain();
-        }
-        else {
+        } else {
           either = await _authRepository.signInWithEmailAndPassword();
         }
         either.fold(
-              (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
-              (user) => emit(Authenticated(user)),
+          (failure) => emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+          (user) => emit(Authenticated(user)),
         );
       } else {
         await DefaultCacheManager().emptyCache();
         emit(UnAuthenticated());
       }
-
     });
   }
 }
 
 @injectable
 class OTPBloc extends Cubit<OTPState> {
-  OTPBloc(this._authRepository,) : super(OTPInitial());
+  OTPBloc(
+    this._authRepository,
+  ) : super(OTPInitial());
   final AuthRepository _authRepository;
 
   OtpResource? otp;
@@ -157,8 +159,8 @@ class OTPBloc extends Cubit<OTPState> {
         phone: number,
       );
       either.fold(
-            (failure) => emit(OTPError('حصل خطا ما, الرجاء حاول مرة اخرى')),
-            (user) {
+        (failure) => emit(OTPError('حصل خطا ما, الرجاء حاول مرة اخرى')),
+        (user) {
           otp = user;
           emit(OPTSent(user));
         },

@@ -106,14 +106,14 @@ class WheelScreen extends HookWidget {
                             .map((e) => e.title!)
                             .toList(),
                         onPressed: () {
-                          selected.add(giftIndex);
-                          // return;
-                          // if (state.hasDiscount && state.reward != null) {
-                          //   Navigator.pushNamedAndRemoveUntil(
-                          //       context, HomeScreen.route, (route) => false);
-                          // } else {
-                          //   selected.add(giftIndex);
-                          // }
+                          // selected.add(giftIndex);
+                          // // return;
+                          if (state.hasDiscount && state.reward != null) {
+                            Navigator.pushNamedAndRemoveUntil(
+                                context, HomeScreen.route, (route) => false);
+                          } else {
+                            selected.add(giftIndex);
+                          }
                         },
                       ),
                     )

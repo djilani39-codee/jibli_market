@@ -5,15 +5,17 @@ abstract class OrderEvent {}
 class OnGetAllOrdersRequested extends OrderEvent {}
 
 class OnAddNewOrder extends OrderEvent {
-   List<ProductOrder> _products;
+  List<ProductOrder> _products;
 
   List<ProductOrder> get products => _products;
 
   set products(List<ProductOrder> products) {
     _products = products;
   }
+
   final Address address;
   final double deliveryFee;
+  final double serviceFee;
   final Reward? reward;
   final String? note;
 
@@ -21,9 +23,8 @@ class OnAddNewOrder extends OrderEvent {
     this._products,
     this.address,
     this.deliveryFee,
-    this.reward, this.note,
-
+    this.reward,
+    this.note,
+    this.serviceFee,
   );
-
-
 }

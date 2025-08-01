@@ -55,7 +55,10 @@ class AppRouter {
       case CartScreen.route:
         return MaterialPageRoute(
           settings: routeSettings,
-          builder: (_) => const ResponsivePage(child: CartScreen()),
+          builder: (_) => ResponsivePage(
+              child: CartScreen(
+            serviceFee: routeSettings.arguments as double,
+          )),
         );
 
       case CategoriesScreen.route:
@@ -84,6 +87,7 @@ class AppRouter {
           builder: (_) => ResponsivePage(
               child: ProductScreen(
             product: product,
+            serviceFee: null,
           )),
         );
 

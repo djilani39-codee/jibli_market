@@ -1,4 +1,4 @@
-import 'package:easy_localization/easy_localization.dart';
+import 'package:easy_localization/easy_localization.dart'as easy;
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:iconly/iconly.dart';
@@ -6,6 +6,7 @@ import 'package:market/app/application/auth_bloc/auth_bloc.dart';
 import 'package:market/utils/ui/mbutton.dart';
 
 import '../../../../../main.dart';
+import '../../../../../utils/ui/animated_sticky_header/colors.dart';
 import '../../../../infrastructure/models/user.dart';
 
 class ProfileTab extends StatefulWidget {
@@ -133,61 +134,73 @@ class _ProfileTabState extends State<ProfileTab> {
           const SizedBox(
             height: 50,
           ),
-          Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              ActionChip(
-                onPressed: () {
-                  context.setLocale(const Locale('ar'));
-                },
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                backgroundColor: context.locale == const Locale('ar')
-                    ? Theme.of(context).primaryColor
-                    : Colors.grey.shade100,
-                label: Text(
-                  'العربية',
-                  style: TextStyle(
-                      color: context.locale == const Locale('ar')
-                          ? Colors.white
-                          : Colors.black87),
+          Directionality(
+            textDirection: TextDirection.rtl,
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.center,
+              crossAxisAlignment: CrossAxisAlignment.center,
+              children: [
+                ActionChip(
+                  onPressed: () {
+                    context.setLocale(const Locale('ar'));
+                  },
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  backgroundColor: context.locale == const Locale('ar')
+                      ? Theme.of(context).primaryColor
+                      : Colors.grey.shade100,
+                  side: context.locale == const Locale('ar')
+                      ?  BorderSide(color:scheme.primary, width: 1)
+                      : const BorderSide(color: Colors.black87, width: 1),
+                  label: Text(
+                    'العربية',
+                    style: TextStyle(
+                        color: context.locale == const Locale('ar')
+                            ? Colors.white
+                            : Colors.black87),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 5),
-              ActionChip(
-                onPressed: () {
-                  context.setLocale(const Locale('fr'));
-                },
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                backgroundColor: context.locale == const Locale('fr')
-                    ? Theme.of(context).primaryColor
-                    : Colors.grey.shade100,
-                label: Text(
-                  'Française',
-                  style: TextStyle(
-                      color: context.locale == const Locale('fr')
-                          ? Colors.white
-                          : Colors.black87),
+                const SizedBox(width: 5),
+                ActionChip(
+                  onPressed: () {
+                    context.setLocale(const Locale('fr'));
+                  },
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  backgroundColor: context.locale == const Locale('fr')
+                      ? Theme.of(context).primaryColor
+                      : Colors.grey.shade100,
+                  side: context.locale == const Locale('fr')
+                      ?  BorderSide(color: scheme.primary, width: 1)
+                      : const BorderSide(color: Colors.black87, width: 1),
+                  label: Text(
+                    'française',
+                    style: TextStyle(
+                        color: context.locale == const Locale('fr')
+                            ? Colors.white
+                            : Colors.black87),
+                  ),
                 ),
-              ),
-              const SizedBox(width: 5),
-              ActionChip(
-                onPressed: () {
-                  context.setLocale(const Locale('en'));
-                },
-                padding: const EdgeInsets.symmetric(horizontal: 5),
-                backgroundColor: context.locale == const Locale('en')
-                    ? Theme.of(context).primaryColor
-                    : Colors.grey.shade100,
-                label: Text(
-                  'English',
-                  style: TextStyle(
-                      color: context.locale == const Locale('en')
-                          ? Colors.white
-                          : Colors.black87),
+                const SizedBox(width: 5),
+                ActionChip(
+                  onPressed: () {
+                    context.setLocale(const Locale('en'));
+                  },
+                  padding: const EdgeInsets.symmetric(horizontal: 5),
+                  backgroundColor: context.locale == const Locale('en')
+                      ? Theme.of(context).primaryColor
+                      : Colors.grey.shade100,
+                  side: context.locale == const Locale('en')
+                      ?  BorderSide(color:scheme.primary, width: 1)
+                      : const BorderSide(color: Colors.black87, width: 1),
+                  label: Text(
+                    'English',
+                    style: TextStyle(
+                        color: context.locale == const Locale('en')
+                            ? Colors.white
+                            : Colors.black87),
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ],
       ),

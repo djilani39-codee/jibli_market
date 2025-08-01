@@ -49,7 +49,7 @@ class OfferTile extends StatelessWidget {
                   errorWidget: (context, _, child) {
                     return const Center(
                       child: Icon(
-                        IconlyLight.danger,
+                        IconlyLight.search,
                         color: Colors.red,
                       ),
                     );

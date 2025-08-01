@@ -1,4 +1,3 @@
-
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -110,8 +109,7 @@ class _OrderTabState extends State<OrderTab> {
             textAlign: TextAlign.center,
           ),
           MButton(
-            onTap: () =>
-                context.read<OrderBloc>().add(OnGetAllOrdersRequested()),
+            onTap: () => widget.pagingController.refresh(),
             text: 'refresh'.tr(),
           ),
           const SizedBox(height: 20),

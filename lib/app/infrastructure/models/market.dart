@@ -22,6 +22,7 @@ class Market {
   bool? closed;
   double? distance;
   double? deliveryFee;
+  double? serviceFee;
 
   Market(
       this.id,
@@ -38,6 +39,7 @@ class Market {
       this.longitude,
       this.closed,
       this.deliveryFee,
+      this.serviceFee,
       this.distance);
 
   Market.fromJSON(Map<String, dynamic> jsonMap) {
@@ -50,6 +52,9 @@ class Market {
           ? double.parse(jsonMap['delivery_fee'].toString())
           : 0.0;
 
+      serviceFee = jsonMap['service_fee'] != null
+          ? double.parse(jsonMap['service_fee'].toString())
+          : 0.0;
       address = jsonMap['address'] ?? '';
       addressEn = jsonMap['address_en'] ?? '';
       addressAr = jsonMap['address_ar'] ?? '';

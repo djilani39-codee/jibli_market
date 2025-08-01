@@ -38,6 +38,7 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
         deliveryFee: event.deliveryFee,
         reward: event.reward,
         note: event.note,
+        serviceFee: event.serviceFee,
       );
 
       either.fold(

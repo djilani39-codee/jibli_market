@@ -68,7 +68,8 @@ class _OfferScreenState extends State<OfferScreen> {
             actions: [
               FIconButton(
                 size: 30,
-                onPressed: () => Navigator.pushNamed(context, CartScreen.route),
+                onPressed: () => Navigator.pushNamed(context, CartScreen.route,
+                    arguments: widget.market.serviceFee),
                 icon: BlocBuilder<CartBloc, CartState>(
                   builder: (context, state) {
                     return Stack(
@@ -112,9 +113,11 @@ class _OfferScreenState extends State<OfferScreen> {
           ),
           bottomNavigationBar: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            child: _buildCartButton(
-              widget.product,
-              state,
+            child: SafeArea(
+              child: _buildCartButton(
+                widget.product,
+                state,
+              ),
             ),
           ),
         );
@@ -188,7 +191,7 @@ class _OfferScreenState extends State<OfferScreen> {
               const TextSpan(text: '   '),
               TextSpan(
                   text:
-                      '${(widget.product.discountPrice!.toInt() * quantity.toInt()).toString()} دج ',
+                      '${((widget.product.discountPrice?.toInt() ?? 0) * quantity.toInt()).toString()} دج ',
                   style: Theme.of(context).textTheme.bodyLarge)
             ]),
           )
@@ -311,8 +314,7 @@ class _OfferScreenState extends State<OfferScreen> {
     );
   }
 
-  Widget _buildCartButton(
-      Offer product, ProductOrderState productOrderState) {
+  Widget _buildCartButton(Offer product, ProductOrderState productOrderState) {
     return !product.deliverable!
         ? widget.market.isOpen()
             ? BlocBuilder<CartBloc, CartState>(
@@ -334,13 +336,13 @@ class _OfferScreenState extends State<OfferScreen> {
                           text: 'delete_from_cart'.tr(),
                         )
                       : MButton(
-                        activated: widget.market.isOpen(),
-                        leading: const Icon(IconlyBroken.plus),
-                        onTap: () =>
-                            addProductToCart(productOrderState, product),
-                        text:
-                            '${'add_to_cart'.tr()}( ${(productOrderState.price + productOrderState.optionsPrice).toInt() * productOrderState.quantity.toInt()}دج )',
-                      );
+                          activated: widget.market.isOpen(),
+                          leading: const Icon(IconlyBroken.plus),
+                          onTap: () =>
+                              addProductToCart(productOrderState, product),
+                          text:
+                              '${'add_to_cart'.tr()}( ${(productOrderState.price + productOrderState.optionsPrice).toInt() * productOrderState.quantity.toInt()}دج )',
+                        );
                 },
               )
             : Padding(

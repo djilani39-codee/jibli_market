@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:dartz/dartz.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -5,6 +7,7 @@ import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/data_sources/remote_data_source/marketCategory_remote_datasource.dart';
 import 'package:market/app/infrastructure/models/market_category.dart';
 import 'package:market/app/infrastructure/models/wheel_state.dart';
+import 'package:market/config/constants/keys.dart';
 
 import '../../../config/error/exceptions.dart';
 import '../../application/location_bloc/location_bloc.dart';

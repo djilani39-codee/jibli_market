@@ -80,5 +80,7 @@
   "unknown" : "غير معروف",
   "edit_profile": "عدل معلوماتك الشخصية",
    "add_new_order" : "اضف طلب جديد",
-  "full_name": "الاسم الكامل"
+  "service_fee": "رسوم الخدمة",
+  "full_name": "الاسم الكامل",
+  "order_time": "وقت الطلب"
 }

@@ -79,5 +79,8 @@
   "unknown" : "Unknown",
   "edit_profile": "Edit profile",
   "add_new_order": "Add new order",
+  "service_fee": "Service fee",
+  "order_time": "Order time",
+
   "full_name" : "Full name"
 }

@@ -41,6 +41,7 @@ class OrderRepository {
     required double deliveryFee,
     Reward? reward,
     String? note,
+    required double serviceFee,
   }) async {
     late User currentUser;
     late Address currentAddress;
@@ -81,6 +82,7 @@ class OrderRepository {
     }
     newOrder.payment = payment;
     newOrder.deliveryFee = deliveryFee;
+    newOrder.serviceFee = serviceFee;
 
     final result = await _orderRemoteDataSource.addOrder(
       order: newOrder,

@@ -55,17 +55,26 @@ class AuthRepository {
   }) async {
     if (await _internetConnectionChecker.hasConnection) {
       try {
+        if (credential.userIdentifier == null ||
+            credential.userIdentifier!.isEmpty) {
+          return Left(SignInFailure(
+              'Apple credential does not contain a user identifier'));
+        }
+
+        final fullName = [credential.familyName, credential.givenName]
+            .where((e) => e != null && e.trim().isNotEmpty)
+            .join(' ');
+
         final user = await _authRemoteDataSource.signInUpApple(
           id: credential.userIdentifier,
-          name: credential.familyName,
+          name: fullName,
         );
         await _authLocalDataSource.saveSignedUser(user);
-        // await _authLocalDataSource.saveGoogleId(googleSignInAccount.id);
         return Right(user);
-      } on UserNotFoundException {
-        return Left(SignInFailure('User not found in the database'));
-      } on ResponseException {
-        return Left(ServerFailure("Server didn't respond"));
+      } on UserNotFoundException catch (e) {
+        return Left(SignInFailure('User not found in the database ${e.cause}'));
+      } on ResponseException catch (e) {
+        return Left(ServerFailure("Server didn't respond $e"));
       }
     }
     return Left(ConnectionFailure('Connection lost'));
