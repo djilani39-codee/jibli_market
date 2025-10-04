@@ -39,11 +39,17 @@ class AuthRemoteDataSource {
       throw UserNotFoundException('User not found in the database');
     }
   }
-  Future<User> signInUpApple({required String? id, required String? name}) async {
+
+  Future<User> signInUpApple({
+    required String? id,
+    required String? name,
+    String? phone,
+  }) async {
     try {
       Map<String, dynamic> jsonMap = {
         'email': "$id@foodwood.site",
         'password': "123456789",
+        if (phone != null) 'phone': phone,
         if (name != null && name.trim().isNotEmpty) 'name': name
       };
       const String url = '${Url.apiBaseUrl}signup_signin';
@@ -60,7 +66,6 @@ class AuthRemoteDataSource {
       throw UserNotFoundException("User not found in the database");
     }
   }
-
 
   Future<User> signUp({required User user}) async {
     try {
@@ -85,9 +90,7 @@ class AuthRemoteDataSource {
       final String url =
           "https://foodwood.site/jibli/api/sms.php?verify=$phone&lng=${navigatorKey.currentContext!.locale.languageCode}";
       final response = await httpClient.post(
-        Uri.parse(
-          url,
-        ),
+        Uri.parse(url),
         headers: {
           HttpHeaders.contentTypeHeader: 'application/json',
           HttpHeaders.userAgentHeader: "Jibli"

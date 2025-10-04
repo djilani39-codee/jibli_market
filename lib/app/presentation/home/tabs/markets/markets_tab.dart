@@ -423,6 +423,8 @@ class _CategoriesListState extends State<CategoriesList>
                 controller: _tabController,
                 isScrollable: true,
                 indicatorColor: Theme.of(context).primaryColor,
+                tabAlignment: TabAlignment.start,
+
                 // tabAlignment: TabAlignment.start,
                 indicatorSize: TabBarIndicatorSize.label,
                 indicatorWeight: 3,

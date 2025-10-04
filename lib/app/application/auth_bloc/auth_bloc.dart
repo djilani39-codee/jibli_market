@@ -6,10 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
+import 'package:market/app/infrastructure/data_sources/local_data_source/auth_local_datasource.dart';
 import 'package:market/app/infrastructure/models/failure.dart';
 import 'package:market/app/infrastructure/models/user.dart';
 import 'package:market/app/infrastructure/repositories/auth_repository.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
+
+import '../../../di/injector.dart';
 
 part 'auth_event.dart';
 
@@ -23,6 +26,7 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
   String? get email => _googleSignIn.currentUser?.email;
 
   String? get name => _googleSignIn.currentUser?.displayName;
+  AuthorizationCredentialAppleID? _appleSignIn;
 
   AuthBloc(
     this._googleSignIn,
@@ -54,6 +58,34 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         emit(UnAuthenticated());
       }
     });
+    on<SignUpAppleRequested>((event, emit) async {
+      emit(Loading());
+
+      if (_appleSignIn == null) {
+        emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى'));
+        return;
+      }
+      if (event.phone?.length != 10) {
+        emit(AuthError('الرجاء التثبت من رقم الهاتف'));
+        return;
+      }
+      try {
+        final either = await _authRepository.signUpApple(
+          phone: event.phone!,
+
+        );
+        either.fold(
+          (failure) => emit(
+              AuthError('حصل خطا ما, الرجاء حاول مرة اخرى' '${failure.cause}')),
+          (user) {
+            emit(Authenticated(user));
+          },
+        );
+      } catch (e) {
+        await DefaultCacheManager().emptyCache();
+        emit(AuthError('حصل خطا ما, الرجاء حاول مرة اخرى  $e'));
+      }
+    });
     on<SignInSignUpAppleRequested>((event, emit) async {
       emit(Loading());
 
@@ -66,11 +98,13 @@ class AuthBloc extends Bloc<AuthEvent, AuthState> {
         AppleIDAuthorizationScopes.fullName
       ]);
       try {
+        _appleSignIn = appleSignIn;
         final either = await _authRepository.signInSignUpWithApple(
-            credential: appleSignIn);
+          credential: appleSignIn,
+        );
         either.fold(
-          (failure) => emit(AuthError(
-              'حصل خطا ما, الرجاء حاول مرة اخرى' + '${failure.cause}')),
+          (failure) => emit(
+              AuthError('حصل خطا ما, الرجاء حاول مرة اخرى' '${failure.cause}')),
           (user) {
             emit(Authenticated(user));
           },

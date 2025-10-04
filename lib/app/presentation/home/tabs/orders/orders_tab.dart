@@ -81,11 +81,15 @@ class _OrderTabState extends State<OrderTab> {
             firstPageErrorIndicatorBuilder: (context) => _buildErrorWidget(),
             firstPageProgressIndicatorBuilder: (context) =>
                 _buildLoadingWidget(),
-            newPageProgressIndicatorBuilder: (context) => Padding(
-                padding: const EdgeInsets.only(bottom: 20.0, top: 20.0),
-                child: CircularProgressIndicator.adaptive(
-                  valueColor: AlwaysStoppedAnimation<Color>(scheme.primary),
-                )),
+            newPageProgressIndicatorBuilder: (context) => SizedBox(
+              width: 30,
+              height: 30,
+              child: Padding(
+                  padding: const EdgeInsets.only(bottom: 20.0, top: 20.0),
+                  child: CircularProgressIndicator.adaptive(
+                    valueColor: AlwaysStoppedAnimation<Color>(scheme.primary),
+                  )),
+            ),
           ),
           separatorBuilder: (context, index) => const SizedBox(height: 10),
         ),

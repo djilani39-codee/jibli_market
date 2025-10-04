@@ -5,6 +5,7 @@ import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:market/app/infrastructure/data_sources/local_data_source/auth_local_datasource.dart';
 import 'package:market/config/error/exceptions.dart';
+import 'package:market/di/injector.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
 import '../data_sources/remote_data_source/auth_remote_datasource.dart';
@@ -52,6 +53,7 @@ class AuthRepository {
 
   Future<Either<Failure, User>> signInSignUpWithApple({
     required AuthorizationCredentialAppleID credential,
+    String? phone,
   }) async {
     if (await _internetConnectionChecker.hasConnection) {
       try {
@@ -66,9 +68,7 @@ class AuthRepository {
             .join(' ');
 
         final user = await _authRemoteDataSource.signInUpApple(
-          id: credential.userIdentifier,
-          name: fullName,
-        );
+            id: credential.userIdentifier, name: fullName, phone: phone);
         await _authLocalDataSource.saveSignedUser(user);
         return Right(user);
       } on UserNotFoundException catch (e) {
@@ -142,6 +142,27 @@ class AuthRepository {
         password: googleSignInAccount.id,
         phone: phone,
         name: name,
+      ));
+
+      await _authLocalDataSource.saveSignedUser(user);
+      return Right(user);
+    } catch (e) {
+      return Left(SignInFailure(''));
+    }
+  }
+
+  Future<Either<Failure, User>> signUpApple({
+    required String phone,
+  }) async {
+    try {
+      final User userData = await getIt<AuthLocalDataSource>().getSignedUser();
+
+      final User user = await _authRemoteDataSource.signUp(
+          user: User(
+        email: userData.email,
+        password: "123456789",
+        phone: phone,
+        name: userData.name,
       ));
 
       await _authLocalDataSource.saveSignedUser(user);

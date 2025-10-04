@@ -6,50 +6,36 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:market/config/notification.dart';
 import 'package:market/di/injector.dart';
 
 import 'app/presentation/index/market.dart';
 import 'config/app_config.dart';
 import 'firebase_options.dart';
 
-Future<void> _firebaseMessagingBackgroundHandler(RemoteMessage message) async {
-  await Firebase.initializeApp(
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
-}
 
-const AndroidNotificationChannel channel = AndroidNotificationChannel(
-  'high_importance_channel',
-  'High Importance Notifications',
-  enableVibration: true,
-  enableLights: true,
-  description: 'This channel is used for important notifications.',
-  importance: Importance.high,
-);
-final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
-    FlutterLocalNotificationsPlugin();
+// const AndroidNotificationChannel channel = AndroidNotificationChannel(
+//   'high_importance_channel',
+//   'High Importance Notifications',
+//   enableVibration: true,
+//   enableLights: true,
+//   description: 'This channel is used for important notifications.',
+//   importance: Importance.high,
+// );
+// final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+//     FlutterLocalNotificationsPlugin();
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await EasyLocalization.ensureInitialized();
   await AppConfig.init();
   await Firebase.initializeApp(
-    name: Platform.isAndroid ?null: 'name-here',
+    // name: Platform.isAndroid ?null: 'name-here',
     options: DefaultFirebaseOptions.currentPlatform,
   );
   await configureDependencies();
+ await NotificationSetUp.init();
 
-  FirebaseMessaging.onBackgroundMessage(_firebaseMessagingBackgroundHandler);
-  await flutterLocalNotificationsPlugin
-      .resolvePlatformSpecificImplementation<
-          AndroidFlutterLocalNotificationsPlugin>()
-      ?.createNotificationChannel(channel);
-
-  await FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-    alert: true,
-    badge: true,
-    sound: true,
-  );
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,

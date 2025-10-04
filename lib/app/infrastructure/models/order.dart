@@ -36,9 +36,14 @@ class Order {
 
     clientHint =
         jsonMap['client_hint'] != null ? jsonMap['client_hint'].toString() : '';
-    orderStatus = jsonMap['order_status'] != null
-        ? OrderStatus.fromJSON(jsonMap['order_status'])
-        : OrderStatus.fromJSON({});
+    orderStatus =
+        jsonMap['order_status_id'] != null && jsonMap['status'] != null
+            ? OrderStatus(
+
+                id: jsonMap['order_status_id'].toString(),
+                status: jsonMap['status'].toString(),
+        )
+            : OrderStatus.fromJSON({});
     dateTime = (jsonMap['updated_at'] != null)
         ? DateTime.parse(jsonMap['updated_at'])
         : null;

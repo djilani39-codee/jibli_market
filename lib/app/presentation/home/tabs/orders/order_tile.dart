@@ -24,6 +24,14 @@ class OrderTile extends StatefulWidget {
 
 class _OrderTileState extends State<OrderTile> {
   late ExpandableController _controller;
+  final List<String> orderStatuses = [
+    'طلب وارد',
+    'قيد التحضير',
+    'جاهز',
+    'في الطريق',
+    'تم التوصيل',
+    // "طلب ملغى"
+  ];
 
   @override
   void initState() {
@@ -38,15 +46,13 @@ class _OrderTileState extends State<OrderTile> {
   }
 
   TextStyle get textStyle =>
-      Theme
-          .of(context)
-          .textTheme
-          .bodyMedium!
-          .copyWith(color: Colors.white);
+      Theme.of(context).textTheme.bodyMedium!.copyWith(color: Colors.white);
 
   @override
   Widget build(BuildContext context) {
     final status = widget.order.orderStatus!.status!;
+    final int currentIndex = orderStatuses.indexOf(status);
+
     return GestureDetector(
       onTap: () {
         setState(() {
@@ -102,36 +108,24 @@ class _OrderTileState extends State<OrderTile> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.spaceAround,
                       crossAxisAlignment: CrossAxisAlignment.center,
-                      children: [
-                        _Step(
-                          isActive: status == 'طلب وارد' ? true : false,
-                          status: status,
-                        ),
-                        const Flexible(
-                            child: Divider(color: Colors.white, thickness: 3)),
-                        _Step(
-                          isActive: status == 'قيد التحضير' ? true : false,
-                          status: status,
-                        ),
-                        const Flexible(
-                            child: Divider(color: Colors.white, thickness: 3)),
-                        _Step(
-                          isActive: status == 'جاهز' ? true : false,
-                          status: status,
-                        ),
-                        const Flexible(
-                            child: Divider(color: Colors.white, thickness: 3)),
-                        _Step(
-                          isActive: status == 'في الطريق' ? true : false,
-                          status: status,
-                        ),
-                        const Flexible(
-                            child: Divider(color: Colors.white, thickness: 3)),
-                        _Step(
-                          isActive: status == 'تم التوصيل' ? true : false,
-                          status: status,
-                        ),
-                      ],
+                      children:
+                          List.generate(orderStatuses.length * 2 - 1, (index) {
+                        if (index.isOdd) {
+                          // Divider بين الخطوات
+                          return const Flexible(
+                            child: Divider(color: Colors.white, thickness: 3),
+                          );
+                        } else {
+                          final stepIndex = index ~/ 2;
+                          final isCurrent = stepIndex == currentIndex;
+
+                          return _Step(
+                            isActive: isCurrent,
+                            // isDone: isCurrent,
+                            status: orderStatuses[stepIndex],
+                          );
+                        }
+                      }),
                     ),
                   ),
                   // Directionality(
@@ -235,7 +229,7 @@ class _OrderTileState extends State<OrderTile> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'order_date'.tr(context:  context),
+              'order_date'.tr(context: context),
               style: textStyle,
             ),
             Text(
@@ -251,11 +245,19 @@ class _OrderTileState extends State<OrderTile> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'order_time'.tr(context:  context),
+              'order_time'.tr(context: context),
               style: textStyle,
             ),
             Text(
-              widget.order.time?.replaceRange(0, 3, "") ?? '',
+              () {
+                if (widget.order.time == null&& widget.order.time == '') {
+                  return '';
+                }
+                final timeString = widget.order.time ?? '';
+                final parts = timeString.split(':');
+                final hourAndMinute = '${parts[0]}:${parts[1]}';
+                return hourAndMinute;
+              }(),
               style: textStyle,
             ),
           ],
@@ -269,7 +271,7 @@ class _OrderTileState extends State<OrderTile> {
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
-                'service_fee'.tr(context:  context),
+                'service_fee'.tr(context: context),
                 style: textStyle,
               ),
               Text(
@@ -286,7 +288,7 @@ class _OrderTileState extends State<OrderTile> {
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
             Text(
-              'total_amount'.tr(context:  context),
+              'total_amount'.tr(context: context),
               style: textStyle,
             ),
             Text(
@@ -303,8 +305,7 @@ class _OrderTileState extends State<OrderTile> {
   }
 
   String _getDateString(DateTime? dateTime) {
-    return '${dateTime?.hour}:${dateTime?.minute} - ${dateTime?.year}/${dateTime
-        ?.month}/${dateTime?.day}';
+    return '${dateTime?.hour}:${dateTime?.minute} - ${dateTime?.year}/${dateTime?.month}/${dateTime?.day}';
   }
 }
 
@@ -330,6 +331,8 @@ class _Step extends StatelessWidget {
         return Colors.orange;
       case 'تم التوصيل':
         return Colors.green;
+      case "طلب ملغى":
+        return Colors.red;
       default:
         return Colors.grey;
     }
@@ -351,7 +354,9 @@ class _Step extends StatelessWidget {
                 color: isActive ? boxColor(status) : Colors.white,
               ),
               child: isActive
-                  ? const Icon(Icons.check, color: Colors.white)
+                  ? (status == "طلب ملغى")
+                      ? null
+                      : const Icon(Icons.check, color: Colors.white)
                   : null,
             ),
           ],

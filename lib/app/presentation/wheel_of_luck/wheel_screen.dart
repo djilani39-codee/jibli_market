@@ -106,8 +106,6 @@ class WheelScreen extends HookWidget {
                             .map((e) => e.title!)
                             .toList(),
                         onPressed: () {
-                          // selected.add(giftIndex);
-                          // // return;
                           if (state.hasDiscount && state.reward != null) {
                             Navigator.pushNamedAndRemoveUntil(
                                 context, HomeScreen.route, (route) => false);
@@ -162,7 +160,7 @@ class WheelScreen extends HookWidget {
               context.read<AuthBloc>().add(OnUpdateProfile(
                     user.name!,
                     user.phone!,
-                    (int.parse(user.address!) -
+                    (int.parse(user.address ?? "0") -
                             getIt<SettingsRepository>()
                                 .wheelState
                                 .value!
@@ -180,7 +178,7 @@ class WheelScreen extends HookWidget {
             },
             indicators: const [
               FortuneIndicator(
-                alignment: Alignment.bottomCenter,
+                alignment: Alignment.center,
                 child: TriangleIndicator(
                   color: Colors.white,
                 ),

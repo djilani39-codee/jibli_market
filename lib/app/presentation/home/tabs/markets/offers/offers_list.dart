@@ -30,11 +30,12 @@ class _OffersSliderState extends State<OffersSlider> {
         ? const SizedBox.shrink()
         : CarouselSlider(
             options: CarouselOptions(
-                enableInfiniteScroll: false,
-                enlargeCenterPage: false,
-                viewportFraction: 0.94,
-                reverse: true,
-                height: 265),
+              enableInfiniteScroll: false,
+              enlargeCenterPage: false,
+              viewportFraction:1,
+              reverse: true,
+              height: 265,
+            ),
             items: offers
                 .map(
                   (e) => OfferTile(offer: e),

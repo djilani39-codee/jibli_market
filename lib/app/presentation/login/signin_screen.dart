@@ -62,6 +62,10 @@ class _SignInScreenState extends State<SignInScreen> {
               Navigator.of(context).pushNamedAndRemoveUntil(
                   WheelScreen.route, (route) => false,
                   arguments: state.user);
+            } else if (state.user.phone == null &&
+                (state.user.phone?.isEmpty ?? true)) {
+              Navigator.of(context)
+                  .pushNamed(SignUpScreen.route, arguments: state.user);
             } else {
               Navigator.of(context)
                   .pushNamedAndRemoveUntil(HomeScreen.route, (route) => false);
@@ -104,7 +108,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ? Theme.of(context).primaryColor
                             : Colors.grey.shade100,
                         side: context.locale == const Locale('ar')
-                            ?  BorderSide(color:scheme.primary, width: 1)
+                            ? BorderSide(color: scheme.primary, width: 1)
                             : const BorderSide(color: Colors.black87, width: 1),
                         label: Text(
                           'العربية',
@@ -124,7 +128,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ? Theme.of(context).primaryColor
                             : Colors.grey.shade100,
                         side: context.locale == const Locale('fr')
-                            ?  BorderSide(color: scheme.primary, width: 1)
+                            ? BorderSide(color: scheme.primary, width: 1)
                             : const BorderSide(color: Colors.black87, width: 1),
                         label: Text(
                           'française',
@@ -144,7 +148,7 @@ class _SignInScreenState extends State<SignInScreen> {
                             ? Theme.of(context).primaryColor
                             : Colors.grey.shade100,
                         side: context.locale == const Locale('en')
-                            ?  BorderSide(color:scheme.primary, width: 1)
+                            ? BorderSide(color: scheme.primary, width: 1)
                             : const BorderSide(color: Colors.black87, width: 1),
                         label: Text(
                           'English',

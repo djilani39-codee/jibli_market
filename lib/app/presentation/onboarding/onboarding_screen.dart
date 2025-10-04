@@ -1,4 +1,5 @@
 import 'package:easy_localization/easy_localization.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:market/app/presentation/login/signin_screen.dart';
 import 'package:market/config/theme/extension.dart';
@@ -48,8 +49,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   onNext: nextPage),
               Slide(
                   hero: Image.asset("assets/img/wheel.jpg"),
-                  subtitle:
-                      'slide3'.tr(),
+                  subtitle: 'slide3'.tr(),
                   onNext: nextPage),
               const SignInScreen(),
             ]),
@@ -57,7 +57,11 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
     );
   }
 
-  void nextPage() {
+  Future<void> nextPage() async {
+    // print("------------------------------------------");
+    // final token = await FirebaseMessaging.instance.getToken();
+    // print(token);
+    // print("------------------------------------------");
     pageController.nextPage(
         duration: const Duration(milliseconds: 200), curve: Curves.ease);
   }
@@ -102,7 +106,7 @@ class Slide extends StatelessWidget {
         ),
         GestureDetector(
           onTap: onNext,
-          child:  Text(
+          child: Text(
             'next'.tr(),
           ),
         ),

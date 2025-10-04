@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:market/app/infrastructure/models/address.dart';
 
@@ -13,6 +14,7 @@ class DeliveryFeeBloc extends Cubit<DeliveryState> {
       : super(DeliveryState(
           locationState: DeliveryStates.initial,
         )) {}
+
   setFreeDelivery(bool isFreeDelivery) {
     emit(state.copyWith(isFreeDelivery: isFreeDelivery));
   }
@@ -21,11 +23,18 @@ class DeliveryFeeBloc extends Cubit<DeliveryState> {
 
   getDeliveryFee(String id) async {
     emit(state.copyWith(locationState: DeliveryStates.loading));
+    Address? address;
     final either = await getCurrentAddress();
-    final address = either.fold(
-      (failure) => null,
-      (address) => this.address = address,
-    );
+    if (kDebugMode) {
+      address = Address()
+        ..latitude = 33.3948505
+        ..longitude = 6.8610528;
+    } else {
+      address = either.fold(
+        (failure) => null,
+        (address) => address,
+      );
+    }
     try {
       if (address == null) {
         emit(state.copyWith(locationState: DeliveryStates.error));

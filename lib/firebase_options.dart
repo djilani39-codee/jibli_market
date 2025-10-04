@@ -53,26 +53,24 @@ class DefaultFirebaseOptions {
   );
 
   static const FirebaseOptions android = FirebaseOptions(
-    apiKey: 'AIzaSyCdRjCVZlhrq72RuEklEyyxYlBRCYhI2Sw',
-    appId: '1:406099696497:android:0d4ed619c031c0ac3574d0',
-    messagingSenderId: '406099696497',
-    projectId: 'flutterfire-e2e-tests',
-    databaseURL:
-    'https://flutterfire-e2e-tests-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'flutterfire-e2e-tests.appspot.com',
+    apiKey: 'AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw',
+    appId: '1:77890438228:android:2df5d7dc0eb903bd75d9c1',
+    messagingSenderId: '77890438228',
+    projectId: 'jibli-7441e',
+    databaseURL: 'https://jibli-7441e-default-rtdb.firebaseio.com',
+    storageBucket: 'jibli-7441e.appspot.com',
   );
 
   static const FirebaseOptions ios = FirebaseOptions(
-    apiKey: 'AIzaSyDooSUGSf63Ghq02_iIhtnmwMDs4HlWS6c',
-    appId: '1:406099696497:ios:acd9c8e17b5e620e3574d0',
-    messagingSenderId: '406099696497',
-    projectId: 'flutterfire-e2e-tests',
-    databaseURL:
-    'https://flutterfire-e2e-tests-default-rtdb.europe-west1.firebasedatabase.app',
-    storageBucket: 'flutterfire-e2e-tests.appspot.com',
-    iosClientId:
-    '406099696497-taeapvle10rf355ljcvq5dt134mkghmp.apps.googleusercontent.com',
-    iosBundleId: 'io.flutter.plugins.firebase.tests',
+    apiKey: 'AIzaSyA8Fz31XupGJ8cM_-T_xGmsx-1o1vlPYtk',
+    appId: '1:77890438228:ios:ef8a4cf20fe5207e75d9c1',
+    messagingSenderId: '77890438228',
+    projectId: 'jibli-7441e',
+    databaseURL: 'https://jibli-7441e-default-rtdb.firebaseio.com',
+    storageBucket: 'jibli-7441e.appspot.com',
+    androidClientId: '77890438228-5p3karh81gqotieo3nd6c1gf4geilhhj.apps.googleusercontent.com',
+    iosClientId: '77890438228-q7nisq2jtjkujod95ud7m5jj2mcgphvd.apps.googleusercontent.com',
+    iosBundleId: 'com.jibli.market',
   );
 
   static const FirebaseOptions macos = FirebaseOptions(

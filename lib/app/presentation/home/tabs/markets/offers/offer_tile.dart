@@ -24,7 +24,7 @@ class OfferTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsetsDirectional.only(bottom: 5, end: 5),
+      padding: const EdgeInsetsDirectional.only(bottom: 5, end: 0),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(5),
         child: Container(

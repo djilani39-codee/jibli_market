@@ -34,9 +34,7 @@ class Offer {
     _name_en = jsonMap['name_en'];
     price = jsonMap['price'] != null ? jsonMap['price'].toDouble() : 0.0;
 
-    discountPrice = jsonMap['discount_price'] != null
-        ? jsonMap['discount_price'].toDouble()
-        : null;
+    discountPrice = jsonMap['discount_price']?.toDouble();
     _description = jsonMap['description'];
     _description_en = jsonMap['description_en'];
     _description_ar = jsonMap['description_ar'];
@@ -45,9 +43,8 @@ class Offer {
     category = jsonMap['category'] != null
         ? Category.fromJSON(jsonMap['category'])
         : Category.fromJSON({});
-    image = jsonMap['media'] != null && (jsonMap['media'] as List).isNotEmpty
-        ? Media.fromJSON(jsonMap['media'][0])
-        : Media();
+    image =
+        jsonMap['image'] != null ? Media.fromJSON(jsonMap['image']) : Media();
     options =
         jsonMap['options'] != null && (jsonMap['options'] as List).isNotEmpty
             ? List.from(jsonMap['options'])
@@ -64,7 +61,6 @@ class Offer {
             .toList()
         : [];
   }
-
 
   String productName(BuildContext context) {
     if (context.locale == const Locale('ar')) {

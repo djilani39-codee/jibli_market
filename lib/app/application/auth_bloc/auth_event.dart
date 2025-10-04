@@ -7,7 +7,15 @@ class SignInRequested extends AuthEvent {
 }
 
 class SignInSignUpAppleRequested extends AuthEvent {
+
+
   SignInSignUpAppleRequested();
+}
+
+class SignUpAppleRequested extends AuthEvent {
+  final String? phone;
+
+  SignUpAppleRequested({this.phone});
 }
 
 class SignUpRequested extends AuthEvent {

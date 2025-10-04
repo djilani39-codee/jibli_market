@@ -1,9 +1,13 @@
+import 'dart:io';
+
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:market/app/application/auth_bloc/auth_bloc.dart';
+import 'package:market/app/infrastructure/data_sources/local_data_source/auth_local_datasource.dart';
 import 'package:market/config/theme/extension.dart';
 import 'package:market/config/theme/text_styles.dart';
+import 'package:market/di/injector.dart';
 import 'package:market/utils/ui/mbutton.dart';
 
 import '../home/home_screen.dart';
@@ -23,14 +27,22 @@ class _SignUpScreenState extends State<SignUpScreen> {
   OTPBloc get otpBloc => context.read<OTPBloc>();
   late TextEditingController _phoneController;
   late TextEditingController _nameController;
+  final emailController = TextEditingController();
 
   @override
   void initState() {
     _phoneController = TextEditingController();
-    _nameController = TextEditingController(
-      text: authBloc.name ?? '',
-    );
+    _nameController = TextEditingController(text: authBloc.name ?? '');
+    if (Platform.isIOS) {
+      _getSignedUser();
+    }
     super.initState();
+  }
+
+  Future<void> _getSignedUser() async {
+    final user = await getIt<AuthLocalDataSource>().getSignedUser();
+    _nameController.text = user.name ?? '';
+    emailController.text = user.email ?? '';
   }
 
   @override
@@ -81,9 +93,14 @@ class _SignUpScreenState extends State<SignUpScreen> {
                       width: context.width - 20,
                       height: 55,
                       padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: Text(
-                        authBloc.email ?? '',
-                        style: TextStyles.body,
+                      child: ValueListenableBuilder(
+                        valueListenable: emailController,
+                        builder: (BuildContext context, value, Widget? child) {
+                          return Text(
+                            authBloc.email ?? value.text,
+                            style: TextStyles.body,
+                          );
+                        },
                       ),
                     ),
                     Padding(
@@ -275,7 +292,14 @@ class _OTPScreenState extends State<OTPScreen> {
                   Navigator.pop(context, true);
                   return;
                 }
-                authBloc.add(SignUpRequested(widget.phoneNumber, widget.name!));
+                if (Platform.isAndroid) {
+                  authBloc
+                      .add(SignUpRequested(widget.phoneNumber, widget.name!));
+                } else {
+                  authBloc.add(SignUpAppleRequested(
+                    phone: widget.phoneNumber,
+                  ));
+                }
               }
               if (state is OTPError) {
                 ScaffoldMessenger.of(context)
