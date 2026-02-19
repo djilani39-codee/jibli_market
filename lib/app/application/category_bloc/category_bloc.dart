@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../infrastructure/models/category.dart';
-import '../../infrastructure/models/market.dart';
+import '../../../models/category.dart';
+import '../../../models/market.dart';
 import '../../infrastructure/repositories/category_repository.dart';
 
 part 'category_event.dart';
 part 'category_state.dart';
 
-@injectable
+// @injectable
 class CategoryBloc extends Bloc<CategoryEvent, CategoryState> {
   final CategoryRepository _categoryRepository;
 

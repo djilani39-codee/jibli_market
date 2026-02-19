@@ -3,12 +3,12 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/config/constants/url.dart';
 
-import '../../../../config/error/exceptions.dart';
-import '../../models/settings.dart';
+import '../../../../core/constants/url.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../models/settings.dart';
 
-@lazySingleton
+// @lazySingleton
 class SettingsRemoteDataSource {
   final http.Client _client;
 

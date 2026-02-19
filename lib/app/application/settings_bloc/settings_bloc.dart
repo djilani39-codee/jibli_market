@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../infrastructure/models/settings.dart';
+import '../../../models/settings.dart';
 import '../../infrastructure/repositories/settings_repository.dart';
 
 part 'settings_event.dart';
 
 part 'settings_state.dart';
 
-@injectable
+// @injectable
 class SettingsBloc extends Bloc<SettingsEvent, SettingsState> {
   final SettingsRepository _settingsRepository;
 

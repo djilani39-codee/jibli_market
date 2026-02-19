@@ -1,20 +1,21 @@
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/data_sources/remote_data_source/address_remote_datasource.dart';
-import 'package:market/app/infrastructure/models/order.dart' as order;
-import 'package:market/app/infrastructure/models/order_status.dart';
 import 'package:market/app/infrastructure/models/user.dart';
 
-import '../../../di/injector.dart';
+import '../../../models/address.dart';
+import '../../../models/failure.dart';
+import '../../../models/gift.dart';
+import '../../../models/order.dart'as order;
+import '../../../models/order_status.dart';
+import '../../../models/payment.dart';
+import '../../../models/product_order.dart';
+import '../../../models/user.dart';
+import '../../locator.dart';
 import '../data_sources/local_data_source/auth_local_datasource.dart';
 import '../data_sources/remote_data_source/order_remote_datasource.dart';
-import '../models/address.dart';
-import '../models/failure.dart';
-import '../models/gift.dart';
-import '../models/payment.dart';
-import '../models/product_order.dart';
 
-@lazySingleton
+// @lazySingleton
 class OrderRepository {
   final AuthLocalDataSource _authLocalDataSource;
   final OrderRemoteDataSource _orderRemoteDataSource;
@@ -52,7 +53,7 @@ class OrderRepository {
       return Left(Failure('user not found ,please log in again'));
     }
     try {
-      currentAddress = await getIt<AddressRemoteDataSource>()
+      currentAddress = await sl<AddressRemoteDataSource>()
           .addAddress(address: address, user: currentUser);
     } catch (e) {
       return Left(Failure('address error, try again'));

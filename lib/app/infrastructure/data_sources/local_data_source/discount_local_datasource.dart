@@ -1,10 +1,10 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:market/app/infrastructure/models/gift.dart';
 
-import '../../../../config/constants/keys.dart';
+import '../../../../core/constants/keys.dart';
+import '../../../../models/gift.dart';
 
-@lazySingleton
+// @lazySingleton
 class DiscountLocalDataSource {
   final FlutterSecureStorage _secureStorage;
 

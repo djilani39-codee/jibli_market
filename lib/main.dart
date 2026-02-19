@@ -6,13 +6,11 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
-import 'package:market/config/notification.dart';
-import 'package:market/di/injector.dart';
+import 'package:market/app/locator.dart';
+import 'package:market/app/app.dart';
 
-import 'app/presentation/index/market.dart';
-import 'config/app_config.dart';
+import 'core/notification.dart';
 import 'firebase_options.dart';
-
 
 // const AndroidNotificationChannel channel = AndroidNotificationChannel(
 //   'high_importance_channel',
@@ -27,54 +25,18 @@ import 'firebase_options.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await EasyLocalization.ensureInitialized();
-  await AppConfig.init();
-  await Firebase.initializeApp(
-    // name: Platform.isAndroid ?null: 'name-here',
-    options: DefaultFirebaseOptions.currentPlatform,
-  );
+  // await EasyLocalization.ensureInitialized();
+  // // await AppConfig.init();
+  // await Firebase.initializeApp(
+  //   // name: Platform.isAndroid ?null: 'name-here',
+  //   options: DefaultFirebaseOptions.currentPlatform,
+  // );
   await configureDependencies();
- await NotificationSetUp.init();
-
+  await NotificationSetUp.init();
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
-  runApp(
-    const RestartWidget(
-      child: AppProvider(),
-    ),
-  );
-}
-
-class RestartWidget extends StatefulWidget {
-  const RestartWidget({super.key, required this.child});
-
-  final Widget child;
-
-  static void restartApp(BuildContext context) {
-    context.findAncestorStateOfType<_RestartWidgetState>()?.restartApp();
-  }
-
-  @override
-  State<RestartWidget> createState() => _RestartWidgetState();
-}
-
-class _RestartWidgetState extends State<RestartWidget> {
-  Key key = UniqueKey();
-
-  void restartApp() {
-    setState(() {
-      key = UniqueKey();
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    return KeyedSubtree(
-      key: key,
-      child: widget.child,
-    );
-  }
+  runApp(JibliMarketApp());
 }

@@ -3,14 +3,14 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/config/constants/url.dart';
-import 'package:market/config/error/exceptions.dart';
 
-import '../../models/order.dart' as o;
-import '../../models/order_status.dart';
-import '../../models/user.dart';
+import '../../../../core/constants/url.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../models/order.dart' as o;
+import '../../../../models/order_status.dart';
+import '../../../../models/user.dart';
 
-@lazySingleton
+// @lazySingleton
 class OrderRemoteDataSource {
   final http.Client _client;
 

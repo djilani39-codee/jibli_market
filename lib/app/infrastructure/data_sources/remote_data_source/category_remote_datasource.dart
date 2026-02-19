@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/config/constants/url.dart';
-import 'package:market/config/error/exceptions.dart';
 
-import '../../models/category.dart';
+import '../../../../core/constants/url.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../models/category.dart';
 
-@lazySingleton
+// @lazySingleton
 class CategoryRemoteDataSource {
   final http.Client _client;
 
@@ -23,7 +23,7 @@ class CategoryRemoteDataSource {
       final response = await _client.get(uri);
       final parsed =
           json.decode(response.body)['data'].cast<Map<String, dynamic>>();
-      return parsed.map<Category>((json) => Category.fromJSON(json)).toList();
+      return parsed.map<Category>((json) => Category.fromJson(json)).toList();
     } catch (e) {
       throw ServerException('');
     }

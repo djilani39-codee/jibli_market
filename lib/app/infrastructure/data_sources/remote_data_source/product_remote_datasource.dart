@@ -2,12 +2,12 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/config/constants/url.dart';
-import 'package:market/config/error/exceptions.dart';
 
-import '../../models/product.dart';
+import '../../../../core/constants/url.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../models/product.dart';
 
-@lazySingleton
+// @lazySingleton
 class ProductRemoteDataSource {
   final http.Client _client;
 
@@ -31,7 +31,7 @@ class ProductRemoteDataSource {
       final response = await _client.get(uri);
       final parsed =
           json.decode(response.body)['data'].cast<Map<String, dynamic>>();
-      return parsed.map<Offer>((json) => Offer.fromJSON(json)).toList();
+      return parsed.map<Offer>((json) => Offer.fromJson(json)).toList();
     } catch (e) {
       throw ServerException('');
     }
@@ -50,7 +50,7 @@ class ProductRemoteDataSource {
       final response = await _client.get(uri);
       final parsed =
           json.decode(response.body)['data'].cast<Map<String, dynamic>>();
-      return parsed.map<Offer>((json) => Offer.fromJSON(json)).toList();
+      return parsed.map<Offer>((json) => Offer.fromJson(json)).toList();
     } catch (e) {
       throw ServerException('');
     }
@@ -60,8 +60,8 @@ class ProductRemoteDataSource {
     Uri uri = Uri.parse('${Url.apiBaseUrl}products/$productId');
     try {
       final response = await _client.get(uri);
-      Offer.fromJSON(json.decode(response.body)['data']).toMap();
-      return Offer.fromJSON(json.decode(response.body)['data']);
+      Offer.fromJson(json.decode(response.body)['data']);
+      return Offer.fromJson(json.decode(response.body)['data']);
     } catch (e) {
       throw ServerException('');
     }
@@ -74,7 +74,7 @@ class ProductRemoteDataSource {
       final response = await _client.get(uri);
       final parsedDecode = json.decode(response.body);
       final List<Offer> products = (parsedDecode['offres'] as List?)
-              ?.map<Offer>((json) => Offer.fromJSON(json))
+              ?.map<Offer>((json) => Offer.fromJson(json))
               .toList() ??
           [];
       return products;

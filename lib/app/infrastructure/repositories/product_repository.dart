@@ -1,12 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
-import 'package:market/config/error/exceptions.dart';
 
+import '../../../core/error/exceptions.dart';
+import '../../../models/failure.dart';
+import '../../../models/product.dart';
 import '../data_sources/remote_data_source/product_remote_datasource.dart';
-import '../models/failure.dart';
-import '../models/product.dart';
 
-@lazySingleton
+// @lazySingleton
 class ProductRepository {
   final ProductRemoteDataSource _remoteDataSource;
 

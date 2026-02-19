@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/app/infrastructure/models/delivery_price.dart';
 
-import '../../models/address.dart';
+import '../../../../models/address.dart';
+import '../../../../models/delivery_price.dart';
 
-@lazySingleton
+// @lazySingleton
 class DeliveryCostRemoteDataSource {
   final http.Client _client;
 

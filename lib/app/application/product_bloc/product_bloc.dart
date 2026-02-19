@@ -1,16 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
-import 'package:market/app/infrastructure/models/category.dart';
-import 'package:market/app/infrastructure/models/product.dart';
 import 'package:market/app/infrastructure/repositories/product_repository.dart';
 
-import '../../infrastructure/models/market.dart';
+import '../../../models/category.dart';
+import '../../../models/market.dart';
+import '../../../models/product.dart';
+
 
 part 'product_event.dart';
 
 part 'product_state.dart';
 
-@injectable
+// @injectable
 class ProductBloc extends Bloc<ProductEvent, ProductState> {
   final ProductRepository _productRepository;
 

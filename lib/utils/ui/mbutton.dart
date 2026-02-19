@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:market/config/theme/extension.dart';
-import 'package:market/config/theme/text_styles.dart';
+import 'package:market/app/theme/extension.dart';
 import 'package:market/utils/ui/animated_sticky_header/colors.dart';
+
+import '../../app/theme/text_styles.dart';
 
 class MButton extends StatelessWidget {
   final Function onTap;

@@ -1,7 +1,8 @@
 import 'package:bloc/bloc.dart';
 import 'package:market/app/infrastructure/repositories/order_repository.dart';
-import 'package:market/config/paged_state/paged_state.dart';
-import '../../infrastructure/models/order.dart';
+
+import '../../../core/paged_state/paged_state.dart';
+import '../../../models/order.dart';
 
 class OrderCubit extends Cubit<PagedState<Order>> {
   OrderCubit(this._orderRepository) : super(const PagedState.initial());

@@ -3,11 +3,13 @@ import 'dart:io';
 
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/app/infrastructure/models/address.dart';
 import 'package:market/app/infrastructure/models/user.dart';
-import 'package:market/config/constants/url.dart';
+import 'package:market/models/address.dart';
 
-@lazySingleton
+import '../../../../core/constants/url.dart';
+import '../../../../models/user.dart';
+
+// @lazySingleton
 class AddressRemoteDataSource {
   final http.Client client;
 

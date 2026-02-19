@@ -1,7 +1,8 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 
-import '../../infrastructure/models/option.dart';
-import '../../infrastructure/models/product.dart';
+import '../../../models/option.dart';
+import '../../../models/product.dart';
+
 
 part 'product_order_event.dart';
 

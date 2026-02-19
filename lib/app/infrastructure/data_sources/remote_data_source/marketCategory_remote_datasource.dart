@@ -5,17 +5,14 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/app/infrastructure/models/market_category.dart';
-import 'package:market/app/infrastructure/models/user.dart';
-import 'package:market/config/constants/keys.dart';
-
-import '../../../../config/error/exceptions.dart';
-import '../../../../di/injector.dart';
-import '../../models/address.dart';
-import '../../models/wheel_state.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../models/address.dart';
+import '../../../../models/market_category.dart';
+import '../../../../models/wheel_state.dart';
+import '../../../locator.dart';
 import '../../repositories/marketCategory_repository.dart';
 
-@lazySingleton
+// @lazySingleton
 class MarketCategoryRemoteDataSource {
   final http.Client _client;
 
@@ -44,8 +41,8 @@ class MarketCategoryRemoteDataSource {
     try {
       final wheelState = WheelState.formJson(
           json.decode(utf8.decode(response.bodyBytes))["wheel_of_fortune"]);
-      getIt<SettingsRepository>().wheelState.value = wheelState;
-      getIt<SettingsRepository>().phoneNumber.value =
+      sl<SettingsRepository>().wheelState.value = wheelState;
+      sl<SettingsRepository>().phoneNumber.value =
           json.decode(utf8.decode(response.bodyBytes))["admin_phone"];
       // saveWheelState(wheelState);
     } catch (e) {

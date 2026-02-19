@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../infrastructure/models/product.dart';
+import '../../../models/product.dart';
 import '../../infrastructure/repositories/product_repository.dart';
 
 part 'offer_event.dart';
 
 part 'offer_state.dart';
 
-@injectable
+// @injectable
 class OfferBloc extends Bloc<OfferEvent, OfferState> {
   final ProductRepository _productRepository;
 

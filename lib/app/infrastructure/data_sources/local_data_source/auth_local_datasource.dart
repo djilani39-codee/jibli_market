@@ -1,11 +1,12 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
-import 'package:market/config/constants/keys.dart';
-import 'package:market/config/error/exceptions.dart';
 
+import '../../../../core/constants/keys.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../models/user.dart';
 import '../../models/user.dart';
 
-@lazySingleton
+// @lazySingleton
 class AuthLocalDataSource {
   final FlutterSecureStorage _secureStorage;
 

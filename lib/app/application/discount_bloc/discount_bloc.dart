@@ -1,15 +1,16 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../infrastructure/models/gift.dart';
-import '../../infrastructure/models/order.dart' as o;
+import '../../../models/gift.dart';
+import '../../../models/order.dart' as o;
 import '../../infrastructure/repositories/discount_repository.dart';
+import '../../../models/product_order.dart'as o;
 
 part 'discount_event.dart';
 
 part 'discount_state.dart';
 
-@injectable
+// @injectable
 class DiscountBloc extends Bloc<DiscountEvent, DiscountState> {
   final DiscountRepository _discountRepository;
 

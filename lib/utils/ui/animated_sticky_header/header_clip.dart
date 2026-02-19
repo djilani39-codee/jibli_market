@@ -1,9 +1,9 @@
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:market/app/infrastructure/models/market.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../models/market.dart';
 import 'colors.dart';
 import 'custom_shape.dart';
 
@@ -81,7 +81,7 @@ class HeaderClip extends StatelessWidget {
                           strutStyle: const StrutStyle(forceStrutHeight: true),
                         ),
                         Text(
-                          market.workingTimeString(),
+                          market.workingTimeText,
                           style: textTheme.bodyMedium
                               ?.copyWith(color: scheme.surface),
                           strutStyle: const StrutStyle(forceStrutHeight: true),

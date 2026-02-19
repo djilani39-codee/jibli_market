@@ -4,13 +4,13 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/config/constants/url.dart';
-import 'package:market/config/error/exceptions.dart';
+import 'package:market/app/router.dart';
 
-import '../../../presentation/index/market.dart';
-import '../../models/user.dart';
+import '../../../../core/constants/url.dart';
+import '../../../../core/error/exceptions.dart';
+import '../../../../models/user.dart';
 
-@lazySingleton
+// @lazySingleton
 class AuthRemoteDataSource {
   final http.Client httpClient;
 
@@ -26,8 +26,7 @@ class AuthRemoteDataSource {
         'password': password,
       };
       const String url = '${Url.apiBaseUrl}login';
-      final response = await httpClient.post(
-        Uri.parse(url),
+      final response = await httpClient.post(Uri.parse(url),
         headers: {HttpHeaders.contentTypeHeader: 'application/json'},
         body: json.encode(jsonMap),
       );
@@ -88,7 +87,7 @@ class AuthRemoteDataSource {
   Future<OtpResource> sendOtp({required String phone}) async {
     try {
       final String url =
-          "https://foodwood.site/jibli/api/sms.php?verify=$phone&lng=${navigatorKey.currentContext!.locale.languageCode}";
+          "https://foodwood.site/jibli/api/sms.php?verify=$phone&lng=${rootNavigatorKey.currentContext!.locale.languageCode}";
       final response = await httpClient.post(
         Uri.parse(url),
         headers: {

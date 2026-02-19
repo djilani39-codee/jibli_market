@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:market/app/infrastructure/models/address.dart';
 
+import '../../../models/address.dart';
 import '../../infrastructure/data_sources/remote_data_source/delivery_cost_remote_data_source.dart';
 import '../location_bloc/location_bloc.dart';
 
@@ -23,7 +23,7 @@ class DeliveryFeeBloc extends Cubit<DeliveryState> {
 
   getDeliveryFee(String id) async {
     emit(state.copyWith(locationState: DeliveryStates.loading));
-    Address? address;
+    // Address? address;
     final either = await getCurrentAddress();
     if (kDebugMode) {
       address = Address()
@@ -41,13 +41,11 @@ class DeliveryFeeBloc extends Cubit<DeliveryState> {
         return;
       }
       final DeliveryInfo deliveryCost = await _deliveryCostRemoteDataSource
-          .getDeliveryFee(id: id, address: address);
+          .getDeliveryFee(id: id, address: address!);
 
       emit(
         state.copyWith(
-          locationState: DeliveryStates.loaded,
-          deliveryinfo: deliveryCost,
-        ),
+            locationState: DeliveryStates.loaded, deliveryinfo: deliveryCost),
       );
     } catch (e) {
       emit(state.copyWith(locationState: DeliveryStates.error));

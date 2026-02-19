@@ -2,11 +2,11 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 import 'package:injectable/injectable.dart';
-import 'package:market/config/constants/url.dart';
 
-import '../../models/market.dart';
+import '../../../../core/constants/url.dart';
+import '../../../../models/market.dart';
 
-@lazySingleton
+// @lazySingleton
 class MarketRemoteDataSource {
   final http.Client _client;
 

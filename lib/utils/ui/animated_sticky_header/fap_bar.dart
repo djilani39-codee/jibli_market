@@ -1,13 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:iconly/iconly.dart';
 import 'package:market/app/application/cart_bloc/cart_bloc.dart';
-import 'package:market/app/infrastructure/models/market.dart';
-import 'package:market/app/presentation/cart/cart_screen.dart';
+import 'package:market/data/local_data_source/cart_Utils.dart';
+import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 
-import '../../../app/infrastructure/models/category.dart';
-import '../../../config/theme/text_styles.dart';
+import '../../../app/locator.dart';
+import '../../../app/router.dart';
+import '../../../app/theme/text_styles.dart';
+import '../../../models/category.dart';
+import '../../../models/market.dart';
 import 'colors.dart';
 import 'ficon_button.dart';
 import 'header_clip.dart';
@@ -46,7 +51,7 @@ class FAppBar extends SliverAppBar {
     return Center(
       child: FIconButton(
         size: 30,
-        onPressed: () => Navigator.pop(context),
+        onPressed: () => context.pop(),
         backgroundColor: backgroundColor,
         icon: const Icon(Icons.arrow_back),
       ),
@@ -59,9 +64,10 @@ class FAppBar extends SliverAppBar {
       Center(
         child: FIconButton(
           size: 30,
-          onPressed: () => Navigator.pushNamed(context, CartScreen.route,
-              arguments: market.serviceFee),
-          icon: BlocBuilder<CartBloc, CartState>(
+          onPressed: () =>
+              context.pushNamed(Routes.cart.name, extra: market.serviceFee),
+          icon: ListenableBuilder(
+            listenable: sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
             builder: (context, state) {
               return Stack(
                 alignment: Alignment.center,
@@ -69,7 +75,7 @@ class FAppBar extends SliverAppBar {
                   Padding(
                     padding: const EdgeInsets.only(top: 5.0),
                     child: Text(
-                      state.products.length.toString(),
+                      sl<CartUtils>().count.toString(),
                       style: TextStyles.caption.copyWith(
                         fontWeight: FontWeight.w700,
                         color: Theme.of(context).primaryColor,
@@ -127,7 +133,7 @@ class FAppBar extends SliverAppBar {
           labelStyle: TextStyles.title,
           indicatorWeight: 3.0,
           tabs: categories.map((e) {
-            return Tab(text: e.categoryName(context));
+            return Tab(text: e.nam);
           }).toList(),
           onTap: onTap,
         ),

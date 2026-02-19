@@ -4,12 +4,12 @@ import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/data_sources/remote_data_source/product_remote_datasource.dart';
 
-import '../../../config/error/exceptions.dart';
+import '../../../core/error/exceptions.dart';
+import '../../../models/category.dart';
+import '../../../models/failure.dart';
 import '../data_sources/remote_data_source/category_remote_datasource.dart';
-import '../models/category.dart';
-import '../models/failure.dart';
 
-@lazySingleton
+// @lazySingleton
 class CategoryRepository {
   final CategoryRemoteDataSource _categoryRemoteDataSource;
   final ProductRemoteDataSource _productsRemoteDataSource;

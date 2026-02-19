@@ -5,16 +5,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/data_sources/remote_data_source/marketCategory_remote_datasource.dart';
-import 'package:market/app/infrastructure/models/address.dart';
-import 'package:market/app/infrastructure/models/market_category.dart';
-import 'package:market/app/infrastructure/models/wheel_state.dart';
-import 'package:market/config/constants/keys.dart';
 
-import '../../../config/error/exceptions.dart';
+import '../../../core/error/exceptions.dart';
+import '../../../models/address.dart';
+import '../../../models/failure.dart';
+import '../../../models/market_category.dart';
+import '../../../models/wheel_state.dart';
 import '../../application/location_bloc/location_bloc.dart';
-import '../models/failure.dart';
 
-@lazySingleton
+// @lazySingleton
 class MarketCategoryRepository {
   final MarketCategoryRemoteDataSource _marketCategoryRemoteDataSource;
 
@@ -47,7 +46,7 @@ class MarketCategoryRepository {
   }
 }
 
-@singleton
+// @singleton
 class SettingsRepository {
   final MarketCategoryRemoteDataSource _marketCategoryRemoteDataSource;
   final FlutterSecureStorage _secureStorage;

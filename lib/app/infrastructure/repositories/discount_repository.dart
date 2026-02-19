@@ -1,13 +1,12 @@
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/data_sources/local_data_source/discount_local_datasource.dart';
-import 'package:market/app/infrastructure/models/failure.dart';
-import 'package:market/app/infrastructure/models/product_order.dart';
+import 'package:market/models/product_order.dart';
+import '../../../models/failure.dart';
+import '../../../models/gift.dart';
+import '../../../models/order.dart'as order;
 
-import '../models/gift.dart';
-import '../models/order.dart' as order;
-
-@lazySingleton
+// @lazySingleton
 class DiscountRepository {
   final DiscountLocalDataSource _discountLocalDataSource;
 
@@ -24,7 +23,7 @@ class DiscountRepository {
         for (var order in orders) {
           if (order.orderStatus!.status! == 'تم التوصيل' &&
               order.dateTime!.isAfter(formattedDate)) {
-            points = points + (order.productOrders!.getTotalPrice() ~/ 10);
+            points = (points + (order.productOrders!.getTotalPrice() ~/ 10)) as int;
           }
         }
         return Right(points);

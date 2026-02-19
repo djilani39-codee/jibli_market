@@ -1,17 +1,17 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../infrastructure/models/address.dart';
-import '../../infrastructure/models/gift.dart';
-import '../../infrastructure/models/order.dart' as o;
-import '../../infrastructure/models/product_order.dart';
+import '../../../models/address.dart';
+import '../../../models/gift.dart';
+import '../../../models/product_order.dart';
 import '../../infrastructure/repositories/order_repository.dart';
+import '../../../models/order.dart'as o;
 
 part 'order_event.dart';
 
 part 'order_state.dart';
 
-@injectable
+// @injectable
 class OrderBloc extends Bloc<OrderEvent, OrderState> {
   final OrderRepository _orderRepository;
 
@@ -55,21 +55,21 @@ class OrderBloc extends Bloc<OrderEvent, OrderState> {
 
   List<ProductOrder> applyCoupon(List<ProductOrder> products, Reward? reward) {
     var discountValue = reward?.value;
-    for (var productOrder in products) {
-      if (discountValue != null &&
-          discountValue > 0 &&
-          reward?.type == RewardType.discount) {
-        if (discountValue > productOrder.price! * productOrder.quantity!) {
-          discountValue = discountValue -
-              (productOrder.price! * productOrder.quantity!).toInt();
-          productOrder.price = 0;
-        } else {
-          productOrder.price =
-              productOrder.price! - (discountValue / productOrder.quantity!);
-          discountValue = 0;
-        }
-      }
-    }
+    // for (var productOrder in products) {
+    //   if (discountValue != null &&
+    //       discountValue > 0 &&
+    //       reward?.type == RewardType.discount) {
+    //     if (discountValue > productOrder.price! * productOrder.quantity!) {
+    //       discountValue = discountValue -
+    //           (productOrder.price! * productOrder.quantity!).toInt();
+    //       productOrder.price = 0;
+    //     } else {
+    //       productOrder.price =
+    //           productOrder.price! - (discountValue / productOrder.quantity!);
+    //       discountValue = 0;
+    //     }
+    //   }
+    // }
     return products;
   }
 }

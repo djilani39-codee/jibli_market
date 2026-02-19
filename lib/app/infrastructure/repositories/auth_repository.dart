@@ -4,15 +4,16 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:injectable/injectable.dart';
 import 'package:internet_connection_checker/internet_connection_checker.dart';
 import 'package:market/app/infrastructure/data_sources/local_data_source/auth_local_datasource.dart';
-import 'package:market/config/error/exceptions.dart';
-import 'package:market/di/injector.dart';
+import 'package:market/app/locator.dart';
 import 'package:sign_in_with_apple/sign_in_with_apple.dart';
 
+import '../../../core/error/exceptions.dart';
+import '../../../models/failure.dart';
+import '../../../models/user.dart';
 import '../data_sources/remote_data_source/auth_remote_datasource.dart';
-import '../models/failure.dart';
 import '../models/user.dart';
 
-@lazySingleton
+// @lazySingleton
 class AuthRepository {
   final AuthLocalDataSource _authLocalDataSource;
   final AuthRemoteDataSource _authRemoteDataSource;
@@ -28,7 +29,7 @@ class AuthRepository {
 
   Future<void> signOut() async {
     await _authLocalDataSource.removeSignedUser();
-    await _googleSignIn.currentUser?.clearAuthCache();
+    // await _googleSignIn.currentUser?.clearAuthCache();
     await _googleSignIn.signOut();
   }
 
@@ -155,7 +156,7 @@ class AuthRepository {
     required String phone,
   }) async {
     try {
-      final User userData = await getIt<AuthLocalDataSource>().getSignedUser();
+      final User userData = await sl<AuthLocalDataSource>().getSignedUser();
 
       final User user = await _authRemoteDataSource.signUp(
           user: User(

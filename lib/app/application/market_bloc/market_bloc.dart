@@ -1,14 +1,14 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
 
-import '../../infrastructure/models/market.dart';
+import '../../../models/market.dart';
 import '../../infrastructure/repositories/market_repository.dart';
 
 part 'market_event.dart';
 
 part 'market_state.dart';
 
-@injectable
+// @injectable
 class MarketBloc extends Bloc<MarketEvent, MarketState> {
   final MarketRepository _marketRepository;
 

@@ -5,18 +5,18 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:geocoder2/geocoder2.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:injectable/injectable.dart';
-import 'package:market/app/infrastructure/models/address.dart';
-import 'package:market/app/infrastructure/models/failure.dart';
 
+import '../../../models/address.dart';
+import '../../../models/delivery_price.dart';
+import '../../../models/failure.dart';
+import '../../../models/market.dart';
 import '../../infrastructure/data_sources/remote_data_source/delivery_cost_remote_data_source.dart';
-import '../../infrastructure/models/delivery_price.dart';
-import '../../infrastructure/models/market.dart';
 
 part 'location_event.dart';
 
 part 'location_state.dart';
 
-@injectable
+// @injectable
 class LocationBloc extends Bloc<LocationEvent, LocationState> {
   static late Market market;
 

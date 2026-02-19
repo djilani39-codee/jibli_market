@@ -131,11 +131,27 @@
           }
         },
         {
+          "client_id": "77890438228-lk378iaf8jee0imbnj4sm62aeq7ird9b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.market",
+            "certificate_hash": "b098f3e5a591259e6616662c7ced544d536f1d7b"
+          }
+        },
+        {
           "client_id": "77890438228-nr2altbeepjq3v0it5sfok1a5nobf0sj.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.jibli.market",
             "certificate_hash": "be07b8bb3894d1db1310b4807f08dc0ee5486975"
+          }
+        },
+        {
+          "client_id": "77890438228-u84aaago5bge06dgflghaojo3t78l0qv.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.market",
+            "certificate_hash": "13fb9bd0048a5de9059e1246b69aec42264ff0a8"
           }
         },
         {
