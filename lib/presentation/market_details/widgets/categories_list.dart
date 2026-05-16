@@ -9,8 +9,10 @@ import 'package:scroll_to_index/scroll_to_index.dart';
 
 import '../../../../utils/ui/animated_sticky_header/category_section.dart';
 import '../../../../utils/ui/animated_sticky_header/fap_bar.dart';
+import '../../../app/locator.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/colors.dart';
+import '../../../data/local_data_source/auth_data_source.dart';
 import '../../../models/category.dart';
 import '../../../models/market.dart';
 import '../../cart/cart_screen.dart';
@@ -124,8 +126,12 @@ class _CategoriesListState extends State<CategoriesList>
           padding: kPadding.copyWith(),
           child: TextButton(
             onPressed: () {
-              context.pushNamed(Routes.cart.name,
-                  extra: widget.market.serviceFee);
+              context.pushNamed(
+                Routes.cart.name,
+                extra: CartScreenArgs(
+                    marketID: widget.market.id,
+                    serviceFee: widget.market.serviceFee),
+              );
             },
             style: TextButton.styleFrom(
               backgroundColor: lightAccentColor,

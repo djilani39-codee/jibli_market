@@ -39,7 +39,7 @@ class MarketCategoryRemoteDataSource {
 
     final parsed = json.decode(utf8.decode(response.bodyBytes));
     try {
-      final wheelState = WheelState.formJson(
+      final wheelState = WheelState.fromJson(
           json.decode(utf8.decode(response.bodyBytes))["wheel_of_fortune"]);
       sl<SettingsRepository>().wheelState.value = wheelState;
       sl<SettingsRepository>().phoneNumber.value =

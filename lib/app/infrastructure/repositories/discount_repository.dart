@@ -12,7 +12,7 @@ class DiscountRepository {
 
   DiscountRepository(this._discountLocalDataSource);
 
-  Future<Either<Failure, int>> getPoints(List<order.Order> orders) async {
+  Future<Either<Failure, int>> getPoints(List<order.OrderM> orders) async {
     final latestSpinDate = await _discountLocalDataSource.getSpinDate();
 
     try {
@@ -23,7 +23,7 @@ class DiscountRepository {
         for (var order in orders) {
           if (order.orderStatus!.status! == 'تم التوصيل' &&
               order.dateTime!.isAfter(formattedDate)) {
-            points = (points + (order.productOrders!.getTotalPrice() ~/ 10)) as int;
+            points = (points + (order.productOrders!.getTotalPrice() ~/ 10));
           }
         }
         return Right(points);

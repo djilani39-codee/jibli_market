@@ -1,0 +1,10 @@
+flutter_native_splash:
+  color: "#EE2E55"
+  image: assets/img/ic_launcher 1.png
+  fullscreen: true
+  android_12:
+    color: "#EE2E55"
+    image: assets/img/ic_launcher 1.png
+    image_dark: assets/img/ic_launcher 1.png
+    icon_background_color: "#EE2E55"
+    icon_background_color_dark: "#EE2E55"

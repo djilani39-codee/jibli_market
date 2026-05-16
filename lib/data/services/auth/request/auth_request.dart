@@ -16,16 +16,14 @@ class LoginRequest {
   toJson() {
     return {
       "email": email,
-      "password": password,
+      if (password != null) "password": password,
+      if (id != null) "id": id,
+      if (name != null) "name": name,
+      if (phone != null) "phone": phone,
     };
   }
 
-//   Map<String, dynamic> jsonMap = {
-//         'email': "$id@foodwood.site",
-//         'password': "123456789",
-//         if (phone != null) 'phone': phone,
-//         if (name != null && name.trim().isNotEmpty) 'name': name
-//       };
+
   toJsonApple() {
     return {
       'email': "$id@foodwood.site",

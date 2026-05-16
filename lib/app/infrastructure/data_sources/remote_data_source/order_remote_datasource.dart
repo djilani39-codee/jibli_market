@@ -35,7 +35,7 @@ class OrderRemoteDataSource {
   }
 
   Future<int> addOrder({
-    required o.Order order,
+    required o.OrderM order,
     required User user,
   }) async {
     if (user.apiToken == null) {

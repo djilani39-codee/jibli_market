@@ -17,8 +17,11 @@ import 'package:injectable/injectable.dart' as _i526;
 import 'package:internet_connection_checker/internet_connection_checker.dart'
     as _i973;
 import 'package:market/app/locator.dart' as _i510;
+import 'package:market/core/controllers/location_controller.dart' as _i368;
 import 'package:market/data/local_data_source/auth_data_source.dart' as _i919;
 import 'package:market/data/local_data_source/cart_Utils.dart' as _i751;
+import 'package:market/data/local_data_source/discount_local_data_source.dart'
+    as _i168;
 import 'package:market/data/local_data_source/local_data_source.dart' as _i1028;
 
 extension GetItInjectableX on _i174.GetIt {
@@ -37,6 +40,7 @@ extension GetItInjectableX on _i174.GetIt {
       () => registerModule.box(),
       preResolve: true,
     );
+    gh.singleton<_i368.LocationController>(() => _i368.LocationController());
     gh.lazySingleton<_i558.FlutterSecureStorage>(
         () => registerModule.flutterSecureStorage);
     gh.lazySingleton<_i973.InternetConnectionChecker>(
@@ -46,6 +50,8 @@ extension GetItInjectableX on _i174.GetIt {
         () => registerModule.localDataSource);
     gh.lazySingleton<_i919.AuthUtils>(() => _i919.AuthUtils());
     gh.lazySingleton<_i751.CartUtils>(() => _i751.CartUtils());
+    gh.lazySingleton<_i168.DiscountStorageController>(() =>
+        _i168.DiscountStorageController(gh<_i558.FlutterSecureStorage>()));
     return this;
   }
 }

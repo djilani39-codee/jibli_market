@@ -81,6 +81,11 @@
   "add_new_order": "Add new order",
   "service_fee": "Service fee",
   "order_time": "Order time",
-
-  "full_name" : "Full name"
+  "full_name" : "Full name",
+  "add_ons_can_be_obtained": "Add-ons are available",
+  "click_here": "Click here",
+  "something_went_wrong": "Something went wrong",
+  "confirm_otp": "Confirm OTP",
+  "code_sent_successfully": "Code sent successfully",
+  "save": "Save"
 }

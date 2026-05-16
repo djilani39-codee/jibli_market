@@ -10,7 +10,7 @@ enum OrderStates {
 
 class OrderState {
   final OrderStates orderState;
-  final List<o.Order> orders;
+  final List<o.OrderM> orders;
   String? msg;
 
   OrderState({
@@ -21,7 +21,7 @@ class OrderState {
 
   OrderState copyWith({
     OrderStates? orderState,
-    List<o.Order>? orders,
+    List<o.OrderM>? orders,
     String? msg,
   }) =>
       OrderState(

@@ -227,7 +227,7 @@ extension ExceptionsPatterns on Exceptions {
   @optionalTypeArgs
   TResult maybeWhen<TResult extends Object?>({
     TResult Function()? network,
-    TResult Function()? other,
+    TResult Function(String? message)? other,
     TResult Function()? locationServiceNotEnabled,
     TResult Function()? locationPermissionDenied,
     TResult Function()? emailInvalide,
@@ -244,7 +244,7 @@ extension ExceptionsPatterns on Exceptions {
       case NetworkException() when network != null:
         return network();
       case OtherException() when other != null:
-        return other();
+        return other(_that.message);
       case LocationServiceNotEnabled() when locationServiceNotEnabled != null:
         return locationServiceNotEnabled();
       case LocationPermissionDeniedException()
@@ -285,7 +285,7 @@ extension ExceptionsPatterns on Exceptions {
   @optionalTypeArgs
   TResult when<TResult extends Object?>({
     required TResult Function() network,
-    required TResult Function() other,
+    required TResult Function(String? message) other,
     required TResult Function() locationServiceNotEnabled,
     required TResult Function() locationPermissionDenied,
     required TResult Function() emailInvalide,
@@ -301,7 +301,7 @@ extension ExceptionsPatterns on Exceptions {
       case NetworkException():
         return network();
       case OtherException():
-        return other();
+        return other(_that.message);
       case LocationServiceNotEnabled():
         return locationServiceNotEnabled();
       case LocationPermissionDeniedException():
@@ -340,7 +340,7 @@ extension ExceptionsPatterns on Exceptions {
   @optionalTypeArgs
   TResult? whenOrNull<TResult extends Object?>({
     TResult? Function()? network,
-    TResult? Function()? other,
+    TResult? Function(String? message)? other,
     TResult? Function()? locationServiceNotEnabled,
     TResult? Function()? locationPermissionDenied,
     TResult? Function()? emailInvalide,
@@ -356,7 +356,7 @@ extension ExceptionsPatterns on Exceptions {
       case NetworkException() when network != null:
         return network();
       case OtherException() when other != null:
-        return other();
+        return other(_that.message);
       case LocationServiceNotEnabled() when locationServiceNotEnabled != null:
         return locationServiceNotEnabled();
       case LocationPermissionDeniedException()
@@ -405,20 +405,64 @@ class NetworkException extends Exceptions {
 /// @nodoc
 
 class OtherException extends Exceptions {
-  const OtherException() : super._();
+  const OtherException([this.message]) : super._();
+
+  final String? message;
+
+  /// Create a copy of Exceptions
+  /// with the given fields replaced by the non-null parameter values.
+  @JsonKey(includeFromJson: false, includeToJson: false)
+  @pragma('vm:prefer-inline')
+  $OtherExceptionCopyWith<OtherException> get copyWith =>
+      _$OtherExceptionCopyWithImpl<OtherException>(this, _$identity);
 
   @override
   bool operator ==(Object other) {
     return identical(this, other) ||
-        (other.runtimeType == runtimeType && other is OtherException);
+        (other.runtimeType == runtimeType &&
+            other is OtherException &&
+            (identical(other.message, message) || other.message == message));
   }
 
   @override
-  int get hashCode => runtimeType.hashCode;
+  int get hashCode => Object.hash(runtimeType, message);
 
   @override
   String toString() {
-    return 'Exceptions.other()';
+    return 'Exceptions.other(message: $message)';
+  }
+}
+
+/// @nodoc
+abstract mixin class $OtherExceptionCopyWith<$Res>
+    implements $ExceptionsCopyWith<$Res> {
+  factory $OtherExceptionCopyWith(
+          OtherException value, $Res Function(OtherException) _then) =
+      _$OtherExceptionCopyWithImpl;
+  @useResult
+  $Res call({String? message});
+}
+
+/// @nodoc
+class _$OtherExceptionCopyWithImpl<$Res>
+    implements $OtherExceptionCopyWith<$Res> {
+  _$OtherExceptionCopyWithImpl(this._self, this._then);
+
+  final OtherException _self;
+  final $Res Function(OtherException) _then;
+
+  /// Create a copy of Exceptions
+  /// with the given fields replaced by the non-null parameter values.
+  @pragma('vm:prefer-inline')
+  $Res call({
+    Object? message = freezed,
+  }) {
+    return _then(OtherException(
+      freezed == message
+          ? _self.message
+          : message // ignore: cast_nullable_to_non_nullable
+              as String?,
+    ));
   }
 }
 

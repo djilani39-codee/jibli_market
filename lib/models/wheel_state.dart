@@ -4,8 +4,11 @@ class WheelState {
 
   WheelState({required this.active, required this.points});
 
-  factory WheelState.formJson(Map<String, dynamic> json) {
-    return WheelState(active: json["active"], points: json["points"]);
+  factory WheelState.fromJson(Map<dynamic, dynamic> json) {
+    return WheelState(
+      active: json["active"],
+      points: json["points"],
+    );
   }
 
   Map<String, dynamic> toJson() {

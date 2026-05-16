@@ -1,10 +1,13 @@
 import 'package:dio/dio.dart';
 
 import '../../../../app/locator.dart';
+import '../../../../core/custom_interceptor.dart';
 import '../../../../models/address.dart';
 import '../../../../models/category.dart';
 import '../../../../models/market_category.dart';
 import '../../../../models/product.dart';
+import '../../../local_data_source/local_data_source.dart';
+import '../../../local_data_source/locale_data_keys.dart';
 
 Future<List<Category>> getCategoriesService({
   required String marketId,
@@ -42,7 +45,10 @@ Future<ResponseMarketCategory> getMarketsCategoriesService(
     {required Address? address}) async {
   final dio = Dio(
     BaseOptions(baseUrl: 'https://foodwood.site/jibli/api/'),
-  );
+  )..interceptors.addAll([
+      CustomInterceptor(),
+      prettryLogger,
+    ]);
   final response = await dio.get(
     "markets.php",
     queryParameters: {
@@ -50,6 +56,15 @@ Future<ResponseMarketCategory> getMarketsCategoriesService(
         "coordinates": '${address.latitude},${address.longitude}',
     },
   );
+  if (response.data["wheel_of_fortune"] != null) {
+    sl<LocalDataSource>().setValue(
+        LocaleDataKeys.wheel_of_fortune, response.data["wheel_of_fortune"]);
+  }
+  if (response.data["admin_phone"] != null) {
+    sl<LocalDataSource>()
+        .setValue(LocaleDataKeys.admin_phone, response.data["admin_phone"]);
+  }
+
   return ResponseMarketCategory.fromJson(response.data);
 }
 

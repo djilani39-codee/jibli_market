@@ -1,9 +1,1 @@
-enum LocaleDataKeys {
-  token,
-  user,
-  workspaces,
-  sharedWorkspaces,
-  currentWorkspace,
-  isFirstTime,
-  cart,
-}
+enum LocaleDataKeys { token, user, admin_phone, wheel_of_fortune, cart }

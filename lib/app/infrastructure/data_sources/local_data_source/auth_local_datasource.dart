@@ -4,7 +4,6 @@ import 'package:injectable/injectable.dart';
 import '../../../../core/constants/keys.dart';
 import '../../../../core/error/exceptions.dart';
 import '../../../../models/user.dart';
-import '../../models/user.dart';
 
 // @lazySingleton
 class AuthLocalDataSource {

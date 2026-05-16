@@ -13,6 +13,7 @@ import '../../../app/router.dart';
 import '../../../app/theme/text_styles.dart';
 import '../../../models/category.dart';
 import '../../../models/market.dart';
+import '../../../presentation/cart/cart_screen.dart';
 import 'colors.dart';
 import 'ficon_button.dart';
 import 'header_clip.dart';
@@ -64,8 +65,9 @@ class FAppBar extends SliverAppBar {
       Center(
         child: FIconButton(
           size: 30,
-          onPressed: () =>
-              context.pushNamed(Routes.cart.name, extra: market.serviceFee),
+          onPressed: () => context.pushNamed(Routes.cart.name,
+              extra: CartScreenArgs(
+                  marketID: market.id, serviceFee: market.serviceFee)),
           icon: ListenableBuilder(
             listenable: sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
             builder: (context, state) {

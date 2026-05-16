@@ -1,5 +1,6 @@
 import 'package:dio/dio.dart';
 import 'package:injectable/injectable.dart';
+import 'package:market/models/user.dart';
 
 import '../../app/locator.dart';
 import 'local_data_source.dart';
@@ -14,7 +15,7 @@ class AuthUtils {
 
   Future saveUserData(data) async {
     final userData = data["data"];
-    final token = data["token"];
+    final token = data["data"]["api_token"];
 
     await sl<LocalDataSource>().setValue(LocaleDataKeys.user, userData);
 
@@ -35,5 +36,18 @@ class AuthUtils {
       return null;
     }
     return parser(data);
+  }
+
+  bool userIsContentPhone() {
+    final user = getUser(parser: User.fromJson);
+    if (user?.phone?.isNotEmpty ?? false) {
+      return true;
+    }
+    return false;
+  }
+
+  Future<void> signOut() async {
+    await sl<LocalDataSource>().setValue(LocaleDataKeys.user, null);
+    await sl<LocalDataSource>().setValue(LocaleDataKeys.token, null);
   }
 }

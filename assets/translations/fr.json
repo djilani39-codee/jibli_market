@@ -72,6 +72,12 @@
   "edit_profile": "Modifier le profil",
   "add_new_order": "Ajouter une nouvelle commande",
   "service_fee": "Frais de service",
-  "order_time": "Temps de commande",
-  "continue": "Continuer"
+  "continue": "Continuer",
+  "add_ons_can_be_obtained": "Des options supplémentaires sont disponibles",
+  "click_here": "Cliquez ici",
+  "order_time": "Heure de la commande",
+  "something_went_wrong": "Une erreur s'est produite",
+  "confirm_otp": "Confirmer le code",
+  "code_sent_successfully": "Code envoyé avec succès",
+  "save": "Enregistrer"
 }

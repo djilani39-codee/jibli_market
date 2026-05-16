@@ -64,8 +64,8 @@ class LocationBloc extends Bloc<LocationEvent, LocationState> {
     var distance = distanceBetween(
       currentAddress.latitude!,
       currentAddress.longitude!,
-      double.parse(market.latitude!),
-      double.parse(market.longitude!),
+      double.parse(market.latitude),
+      double.parse(market.longitude),
     );
 
     for (var deliveryPrice in deliveryPrices) {

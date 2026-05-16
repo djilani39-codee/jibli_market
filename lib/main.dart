@@ -3,9 +3,11 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
+import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:market/app/locator.dart';
 import 'package:market/app/app.dart';
 
@@ -24,19 +26,32 @@ import 'firebase_options.dart';
 //     FlutterLocalNotificationsPlugin();
 
 void main() async {
-  WidgetsFlutterBinding.ensureInitialized();
-  // await EasyLocalization.ensureInitialized();
-  // // await AppConfig.init();
-  // await Firebase.initializeApp(
-  //   // name: Platform.isAndroid ?null: 'name-here',
-  //   options: DefaultFirebaseOptions.currentPlatform,
-  // );
+  WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
+
+  FlutterNativeSplash.preserve(
+    widgetsBinding: widgetsBinding,
+  );
+
   await configureDependencies();
   await NotificationSetUp.init();
+
+  FlutterError.presentError = (FlutterErrorDetails details) {};
+
+  if (kDebugMode) {
+    FlutterError.onError = (FlutterErrorDetails details) {
+      FlutterError.dumpErrorToConsole(details);
+      debugPrint(
+        '❌ Flutter Error: ${details.exception}\n${details.stack}',
+      );
+    };
+  }
 
   await SystemChrome.setPreferredOrientations([
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+
   runApp(JibliMarketApp());
+
+  FlutterNativeSplash.remove();
 }

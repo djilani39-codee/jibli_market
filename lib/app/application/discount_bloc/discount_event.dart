@@ -5,7 +5,7 @@ abstract class DiscountEvent {}
 class OnRequestDiscount extends DiscountEvent {}
 
 class OnPointsRequested extends DiscountEvent {
-  final List<o.Order> orders;
+  final List<o.OrderM> orders;
 
   OnPointsRequested(this.orders);
 }

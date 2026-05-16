@@ -77,10 +77,16 @@
   "name_is_required": "الاسم مطلوب",
   "submit": "تاكيد",
   "sign_in_with_apple": "تسجيل الدخول عبر أبل",
-  "unknown" : "غير معروف",
+  "unknown": "غير معروف",
   "edit_profile": "عدل معلوماتك الشخصية",
-   "add_new_order" : "اضف طلب جديد",
+  "add_new_order": "اضف طلب جديد",
   "service_fee": "رسوم الخدمة",
   "full_name": "الاسم الكامل",
-  "order_time": "وقت الطلب"
+  "add_ons_can_be_obtained": "يوجد إضافات متاحة",
+  "click_here": "اضغط هنا",
+  "order_time": "وقت الطلب",
+  "something_went_wrong": "حدث خطأ ما",
+  "confirm_otp": "تـأكيد الكود",
+  "code_sent_successfully": "",
+  "save": "حفظ"
 }

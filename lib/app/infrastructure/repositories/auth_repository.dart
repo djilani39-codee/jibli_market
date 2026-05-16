@@ -11,7 +11,6 @@ import '../../../core/error/exceptions.dart';
 import '../../../models/failure.dart';
 import '../../../models/user.dart';
 import '../data_sources/remote_data_source/auth_remote_datasource.dart';
-import '../models/user.dart';
 
 // @lazySingleton
 class AuthRepository {
@@ -196,9 +195,9 @@ class AuthRepository {
   }) async {
     try {
       final user = await _authLocalDataSource.getSignedUser();
-      user.name = name;
-      user.phone = phone;
-      user.address = points;
+      // user.name = name;
+      // user.phone = phone;
+      // user.address = points;
       final newUser = await _authRemoteDataSource.update(user);
       await _authLocalDataSource.saveSignedUser(newUser);
       return Right(newUser);

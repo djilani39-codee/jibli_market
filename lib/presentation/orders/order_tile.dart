@@ -16,7 +16,7 @@ class OrderTile extends StatefulWidget {
     required this.order,
   });
 
-  final Order order;
+  final OrderM order;
 
   @override
   State<OrderTile> createState() => _OrderTileState();

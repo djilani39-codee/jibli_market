@@ -1,8 +1,12 @@
 import 'package:dio/dio.dart';
 import 'package:easy_localization/easy_localization.dart';
+import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../app/locator.dart';
+import '../data/local_data_source/local_data_source.dart';
+import '../data/local_data_source/locale_data_keys.dart';
+import '../models/user.dart';
 
 class CustomInterceptor extends InterceptorsWrapper {
   @override
@@ -15,21 +19,15 @@ class CustomInterceptor extends InterceptorsWrapper {
     // options.headers["Accept-Language"] =
     //     sl<SharedPreferences>().getString("locale")?.toLocale().languageCode ??
     //         "ar";
-    // if (AppEnvironment.isTester) {
-    //   options.baseUrl = AppEnvironment.getUrlString(options.baseUrl);
-    // }
-    //
-    // 'baseUrl : ${options.baseUrl}\n'
-    //         'url : ${options.uri}\n'
-    //         'path : ${options.path}\n'
-    //         'data : ${options.data}\n'
-    //         'token : ${options.headers["Authorization"]}\n'
-    //         'language : ${options.headers["Accept-Language"]}\n'
-    //     .log(name: 'Dio Request');
-    // if (options.path == "/reservations-v2") {
-    //   print("${options.receiveTimeout?.inMinutes}");
-    //   print("${options.sendTimeout?.inMinutes}");
-    // }
+
+    if (sl<AuthUtils>().isUserLoggedIn()) {
+      final user = sl<LocalDataSource>().getValue(LocaleDataKeys.user);
+      options.queryParameters["user_id"] =
+          User.fromJson(Map<String, dynamic>.from(user)).id;
+      options.queryParameters["api_token"] =
+          sl<LocalDataSource>().getValue(LocaleDataKeys.token);
+    }
+
     return super.onRequest(options, handler);
   }
 
@@ -90,5 +88,3 @@ class CustomInterceptor extends InterceptorsWrapper {
     return super.onError(err, handler);
   }
 }
-
-

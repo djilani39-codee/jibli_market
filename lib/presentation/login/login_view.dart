@@ -2,6 +2,7 @@ import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart' as easy;
 import 'package:firebase_messaging/firebase_messaging.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:gap/gap.dart';
@@ -12,6 +13,7 @@ import 'package:market/app/theme.dart';
 import 'package:market/app/theme/extension.dart';
 import 'package:market/core/constants/ui.dart';
 import 'package:market/core/helpers/base_state.dart';
+import 'package:market/core/loast.dart';
 import 'package:market/presentation/login/view_model/login_view_model.dart';
 import 'package:market/presentation/login/view_model/sign_up_view_model.dart';
 import 'package:market/utils/ui/animated_sticky_header/colors.dart';
@@ -72,7 +74,7 @@ class _LoginViewState extends State<LoginView> {
       child: BlocListener<LoginViewModel, BaseState>(
         listener: (context, state) {
           if (state.isSuccess) {
-
+            context.goNamed(Routes.markets.name);
           }
         },
         child: Scaffold(
@@ -168,11 +170,6 @@ class _LoginViewState extends State<LoginView> {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         children: [
-                          // MButton(
-                          //   // onTap: () => authBloc.add(SignInRequested()),
-                          //   onTap: () {},
-                          //   text: 'sign_in_with_google'.tr(),
-                          // ),
                           BlocBuilder<LoginViewModel, BaseState>(
                             builder: (context, state) {
                               return TextButton(
@@ -184,19 +181,18 @@ class _LoginViewState extends State<LoginView> {
                                     return;
                                   }
                                   try {
-                                    final googleUser =
-                                        await GoogleSignIn.instance
-                                          ..initialize()
-                                          ..authenticate();
+                                    final googleUser = await GoogleSignIn
+                                        .instance
+                                        .authenticate();
 
                                     if (!mounted) return;
 
-                                    // context.read<LoginViewModel>().login(
-                                    //       request: LoginRequest(
-                                    //         email: googleUser.email,
-                                    //         password: googleUser.id,
-                                    //       ),
-                                    //     );
+                                    context.read<LoginViewModel>().login(
+                                          request: LoginRequest(
+                                            email: googleUser.email,
+                                            password: googleUser.id,
+                                          ),
+                                        );
                                   } on GoogleSignInException catch (e) {
                                     if (e.code ==
                                         GoogleSignInExceptionCode.canceled) {
@@ -204,31 +200,12 @@ class _LoginViewState extends State<LoginView> {
                                       return;
                                     }
 
-                                    // Handle other Google sign-in errors here
-                                    debugPrint('Google sign-in error: $e');
+                                    showErrorToast("something_went_wrong".tr());
                                   } catch (e) {
-                                    debugPrint('Unexpected error: $e');
+                                    showErrorToast("something_went_wrong".tr());
                                   } finally {
                                     await GoogleSignIn.instance.signOut();
                                   }
-
-                                  // await GoogleSignIn.instance
-                                  //     .authenticate()
-                                  //     .then((googleUser) {
-                                  //   if (!mounted) return;
-                                  //   context.read<LoginViewModel>().login(
-                                  //         request: LoginRequest(
-                                  //           email: googleUser.email,
-                                  //           password: googleUser.id,
-                                  //         ),
-                                  //       );
-                                  // }).catchError((error) async {
-                                  //   if (error is GoogleSignInException &&
-                                  //       error.code ==
-                                  //           GoogleSignInExceptionCode.canceled) {}
-                                  //
-                                  //   await GoogleSignIn.instance.signOut();
-                                  // });
                                 },
                                 child: state.maybeWhen(
                                   loading: () => const LoadingWidget(),
@@ -257,7 +234,10 @@ class _LoginViewState extends State<LoginView> {
                                         .instance
                                         .authenticate();
                                     if (!mounted) return;
-                                    context.pushNamed(Routes.signUp.name);
+                                    context.pushNamed(
+                                      Routes.signUp.name,
+                                      extra: googleUser,
+                                    );
                                   } on GoogleSignInException catch (e) {
                                     if (e.code ==
                                         GoogleSignInExceptionCode.canceled) {
@@ -302,12 +282,6 @@ class _LoginViewState extends State<LoginView> {
                               );
                             },
                           ),
-                          // MButton(
-                          //   onTap: () {},
-                          //   // () async => await _onSignUpPressed(),
-                          //   text: 'sign_up'.tr(),
-                          //   bordered: true,
-                          // ),
                         ],
                       ),
                     );
@@ -319,69 +293,95 @@ class _LoginViewState extends State<LoginView> {
                       children: [
                         BlocBuilder<LoginViewModel, BaseState>(
                           builder: (context, state) {
-                            return TextButton(
-                              onPressed: () {
-                                if (context
-                                    .read<LoginViewModel>()
-                                    .state
-                                    .isLoading) {
-                                  return;
-                                }
-                                SignInWithApple.getAppleIDCredential(
-                                  scopes: [
-                                    AppleIDAuthorizationScopes.email,
-                                    AppleIDAuthorizationScopes.fullName,
-                                  ],
-                                ).then(
-                                  (value) {
-                                    if (!mounted) return;
+                            return SizedBox(
+                              width: double.infinity,
+                              child: TextButton(
+                                onPressed: () {
+                                  if (kDebugMode) {
                                     context
                                         .read<LoginViewModel>()
                                         .loginWithApple(
                                             request: LoginRequest(
-                                          id: value.userIdentifier,
-                                          name:
-                                              "${value.givenName} ${value.familyName}",
-                                        )
-                                            // FirebaseMessaging.instance
-                                            //     .getToken()
-                                            //     .then((token) {
-                                            //   // context.read<LoginCubit>().socialLogin(
-                                            //   //   loginRequest: SocialLoginRequest(
-                                            //   //     socialProvider: "apple",
-                                            //   //     token: value.identityToken,
-                                            //   //     fcmToken: token,
-                                            //   //     firstName: value.givenName ?? "",
-                                            //   //     lastName: value.familyName ?? "",
-                                            //   //   ),
-                                            //   // );
-                                            // }
-                                            )
-                                        .catchError((error) {});
-                                  },
-                                );
-                              },
-                              child: state.maybeWhen(
-                                loading: () => const LoadingWidget(),
-                                orElse: () => Row(
-                                  spacing: 10,
-                                  mainAxisAlignment: MainAxisAlignment.center,
-                                  children: [
-                                    SizedBox(
-                                      height: 20,
-                                      width: 20,
-                                      child: CustomPaint(
-                                        painter: AppleLogoPainter(
-                                          color: Colors.white,
+                                          id: "000247.e9c6cc098fa44ef69802b752de13b6fe.0027",
+                                          name: "",
+                                        ));
+                                  }
+                                  // FirebaseMessaging.instance
+                                  //     .getToken()
+                                  //     .then((token) {
+                                  //   // context.read<LoginCubit>().socialLogin(
+                                  //   //   loginRequest: SocialLoginRequest(
+                                  //   //     socialProvider: "apple",
+                                  //   //     token: value.identityToken,
+                                  //   //     fcmToken: token,
+                                  //   //     firstName: value.givenName ?? "",
+                                  //   //     lastName: value.familyName ?? "",
+                                  //   //   ),
+                                  //   // );
+                                  // }
+                                  // );
+                                  if (context
+                                      .read<LoginViewModel>()
+                                      .state
+                                      .isLoading) {
+                                    return;
+                                  }
+                                  SignInWithApple.getAppleIDCredential(
+                                    scopes: [
+                                      AppleIDAuthorizationScopes.email,
+                                      AppleIDAuthorizationScopes.fullName,
+                                    ],
+                                  ).then(
+                                    (value) {
+                                      if (!mounted) return;
+                                      context
+                                          .read<LoginViewModel>()
+                                          .loginWithApple(
+                                              request: LoginRequest(
+                                            id: value.userIdentifier,
+                                            name:
+                                                "${value.givenName} ${value.familyName}",
+                                          )
+                                              // FirebaseMessaging.instance
+                                              //     .getToken()
+                                              //     .then((token) {
+                                              //   // context.read<LoginCubit>().socialLogin(
+                                              //   //   loginRequest: SocialLoginRequest(
+                                              //   //     socialProvider: "apple",
+                                              //   //     token: value.identityToken,
+                                              //   //     fcmToken: token,
+                                              //   //     firstName: value.givenName ?? "",
+                                              //   //     lastName: value.familyName ?? "",
+                                              //   //   ),
+                                              //   // );
+                                              // }
+                                              )
+                                          .catchError((error) {});
+                                    },
+                                  );
+                                },
+                                child: state.maybeWhen(
+                                  loading: () => const LoadingWidget(),
+                                  orElse: () => Row(
+                                    spacing: 10,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        height: 20,
+                                        width: 20,
+                                        child: CustomPaint(
+                                          painter: AppleLogoPainter(
+                                            color: Colors.white,
+                                          ),
                                         ),
                                       ),
-                                    ),
-                                    Text('sign_in_with_apple'.tr(),
-                                        style: TextStyles.body.copyWith(
-                                          color: Colors.white,
-                                          fontWeight: FontWeight.w700,
-                                        ))
-                                  ],
+                                      Text('sign_in_with_apple'.tr(),
+                                          style: TextStyles.body.copyWith(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.w700,
+                                          ))
+                                    ],
+                                  ),
                                 ),
                               ),
                             );

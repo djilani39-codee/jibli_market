@@ -47,10 +47,13 @@ class DeliveryCostRemoteDataSource {
 class DeliveryInfo {
   final bool success;
   final String address;
-  final double distance;
-  final int deliveryFee;
-  final String mapLink;
-  final String plusCode;
+  final double? distance;
+  final int? deliveryFee;
+  final String? mapLink;
+  final String? plusCode;
+  final String? messageAr;
+  final String? messageEn;
+  final String? messageFr;
 
   DeliveryInfo({
     required this.success,
@@ -59,16 +62,22 @@ class DeliveryInfo {
     required this.deliveryFee,
     required this.mapLink,
     required this.plusCode,
+    required this.messageAr,
+    required this.messageEn,
+    required this.messageFr,
   });
 
   factory DeliveryInfo.fromJson(Map<String, dynamic> json) {
     return DeliveryInfo(
       success: json['success'] as bool,
       address: json['address'] != null ? json['address'] as String : '',
-      distance: (json['distance'] as num).toDouble(),
-      deliveryFee: json['delivery_fee'] as int,
-      mapLink: json['map_link'] as String,
-      plusCode: json['plus_code'] as String,
+      distance: (json['distance'] as num?)?.toDouble(),
+      deliveryFee: json['delivery_fee'] as int?,
+      mapLink: json['map_link'] as String?,
+      plusCode: json['plus_code'] as String?,
+      messageAr: json['message_ar'] as String?,
+      messageEn: json['message_en'] as String?,
+      messageFr: json['message_fr'] as String?,
     );
   }
 

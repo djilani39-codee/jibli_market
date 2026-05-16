@@ -1,32 +1,17 @@
 import 'dart:ui';
 
 import 'package:easy_localization/easy_localization.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
-import 'package:market/app/application/cart_bloc/cart_bloc.dart';
-import 'package:market/app/application/discount_bloc/discount_bloc.dart';
-import 'package:market/app/application/location_bloc/location_bloc.dart';
-import 'package:market/app/application/market_bloc/market_bloc.dart';
-import 'package:market/app/application/market_categories_bloc/market_category_bloc.dart';
-import 'package:market/app/application/offer_bloc/offer_bloc.dart';
-import 'package:market/app/application/order_bloc/order_bloc.dart';
-import 'package:market/app/application/product_bloc/product_bloc.dart';
-import 'package:market/app/application/settings_bloc/settings_bloc.dart';
-import 'package:market/app/locator.dart';
 import 'package:market/app/theme.dart';
-import 'package:market/presentation/home/view_models/get_category_view_model.dart';
 import 'package:toastification/toastification.dart';
 import 'package:upgrader/upgrader.dart';
 
 import '../presentation/market_/view_models/get_markets_view_model.dart';
-import 'application/category_bloc/category_bloc.dart';
 import 'router.dart';
-import 'theme/theme_cubit.dart';
-import '../presentation/splash/splash_screen.dart';
 
-final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
+// final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 class JibliMarketApp extends StatelessWidget {
   const JibliMarketApp({Key? key}) : super(key: key);
@@ -57,7 +42,7 @@ class MarketApp extends StatelessWidget {
     return MultiBlocProvider(
       providers: [
         BlocProvider(
-          create: (context) =>GetAllMarketsViewModel()..fetchMarkets(),
+          create: (context) => GetAllMarketsViewModel()..fetchMarkets(),
         ),
       ],
       child: ScreenUtilInit(
@@ -71,14 +56,14 @@ class MarketApp extends StatelessWidget {
                 debugDisplayAlways: true,
                 languageCode: context.locale.languageCode,
                 messages:
-                CustomUpgraderMessages(code: context.locale.languageCode),
+                    CustomUpgraderMessages(code: context.locale.languageCode),
                 // debugDisplayAlways: true,
                 countryCode: 'dz',
                 // debugDisplayOnce: true,
               ),
               // navigatorKey: rootNavigatorKey,
 
-              navigatorKey: navigatorKey,
+              navigatorKey: rootNavigatorKey,
               dialogStyle: UpgradeDialogStyle.material,
               showIgnore: false,
               shouldPopScope: () => false,
@@ -306,9 +291,9 @@ class CustomUpgraderMessages extends UpgraderMessages {
     String message;
     switch (languageCode) {
       case 'ar':
-      //only minor change here, removing the character at the left top of the arabic word (لاحقاً)
-      // before: message = 'لاحقاً';
-      //now:
+        //only minor change here, removing the character at the left top of the arabic word (لاحقاً)
+        // before: message = 'لاحقاً';
+        //now:
         message = 'لاحقا';
         break;
       case 'bn':

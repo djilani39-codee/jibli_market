@@ -29,7 +29,6 @@ class OfferTile extends StatelessWidget {
         borderRadius: BorderRadius.circular(5),
         child: InkWell(
           onTap: () {
-            LocationBloc.market = offer.market!;
             context.pushNamed(Routes.offer.name, extra: offer);
             return;
           },

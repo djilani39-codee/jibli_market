@@ -40,11 +40,6 @@ class CategorySection extends StatefulWidget {
 }
 
 class _CategorySectionState extends State<CategorySection> {
-  // CartBloc get cartBloc => context.read<CartBloc>();
-
-  // DiscountBloc get discountBloc =>
-  //     context.read<DiscountBloc>()..add(OnCheckDiscount());
-
   @override
   Widget build(BuildContext context) {
     return Container(
@@ -72,8 +67,6 @@ class _CategorySectionState extends State<CategorySection> {
             food: food,
             isLastIndex: isLastIndex,
             serviceFee: widget.serviceFee,
-            // cartBloc: cartBloc,
-            // discountBloc: discountBloc,
           );
         },
       ),
@@ -109,15 +102,11 @@ class FoodTile extends StatelessWidget {
     required this.isLastIndex,
     required this.food,
     required this.serviceFee,
-    // required this.cartBloc,
-    // required this.discountBloc,
   });
 
   final bool isLastIndex;
   final Offer food;
 
-  // final CartBloc cartBloc;
-  // final DiscountBloc discountBloc;
   final double? serviceFee;
 
   @override
@@ -130,23 +119,24 @@ class FoodTile extends StatelessWidget {
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              _buildFoodImage(food.productImage!.thumb, context)
-              // .ripple(() {
-              // showModalBottomSheet(
-              //     shape: RoundedRectangleBorder(
-              //         borderRadius: BorderRadius.circular(10)),
-              //     context: context,
-              //     builder: (_) {
-              //       return BlocProvider(
-              //         create: (context) => ProductOrderBloc(food),
-              //         child: ProductScreen(
-              //           product: food,
-              //           serviceFee: serviceFee,
-              //         ),
-              //       );
-              //     });
-              // })
-              ,
+              InkWell(
+                  onTap: () {
+                    showModalBottomSheet(
+                        shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10)),
+                        context: context,
+                        builder: (_) {
+                          return BlocProvider(
+                            create: (context) => ProductOrderBloc(food),
+                            child: ProductScreen(
+                              product: food,
+                              serviceFee: serviceFee,
+                              marketID: food.market?.id ?? "",
+                            ),
+                          );
+                        });
+                  },
+                  child: _buildFoodImage(food.productImage!.thumb, context)),
               const SizedBox(width: 10),
               Flexible(
                 child: SizedBox(
@@ -214,9 +204,8 @@ class FoodTile extends StatelessWidget {
                                           text:
                                               ' ${(food.price * (sl<CartUtils>().getProduct(food)?.quantity ?? 0)).toInt()} دج ',
                                           style: TextStyles.body.copyWith(
-                                            color: Theme.of(context)
-                                                .colorScheme
-                                                .secondary,
+                                            color: AppTheme.textGrey,
+
                                             fontSize: 16.5,
                                             decoration:
                                                 TextDecoration.lineThrough,
@@ -224,7 +213,14 @@ class FoodTile extends StatelessWidget {
                                         ),
                                       ]))
                                     : Text(
-                                        "${(food.price * (sl<CartUtils>().getProduct(food)?.quantity ?? 0)).toInt()} دج ",
+                                        () {
+                                          if (sl<CartUtils>()
+                                              .isProductInCart(food)) {
+                                            return "${sl<CartUtils>().productTotalPriceWithOptions(food)} دج ";
+                                          } else {
+                                            return "${food.price.toInt()} دج ";
+                                          }
+                                        }(),
                                         style: TextStyles.body.copyWith(
                                           color: lightAccentColor,
                                           fontSize: 16.5,
@@ -251,25 +247,25 @@ class FoodTile extends StatelessWidget {
                                               ),
                                             ),
                                             onPressed: () {
-                                              if (!food.deliverable) {
-                                                if (LocationBloc
-                                                    .market.isOpenNow) {
-                                                  sl<CartUtils>().addProduct(
-                                                    options: [],
-                                                    product: food,
-                                                    quantity: 1,
-                                                  );
-                                                } else {
-                                                  showErrorLongToast(
-                                                      message:
-                                                          "closed_market".tr());
-                                                }
-                                              } else {
-                                                showErrorLongToast(
-                                                    message:
-                                                        "product_not_available"
-                                                            .tr());
-                                              }
+                                              // if (!food.deliverable) {
+                                              //   if (LocationBloc
+                                              //       .market.isOpenNow) {
+                                              sl<CartUtils>().addProduct(
+                                                options: [],
+                                                product: food,
+                                                quantity: 1,
+                                              );
+                                              //   } else {
+                                              //     showErrorLongToast(
+                                              //         message:
+                                              //             "closed_market".tr());
+                                              //   }
+                                              // } else {
+                                              //   showErrorLongToast(
+                                              //       message:
+                                              //           "product_not_available"
+                                              //               .tr());
+                                              // }
                                             },
                                             child: Text('add_to_cart'.tr())),
                                       )
@@ -290,10 +286,6 @@ class FoodTile extends StatelessWidget {
         ],
       ),
     );
-
-    // ).ripple(() {
-    //   Navigator.pushNamed(context, ProductScreen.route, arguments: food);
-    // });
   }
 
   Widget _buildFoodImage(String url, BuildContext context) {
@@ -338,9 +330,9 @@ class FoodTile extends StatelessWidget {
     BuildContext context,
   ) {
     return Padding(
-      padding: const EdgeInsets.only(top: 5),
+      padding: const EdgeInsetsDirectional.only(top: 10, end: 5, bottom: 10),
       child: Row(
-        mainAxisAlignment: MainAxisAlignment.center,
+        mainAxisAlignment: MainAxisAlignment.end,
         children: [
           IncreaseButton(
             onPressed: () {

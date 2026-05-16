@@ -1,7 +1,6 @@
 import 'package:dartz/dartz.dart';
 import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/data_sources/remote_data_source/address_remote_datasource.dart';
-import 'package:market/app/infrastructure/models/user.dart';
 
 import '../../../models/address.dart';
 import '../../../models/failure.dart';
@@ -66,7 +65,7 @@ class OrderRepository {
     }
     final Payment payment = Payment('Cash on Delivery');
 
-    final newOrder = order.Order();
+    final newOrder = order.OrderM();
     newOrder.dateTime = DateTime.now();
     newOrder.clientHint = note;
     newOrder.productOrders = products;

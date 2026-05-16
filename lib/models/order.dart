@@ -6,7 +6,7 @@ import 'address.dart';
 import 'order_status.dart';
 import 'product_order.dart';
 
-class Order {
+class OrderM {
   String? id;
   List<ProductOrder>? productOrders;
   OrderStatus? orderStatus;
@@ -23,9 +23,9 @@ class Order {
   String? date;
   String? time;
 
-  Order();
+  OrderM();
 
-  Order.fromJSON(Map<String, dynamic> jsonMap) {
+  OrderM.fromJSON(Map<String, dynamic> jsonMap) {
     id = jsonMap['id'].toString();
     deliveryFee = jsonMap['delivery_fee'] != null
         ? jsonMap['delivery_fee'].toDouble()
@@ -51,8 +51,8 @@ class Order {
     date = jsonMap['date'];
     time = jsonMap['time'];
     user = jsonMap['user'] != null
-        ? User.fromJSON(jsonMap['user'])
-        : User.fromJSON({});
+        ? User.fromJson(jsonMap['user'])
+        : User.fromJson({});
     hint = jsonMap['hint'] != null ? jsonMap['hint'].toString() : '';
     deliveryAddress = jsonMap['delivery_address'] != null
         ? Address.fromJSON(jsonMap['delivery_address'])
@@ -88,7 +88,7 @@ class Order {
 }
 
 class OrderResponse {
-  List<Order>? data;
+  List<OrderM>? data;
   final bool? success;
   final bool more;
 
@@ -98,7 +98,7 @@ class OrderResponse {
     return OrderResponse(
       data: jsonMap['data'] != null
           ? List.from(jsonMap['data'])
-              .map((element) => Order.fromJSON(element))
+              .map((element) => OrderM.fromJSON(element))
               .toList()
           : [],
       more: jsonMap['more'] ?? false,

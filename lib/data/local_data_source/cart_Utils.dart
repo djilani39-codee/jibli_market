@@ -173,11 +173,89 @@ class CartUtils {
 
     return totalProducts + totalOptions;
   }
-
+  double productTotalPriceWithOptions(Offer product) {
+    final order = getProduct(product);
+    if (order == null) return 0;
+    return (order.product.price + optionsPrice(order.options ?? [])) * order.quantity;
+  }
   double optionsPrice(List<Option> options) {
     return options.fold(
       0,
       (sum, o) => sum + o.price,
     );
+  }
+
+/* ================= Options ================= */
+  double optionPrice(Option option, Offer product) {
+    final order = getProduct(product);
+    if (order == null) return 0;
+    return option.price * (order.quantity);
+  }
+
+  Future<void> addOption({
+    required Offer product,
+    required Option option,
+  }) async {
+    final cart = products;
+    final index = cart.indexWhere((e) => e.product.id == product.id);
+    if (index == -1) return;
+
+    final currentOptions = List<Option>.from(cart[index].options ?? []);
+
+    // Avoid duplicates
+    if (currentOptions.any((o) => o.id == option.id)) return;
+
+    currentOptions.add(option);
+
+    cart[index] = cart[index].copyWith(options: currentOptions);
+
+    await _save(cart);
+  }
+
+  Future<void> removeOption({
+    required Offer product,
+    required Option option,
+  }) async {
+    final cart = products;
+    final index = cart.indexWhere((e) => e.product.id == product.id);
+    if (index == -1) return;
+
+    final currentOptions = List<Option>.from(cart[index].options ?? [])
+      ..removeWhere((o) => o.id == option.id);
+
+    cart[index] = cart[index].copyWith(options: currentOptions);
+
+    await _save(cart);
+  }
+
+  Future<void> toggleOption({
+    required Offer product,
+    required Option option,
+  }) async {
+    final cart = products;
+    final index = cart.indexWhere((e) => e.product.id == product.id);
+    if (index == -1) return;
+
+    final currentOptions = List<Option>.from(cart[index].options ?? []);
+    final exists = currentOptions.any((o) => o.id == option.id);
+
+    if (exists) {
+      currentOptions.removeWhere((o) => o.id == option.id);
+    } else {
+      currentOptions.add(option);
+    }
+
+    cart[index] = cart[index].copyWith(options: currentOptions);
+
+    await _save(cart);
+  }
+
+  bool isOptionInCart({
+    required Offer product,
+    required Option option,
+  }) {
+    final order = getProduct(product);
+    if (order == null) return false;
+    return order.options.any((o) => o.id == option.id);
   }
 }

@@ -8,7 +8,7 @@ import '../../../data/services/auth/request/auth_request.dart';
 class SignUpViewModel extends Cubit<BaseState> {
   SignUpViewModel() : super(BaseState());
 
-  login({required LoginRequest request}) async {
+  singUp({required LoginRequest request}) async {
     if (state.isLoading) {
       return;
     }
@@ -16,70 +16,19 @@ class SignUpViewModel extends Cubit<BaseState> {
 
     apiInterceptor(
       apiCall: () async {
-        final data = await loginService(request: request);
+        final data = await signUpService(request: request);
         emit(state.copyWith(isSuccess: true));
       },
       onAuthenticationError: (error) {
-        emit(
-          state.copyWith(
-            exception: error,
-            isSuccess: false,
-          ),
-        );
+        emit(state.copyWith(exception: error));
       },
       onValidationError: (error) {
-        emit(
-          state.copyWith(
-            exception: error,
-            isSuccess: false,
-          ),
-        );
+        emit(state.copyWith(exception: error));
       },
       orElse: (error) {
-        emit(
-          state.copyWith(
-            exception: error,
-            isSuccess: false,
-          ),
-        );
+        emit(state.copyWith(exception: error));
       },
     );
   }
-  loginWithApple({required LoginRequest request}) async {
-    if (state.isLoading) {
-      return;
-    }
-    emit(state.copyWith(isLoading: true));
 
-    apiInterceptor(
-      apiCall: () async {
-        final data = await loginWithAppleService(request: request);
-        emit(state.copyWith(isSuccess: true));
-      },
-      onAuthenticationError: (error) {
-        emit(
-          state.copyWith(
-            exception: error,
-            isSuccess: false,
-          ),
-        );
-      },
-      onValidationError: (error) {
-        emit(
-          state.copyWith(
-            exception: error,
-            isSuccess: false,
-          ),
-        );
-      },
-      orElse: (error) {
-        emit(
-          state.copyWith(
-            exception: error,
-            isSuccess: false,
-          ),
-        );
-      },
-    );
-  }
 }

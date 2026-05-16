@@ -20,7 +20,7 @@
 // import '../../../models/order.dart';
 // import '../../../models/user.dart';
 // import '../../login/login_view.dart';
-// import '../../orders/orders_tab.dart';
+// import '../../orders/history_orders_view.dart';
 // import '../../wheel_of_luck/wheel_screen.dart';
 // import '../../market_/views/markets_view.dart';
 // import '../tabs/profile/profile_tab.dart';
@@ -69,24 +69,24 @@
 //     // _orderBloc.add(OnGetAllOrdersRequested());
 //     // _offerBloc.add(GetAllOffers());
 //     _settingsBloc.add(GetSettingsRequested());
-//     // WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
-//     //   getIt<SettingsRepository>().wheelState.addListener(() {
-//     //     if (getIt<SettingsRepository>().wheelState.value != null &&
-//     //         getIt<SettingsRepository>().wheelState.value!.active) {
-//     //       if (int.parse((context.read<AuthBloc>().state as Authenticated)
-//     //                   .user
-//     //                   .address ??
-//     //               "0") >=
-//     //           (getIt<SettingsRepository>().wheelState.value!.points)) {
-//     //         Navigator.pushNamed(
-//     //           context,
-//     //           WheelScreen.route,
-//     //           arguments: (context.read<AuthBloc>().state as Authenticated).user,
-//     //         );
-//     //       }
-//     //     }
-//     //   });
-//     // });
+//     WidgetsBinding.instance.addPostFrameCallback((timeStamp) {
+//       getIt<SettingsRepository>().wheelState.addListener(() {
+//         if (getIt<SettingsRepository>().wheelState.value != null &&
+//             getIt<SettingsRepository>().wheelState.value!.active) {
+//           if (int.parse((context.read<AuthBloc>().state as Authenticated)
+//                       .user
+//                       .address ??
+//                   "0") >=
+//               (getIt<SettingsRepository>().wheelState.value!.points)) {
+//             Navigator.pushNamed(
+//               context,
+//               WheelScreen.route,
+//               arguments: (context.read<AuthBloc>().state as Authenticated).user,
+//             );
+//           }
+//         }
+//       });
+//     });
 //     pagingController.addPageRequestListener(
 //       (pageKey) {
 //         cubit.getOrders(pageKey);

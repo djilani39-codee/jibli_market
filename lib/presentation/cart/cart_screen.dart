@@ -1,204 +1,457 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
+import 'package:http/http.dart' as http;
 import 'package:iconly/iconly.dart';
 import 'package:lottie/lottie.dart';
 import 'package:market/app/application/discount_bloc/discount_bloc.dart';
 import 'package:market/app/application/order_bloc/order_bloc.dart';
+import 'package:market/app/infrastructure/data_sources/local_data_source/auth_local_datasource.dart';
+import 'package:market/app/infrastructure/data_sources/local_data_source/discount_local_datasource.dart';
+import 'package:market/app/infrastructure/data_sources/remote_data_source/address_remote_datasource.dart';
+import 'package:market/app/infrastructure/data_sources/remote_data_source/order_remote_datasource.dart';
+import 'package:market/app/infrastructure/repositories/discount_repository.dart';
+import 'package:market/app/infrastructure/repositories/order_repository.dart';
 import 'package:market/app/locator.dart';
+import 'package:market/app/theme.dart';
 import 'package:market/app/theme/extension.dart';
-import 'package:market/core/exceptions/exceptions.dart';
+import 'package:market/core/constants/ui.dart';
+import 'package:market/core/controllers/location_controller.dart';
+import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:market/data/local_data_source/cart_Utils.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
+import 'package:market/presentation/cart/view_model/add_order_view_model.dart';
 import 'package:market/presentation/cart/view_model/get_delivery_fee_view_model.dart';
+import 'package:market/presentation/widgets/loading_widget.dart';
 import 'package:market/utils/ui/animated_sticky_header/colors.dart';
 import 'package:market/utils/ui/mbutton.dart';
 import 'package:shimmer/shimmer.dart';
 
 import '../../../utils/ui/ticket_clipper.dart';
-import '../../app/application/cart_bloc/cart_bloc.dart';
-import '../../app/application/delivry_fee_bloc/delivery_bloc.dart';
-import '../../app/application/location_bloc/location_bloc.dart';
-import '../../app/infrastructure/data_sources/remote_data_source/delivery_cost_remote_data_source.dart';
 import '../../app/router.dart';
-import '../../app/theme/text_styles.dart';
 import '../../core/helpers/base_state.dart';
+import '../../core/loast.dart';
 import '../../models/gift.dart';
 import '../../models/option.dart';
 import '../../models/product_order.dart';
-import '../home/views/home_screen.dart';
+import '../../models/user.dart';
+import '../login/complete_phone.dart';
+
+class CartScreenArgs {
+  final String marketID;
+  final double? serviceFee;
+
+  CartScreenArgs({
+    required this.marketID,
+    this.serviceFee,
+  });
+}
 
 class CartScreen extends StatefulWidget {
   static const route = '/CartScreen';
 
-  const CartScreen({Key? key, required this.serviceFee}) : super(key: key);
-  final double? serviceFee;
+  const CartScreen({super.key, required this.args});
+
+  final CartScreenArgs args;
 
   @override
   State<CartScreen> createState() => _CartScreenState();
 }
 
 class _CartScreenState extends State<CartScreen> {
-  // CartBloc get cartBloc => context.read<CartBloc>();
-
-  // LocationBloc get locationBloc => context.read<LocationBloc>();
-
-  DiscountBloc get discountBloc => context.read<DiscountBloc>();
-
-  OrderBloc get orderBloc => context.read<OrderBloc>();
-
-  late TextEditingController noteController;
+  late final TextEditingController noteController;
+  late final DiscountBloc _discountBloc;
+  late final OrderBloc _orderBloc;
+  final AddOrderVm addOrderVm = AddOrderVm();
 
   @override
   void initState() {
-    noteController = TextEditingController();
-
     super.initState();
-  }
-
-  @override
-  void dispose() {
-    noteController.dispose();
-    super.dispose();
-  }
-
-  Widget _buildAddressSection() {
-    return BlocProvider(
-      create: (context) => GetDeliveryFeeViewModel()
-        ..fetchDeliveryFee(id: LocationBloc.market.id),
-      child: BlocBuilder<GetDeliveryFeeViewModel, BaseState<DeliveryFeeState>>(
-        builder: (context, state) {
-          if (state.isLoading) {
-            return Center(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Shimmer.fromColors(
-                    baseColor: Colors.grey.shade300,
-                    highlightColor: Colors.grey.shade100,
-                    child: Container(
-                      margin: const EdgeInsets.symmetric(
-                          horizontal: 10, vertical: 5),
-                      height: 45,
-                      width: context.width,
-                      color: Colors.grey,
-                    ),
-                  ),
-                  Text('address_waiting'.tr()),
-                ],
-              ),
-            );
-          }
-          if (state.isSuccess) {
-            return Container(
-                width: context.width,
-                color: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        // Text(
-                        //   '${'address'.tr()}${state.deliveryinfo!.address!}',
-                        //   overflow: TextOverflow.ellipsis,
-                        // ),
-                        if ((state.data!.deliveryInfo?.deliveryFee ?? 0) >
-                            0) ...[
-                          Row(
-                            children: [
-                              Text('delivery_charge'.tr()),
-                              Text(
-                                '${(state.data?.deliveryInfo!.deliveryFee ?? 0)} دج  ',
-                                style: TextStyle(
-                                  color: scheme.primary,
-                                  fontWeight: FontWeight.w600,
-                                ),
-                              ),
-                            ],
-                          ),
-                        ] else if ((state.data?.deliveryInfo!.deliveryFee ??
-                                0) ==
-                            -1)
-                          Text(
-                            'out_of_range'.tr(),
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          )
-                        else
-                          Text(
-                            'free_delivery'.tr(),
-                            overflow: TextOverflow.ellipsis,
-                            style: Theme.of(context).textTheme.bodySmall,
-                          )
-                      ],
-                    ),
-                    const Icon(Icons.refresh),
-                  ],
-                )).ripple(() {
-              context
-                  .read<DeliveryFeeBloc>()
-                  .getDeliveryFee(LocationBloc.market.id!);
-            });
-          }
-          if (state.exception != null) {
-            state.exception?.maybeWhen(
-              orElse: () => Container(
-                width: context.width,
-                color: Colors.white,
-                padding:
-                    const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Flexible(
-                      child: Text(
-                        'connection_error'.tr(),
-                        overflow: TextOverflow.visible,
-                      ),
-                    ),
-                    const Icon(Icons.refresh),
-                  ],
-                ),
-              ).ripple(() {
-                context
-                    .read<DeliveryFeeBloc>()
-                    .getDeliveryFee(LocationBloc.market.id!);
-              }),
-            );
-          }
-          return SizedBox();
-        },
+    noteController = TextEditingController();
+    _discountBloc = DiscountBloc(
+      DiscountRepository(
+        DiscountLocalDataSource(sl<FlutterSecureStorage>()),
+      ),
+    )..add(OnCheckDiscount());
+    _ensureOrderDependencies();
+    _orderBloc = OrderBloc(
+      OrderRepository(
+        AuthLocalDataSource(sl<FlutterSecureStorage>()),
+        OrderRemoteDataSource(http.Client()),
       ),
     );
   }
 
+  void _ensureOrderDependencies() {
+    if (!sl.isRegistered<AddressRemoteDataSource>()) {
+      sl.registerLazySingleton<AddressRemoteDataSource>(
+        () => AddressRemoteDataSource(http.Client()),
+      );
+    }
+  }
+
+  @override
+  void dispose() {
+    _discountBloc.close();
+    _orderBloc.close();
+    noteController.dispose();
+    super.dispose();
+  }
+
+  void _refreshDeliveryFee(BuildContext context) {
+    if (widget.args.marketID.isEmpty) {
+      return;
+    }
+
+    context.read<GetDeliveryFeeViewModel>().fetchDeliveryFee(
+          id: widget.args.marketID,
+        );
+  }
+
+  void _showSnackBar(String message) {
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        backgroundColor: scheme.primary,
+        content: Text(
+          message,
+          textAlign: TextAlign.center,
+          style: const TextStyle(color: Colors.white),
+        ),
+      ),
+    );
+  }
+
+  Future<void> _handleCheckout({
+    required List<ProductOrder> products,
+    required Reward? reward,
+    required DeliveryFeeState? deliveryState,
+  }) async {
+    if (products.isEmpty) {
+      return;
+    }
+
+    if (widget.args.marketID.isEmpty) {
+      _showSnackBar('تعذر تحديد المتجر الحالي');
+      return;
+    }
+
+    final address = await sl<LocationController>().getCurrentAddress();
+    if (!mounted) {
+      return;
+    }
+
+    if (address == null) {
+      _showSnackBar('تعذر تحديد موقعك الحالي');
+      return;
+    }
+
+    final deliveryFee = reward?.type == RewardType.freeDelivery
+        ? 0.0
+        : (deliveryState?.deliveryInfo?.deliveryFee ?? 0).toDouble();
+    addOrderVm.addOrder(
+        products: products,
+        address: address,
+        deliveryFee: deliveryFee,
+        note: noteController.text.trim().isEmpty
+            ? null
+            : noteController.text.trim(),
+        serviceFee: widget.args.serviceFee ?? 0,
+        reward: reward);
+  }
+
+  Future<void> _showSuccessDialog() {
+    return showDialog<void>(
+      context: context,
+      barrierDismissible: false,
+      builder: (dialogContext) {
+        return AlertDialog(
+          backgroundColor: Colors.white,
+          content: ClipPath(
+            clipper: TicketClipper(context.height / 4, 15),
+            child: Container(
+              padding: const EdgeInsets.all(12),
+              color: Colors.white,
+              child: Column(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Lottie.asset(
+                    'assets/lottie/deliveryman.json',
+                    width: context.width / 2.5,
+                  ),
+                  const SizedBox(height: 12),
+                  Text(
+                    'تم إرسال طلبك بنجاح',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.titleMedium,
+                  ),
+                  const SizedBox(height: 8),
+                  Text(
+                    'سنتابع تجهيز الطلب والتوصيل في أقرب وقت',
+                    textAlign: TextAlign.center,
+                    style: Theme.of(context).textTheme.bodyMedium,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          actions: [
+            Center(
+              child: TextButton(
+                onPressed: () {
+                  Navigator.of(dialogContext).pop();
+                  context.goNamed(Routes.markets.name);
+                },
+                child: Text(
+                  'exit'.tr(),
+                  style: TextStyle(color: scheme.primary),
+                ),
+              ),
+            ),
+          ],
+        );
+      },
+    );
+  }
+
+  Future<void> _onOrderStateChanged(
+      BuildContext context, OrderState state) async {
+    if (state.orderState == OrderStates.added) {
+      await sl<CartUtils>().clearCart();
+      noteController.clear();
+      if (_discountBloc.state.hasDiscount) {
+        _discountBloc.add(OnRemoveDiscount());
+      }
+      if (!mounted) {
+        return;
+      }
+      await _showSuccessDialog();
+      return;
+    }
+
+    if (state.orderState == OrderStates.error) {
+      _showSnackBar(state.msg ?? 'connection_error'.tr());
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
-    // discountBloc.add(OnCheckDiscount());
-    return Builder(builder: (context) {
-      return Scaffold(
-        appBar: AppBar(
-          automaticallyImplyLeading: true,
-          title: Text('cart'.tr()),
+    return MultiBlocProvider(
+      providers: [
+        BlocProvider<DiscountBloc>.value(value: _discountBloc),
+        BlocProvider<OrderBloc>.value(value: _orderBloc),
+        BlocProvider.value(value: addOrderVm),
+        BlocProvider(
+          create: (context) => GetDeliveryFeeViewModel()
+            ..fetchDeliveryFee(id: widget.args.marketID),
         ),
-        body: ListenableBuilder(
+      ],
+      child: BlocListener<OrderBloc, OrderState>(
+        listener: _onOrderStateChanged,
+        child: Scaffold(
+          appBar: AppBar(
+            automaticallyImplyLeading: true,
+            title: Text('cart'.tr()),
+          ),
+          body: ListenableBuilder(
             listenable: sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
             builder: (context, child) {
-              final cart = sl<CartUtils>().products;
-              final totalPrice = sl<CartUtils>().totalPrice();
-              return _buildLoadedSection(
-                products: cart,
-                totalPrice: totalPrice.toInt(),
-                context: context,
+              final products = sl<CartUtils>().products;
+              return BlocBuilder<DiscountBloc, DiscountState>(
+                builder: (context, discountState) {
+                  final reward =
+                      discountState.hasDiscount ? discountState.reward : null;
+                  final totalPrice = sl<CartUtils>().totalPrice(reward: reward);
+
+                  if (products.isEmpty) {
+                    return _buildEmptySection();
+                  }
+
+                  return _buildLoadedSection(
+                    products: products,
+                    totalPrice: totalPrice,
+                    reward: reward,
+                  );
+                },
               );
-            }),
-      );
-    });
+            },
+          ),
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptySection() {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(24),
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Lottie.asset(
+              'assets/lottie/empty-box.json',
+              width: context.width * 0.55,
+            ),
+            const SizedBox(height: 16),
+            Text(
+              'السلة فارغة حالياً',
+              style: Theme.of(context).textTheme.titleMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'أضف بعض المنتجات ثم عد لإتمام الطلب',
+              style: Theme.of(context).textTheme.bodyMedium,
+              textAlign: TextAlign.center,
+            ),
+            const SizedBox(height: 20),
+            MButton(
+              onTap: () {
+                if (Navigator.of(context).canPop()) {
+                  context.pop();
+                } else {
+                  context.goNamed(Routes.markets.name);
+                }
+              },
+              text: 'متابعة التسوق',
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildAddressSection(Reward? reward) {
+    return BlocBuilder<GetDeliveryFeeViewModel, BaseState<DeliveryFeeState>>(
+      builder: (context, state) {
+        if (state.isLoading) {
+          return Center(
+            child: Stack(
+              alignment: Alignment.center,
+              children: [
+                Shimmer.fromColors(
+                  baseColor: Colors.grey.shade300,
+                  highlightColor: Colors.grey.shade100,
+                  child: Container(
+                    margin:
+                        const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+                    height: 52,
+                    width: context.width,
+                    color: Colors.grey,
+                  ),
+                ),
+                Text('address_waiting'.tr()),
+              ],
+            ),
+          );
+        }
+
+        if (state.isSuccess && state.data != null) {
+          final deliveryInfo = state.data!.deliveryInfo;
+
+          final int deliveryFee = () {
+            if (deliveryInfo?.deliveryFee != null) {
+              return reward?.type == RewardType.freeDelivery
+                  ? 0
+                  : (deliveryInfo?.deliveryFee ?? -1);
+            }
+            return -1;
+          }();
+
+          final address = deliveryInfo?.address ?? '';
+
+          return InkWell(
+            onTap: () => _refreshDeliveryFee(context),
+            child: Container(
+              width: context.width,
+              color: Colors.white,
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        /// 📍 Address
+                        if (address.isNotEmpty) ...[
+                          Text(
+                            address,
+                            overflow: TextOverflow.ellipsis,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                          const SizedBox(height: 4),
+                        ],
+
+                        /// 🚚 Delivery State
+                        Builder(
+                          builder: (_) {
+                            if (deliveryFee == -1) {
+                              return Text(
+                                'out_of_range'.tr(),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              );
+                            }
+
+                            if (deliveryFee == 0) {
+                              return Text(
+                                'free_delivery'.tr(),
+                                style: Theme.of(context).textTheme.bodySmall,
+                              );
+                            }
+
+                            return Row(
+                              children: [
+                                Text('delivery_charge'.tr()),
+                                Text(
+                                  ' $deliveryFee دج',
+                                  style: TextStyle(
+                                    color: scheme.primary,
+                                    fontWeight: FontWeight.w600,
+                                  ),
+                                ),
+                              ],
+                            );
+                          },
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Icon(Icons.refresh),
+                ],
+              ),
+            ),
+          );
+        }
+        return InkWell(
+          onTap: () {
+            _refreshDeliveryFee(context);
+          },
+          child: Container(
+            width: context.width,
+            color: Colors.white,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+              children: [
+                Expanded(
+                  child: Text(
+                    state.exception != null
+                        ? 'connection_error'.tr()
+                        : 'تعذر تحديد رسوم التوصيل حالياً',
+                    overflow: TextOverflow.visible,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                const Icon(Icons.refresh),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
   Widget _buildCouponSection() {
@@ -254,29 +507,32 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _buildLoadedSection(
-      {required List<ProductOrder> products,
-      required int totalPrice,
-      // required double serviceFee,
-      required BuildContext context}) {
+  Widget _buildLoadedSection({
+    required List<ProductOrder> products,
+    required double totalPrice,
+    required Reward? reward,
+  }) {
     return Column(
       children: [
-        _buildAddressSection(),
+        _buildAddressSection(reward),
         _buildServiceFee(),
         _buildCouponSection(),
         _buildNoteSection(),
-        _buildProductsList(products, context),
+        const SizedBox(height: 5),
+        _buildProductsList(products),
         const SizedBox(height: 5),
         _button(
           totalPrice,
           products,
+          reward,
         ),
       ],
     );
   }
 
   Widget _buildServiceFee() {
-    if (widget.serviceFee == 0) {
+    final serviceFee = widget.args.serviceFee ?? 0;
+    if (serviceFee == 0) {
       return const SizedBox();
     }
     return Container(
@@ -284,12 +540,11 @@ class _CartScreenState extends State<CartScreen> {
         color: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Row(
-          // mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            if (widget.serviceFee! > 0) ...[
+            if (serviceFee > 0) ...[
               Text("${'service_fee'.tr()} :"),
               Text(
-                '${formatDouble(widget.serviceFee ?? 0)} دج  ',
+                '${formatDouble(serviceFee)} دج  ',
                 style: TextStyle(
                   color: scheme.primary,
                   fontWeight: FontWeight.w600,
@@ -322,187 +577,84 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Widget _buildProductsList(List<ProductOrder> products, BuildContext context) {
-    if (products.isEmpty) {
-      context.read<DeliveryFeeBloc>().getDeliveryFee(LocationBloc.market.id!);
-    }
+  Widget _buildProductsList(List<ProductOrder> products) {
     return Expanded(
-      child: ListView.builder(
+      child: ListView.separated(
           physics: const BouncingScrollPhysics(
               parent: AlwaysScrollableScrollPhysics()),
           itemCount: products.length,
           padding: const EdgeInsets.only(bottom: 50, left: 5, right: 5),
+          separatorBuilder: (_, __) => const SizedBox(height: 4),
           itemBuilder: (context, index) {
-            var productOrder = products[index];
-            return BlocConsumer<DiscountBloc, DiscountState>(
-              listener: (context, state) {
-                if (state.discountStates == DiscountStates.loaded &&
-                    state.hasDiscount) {
-                  if (state.reward!.type == RewardType.freeDelivery) {
-                    context.read<DeliveryFeeBloc>().setFreeDelivery(true);
-                  } else {
-                    context.read<DeliveryFeeBloc>().setFreeDelivery(false);
-                  }
-                } else if (state.discountStates == DiscountStates.loaded &&
-                    !state.hasDiscount &&
-                    context.read<DeliveryFeeBloc>().state.locationState !=
-                        DeliveryStates.loading) {
-                  context
-                      .read<DeliveryFeeBloc>()
-                      .getDeliveryFee(LocationBloc.market.id!);
-                }
-              },
-              builder: (context, state) {
-                return _buildProductOrderSection(productOrder);
-              },
-            );
+            final productOrder = products[index];
+            return _buildProductOrderSection(productOrder);
           }),
     );
   }
 
-  Future _showDialog({
-    required BuildContext context,
-    String? msg,
-    Widget? body,
-  }) {
-    return showDialog(
-        barrierDismissible: false,
-        context: context,
-        builder: (context) {
-          return AlertDialog(
-            backgroundColor: scheme.primary,
-            content: body ?? Text(msg!, textAlign: TextAlign.center),
-            actions: <Widget>[
-              Center(
-                  child: TextButton(
-                      onPressed: () {
-                        discountBloc.add(OnCheckDiscount());
-                        context.goNamed(Routes.home.name);
-                        // Navigator.pushNamedAndRemoveUntil(
-                        //     context, HomeScreen.route, (route) => false);
-                      },
-                      child: Text(
-                        "exit".tr(),
-                        style: const TextStyle(color: Colors.white),
-                      )))
-            ],
-          );
-        });
-  }
-
   Widget _button(
-    int totalPrice,
+    double totalPrice,
     List<ProductOrder> products,
+    Reward? reward,
   ) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
-      child: BlocConsumer<OrderBloc, OrderState>(
-        listener: (context, state) {
-          // if (state.orderState == OrderStates.added) {
-          //   if (discountBloc.state.hasDiscount) {
-          //     discountBloc.add(OnRemoveDiscount());
-          //   }
-          //   cartBloc.add(OnInitializeCart());
-          //   _showDialog(
-          //       context: context,
-          //       body: ClipPath(
-          //         clipper: TicketClipper(context.height / 4, 15),
-          //         child: Container(
-          //           padding: const EdgeInsets.all(5),
-          //           color: Colors.white,
-          //           height: context.height / 2,
-          //           child: Column(
-          //             mainAxisAlignment: MainAxisAlignment.spaceAround,
-          //             children: [
-          //               Lottie.asset('assets/lottie/deliveryman.json',
-          //                   width: context.width / 2),
-          //               Text(
-          //                 'order_added'.tr(),
-          //                 textAlign: TextAlign.center,
-          //               ),
-          //               Text(
-          //                 'jibli'.tr(),
-          //                 textAlign: TextAlign.center,
-          //               ),
-          //             ],
-          //           ),
-          //         ),
-          //       ));
-          //   Future.delayed(
-          //     const Duration(seconds: 3),
-          //     () {
-          //       // discountBloc.add(OnCheckDiscount());
-          //       // return Navigator.pushNamedAndRemoveUntil(
-          //       //     context, HomeScreen.route, (route) => false);
-          //     },
-          //   );
-          // } else if (state.orderState == OrderStates.error) {
-          //   cartBloc.add(OnInitializeCart());
-          //   Navigator.pop(context);
-          //   ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-          //       backgroundColor: scheme.primary,
-          //       content: Text(
-          //         state.msg ?? 'connection_error'.tr(),
-          //         style: TextStyles.body.copyWith(color: Colors.white),
-          //         textAlign: TextAlign.center,
-          //       )));
-          // }
-        },
-        builder: (context, orderState) {
-          if (orderState.orderState == OrderStates.sending) {
-            return SafeArea(
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  Shimmer.fromColors(
-                    highlightColor: Colors.white,
-                    baseColor: Theme.of(context).primaryColor,
-                    child: Container(
-                      decoration: BoxDecoration(
-                        borderRadius: BorderRadius.circular(4),
-                        color: Colors.grey,
+      child: BlocBuilder<GetDeliveryFeeViewModel, BaseState<DeliveryFeeState>>(
+        builder: (context, deliveryState) {
+          final deliveryFee = reward?.type == RewardType.freeDelivery
+              ? 0
+              : (deliveryState.data?.deliveryInfo?.deliveryFee ?? 0);
+          return BlocBuilder<AddOrderVm, BaseState>(
+            builder: (context, orderState) {
+              return SafeArea(
+                child: SizedBox(
+                  width: double.infinity,
+                  child: Padding(
+                    padding: kPadding.copyWith(top: 0, bottom: 0),
+                    child: TextButton(
+                      style: TextButton.styleFrom(
+                        disabledBackgroundColor:
+                            AppTheme.secondaryColor.withValues(alpha: .5),
                       ),
-                      height: 50,
-                      width: context.width - 20,
+                      onPressed: deliveryState.isSuccess &&
+                              deliveryState.data?.deliveryInfo?.deliveryFee !=
+                                  null
+                          ? () {
+                              if (!sl<AuthUtils>().userIsContentPhone()) {
+                                showWarningToast("complete_phone_first".tr());
+                                CompletePhoneView.open(context: context).then(
+                                  (value) {
+                                    if (value == true) {
+                                      _handleCheckout(
+                                        products: products,
+                                        reward: reward,
+                                        deliveryState: deliveryState.data,
+                                      );
+                                    }
+                                  },
+                                );
+                                return;
+                              }
+                              _handleCheckout(
+                                products: products,
+                                reward: reward,
+                                deliveryState: deliveryState.data,
+                              );
+                            }
+                          : null,
+                      child: () {
+                        if (orderState.isLoading) {
+                          return LoadingWidget();
+                        }
+                        return Text(
+                            '${'order_now'.tr()}  (${formatDouble(totalPrice + (deliveryFee ?? 0) + (widget.args.serviceFee ?? 0))} دج)');
+                      }(),
                     ),
                   ),
-                  Text(
-                    'adding_order'.tr(),
-                    style: const TextStyle(color: Colors.white),
-                  )
-                ],
-              ),
-            );
-          } else {
-            return BlocBuilder<DeliveryFeeBloc, DeliveryState>(
-              builder: (context, cartState) {
-                Reward? reward = discountBloc.state.reward;
-                return SafeArea(
-                  child: MButton(
-                      onTap: () {
-                        if (orderBloc.state.orderState != OrderStates.sending) {
-                          orderBloc.add(
-                            OnAddNewOrder(
-                              products,
-                              context.read<DeliveryFeeBloc>().address!,
-                              cartState.deliveryinfo!.deliveryFee.toDouble(),
-                              reward,
-                              noteController.text,
-                              widget.serviceFee ?? 0,
-                            ),
-                          );
-                        }
-                      },
-                      activated: cartState.deliveryinfo != null &&
-                          cartState.deliveryinfo!.deliveryFee != -1 &&
-                          products.isNotEmpty &&
-                          cartState.locationState == DeliveryStates.loaded,
-                      text:
-                          '${'order_now'.tr()}  (${totalPrice + (cartState.deliveryinfo?.deliveryFee ?? 0) + (widget.serviceFee ?? 0)}دج)'),
-                );
-              },
-            );
-          }
+                ),
+              );
+            },
+          );
         },
       ),
     );
@@ -516,31 +668,63 @@ class _CartScreenState extends State<CartScreen> {
         borderRadius: BorderRadius.circular(10),
       ),
       child: ListTile(
-        contentPadding: EdgeInsets.zero,
+        contentPadding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
         title: Text(
-          '${productOrder.product?.localizedName ?? ""}   (${productOrder.quantity!.toInt()})',
+          productOrder.product.localizedName,
         ),
-        subtitle:
-            productOrder.options != null && productOrder.options!.isNotEmpty
-                ? Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: productOrder.options!
-                        .map((e) => Text(
-                              e.name,
-                              overflow: TextOverflow.ellipsis,
-                            ))
-                        .toList(),
-                  )
-                : Text(
-                    'no_option'.tr(),
-                  ),
+        subtitle: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            if (productOrder.options.isNotEmpty)
+              ...productOrder.options.map(
+                (e) => Text(
+                  e.name,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              )
+            else
+              Text('no_option'.tr()),
+            const SizedBox(height: 8),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _quantityAction(
+                  icon: Icons.remove,
+                  onTap: () async {
+                    await sl<CartUtils>()
+                        .decreaseQuantity(productOrder.product);
+                    if (!mounted) {
+                      return;
+                    }
+                    context.read<DiscountBloc>().add(OnCheckDiscount());
+                  },
+                ),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  child: Text(productOrder.quantity.toInt().toString()),
+                ),
+                _quantityAction(
+                  icon: Icons.add,
+                  onTap: () async {
+                    await sl<CartUtils>()
+                        .increaseQuantity(productOrder.product);
+                    if (!mounted) {
+                      return;
+                    }
+                    context.read<DiscountBloc>().add(OnCheckDiscount());
+                  },
+                ),
+              ],
+            ),
+          ],
+        ),
         leading: IconButton(
-          onPressed: () {
-            // cartBloc.add(
-            //   OnProductOrderRemoveRequested(
-            //       product: productOrder.product!,
-            //       reward: discountBloc.state.reward ?? const Reward()),
-            // );
+          onPressed: () async {
+            await sl<CartUtils>().removeProduct(productOrder.product);
+            if (!mounted) {
+              return;
+            }
+            context.read<DiscountBloc>().add(OnCheckDiscount());
           },
           icon: Icon(
             IconlyBroken.delete,
@@ -549,6 +733,28 @@ class _CartScreenState extends State<CartScreen> {
           ),
         ),
         trailing: buildProductPriceText(productOrder),
+      ),
+    );
+  }
+
+  Widget _quantityAction({
+    required IconData icon,
+    required Future<void> Function() onTap,
+  }) {
+    return InkWell(
+      borderRadius: BorderRadius.circular(20),
+      onTap: onTap,
+      child: Container(
+        padding: const EdgeInsets.all(4),
+        decoration: BoxDecoration(
+          border: Border.all(color: Colors.grey.shade300),
+          borderRadius: BorderRadius.circular(20),
+        ),
+        child: Icon(
+          icon,
+          size: 16,
+          color: scheme.primary,
+        ),
       ),
     );
   }
@@ -563,20 +769,15 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   int _productOrderTotalPrice(ProductOrder productOrder) {
-    var total = 0;
-    total = total +
-        ((productOrder.product!.discountPrice ??
-                    productOrder.product!.price! +
-                        _optionsPrice(productOrder.options!)) *
-                productOrder.quantity!)
-            .toInt();
-    return total;
+    return ((productOrder.price + _optionsPrice(productOrder.options)) *
+            productOrder.quantity)
+        .toInt();
   }
 
   double _optionsPrice(List<Option> options) {
     var optionsPrice = 0.0;
     for (var i = 0; i < options.length; i++) {
-      optionsPrice = optionsPrice + options[i].price!;
+      optionsPrice = optionsPrice + options[i].price;
     }
 
     return optionsPrice;

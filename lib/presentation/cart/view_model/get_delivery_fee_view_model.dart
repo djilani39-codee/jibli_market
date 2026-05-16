@@ -1,32 +1,35 @@
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:market/core/api_service.dart';
 import 'package:market/core/helpers/base_state.dart';
-import 'package:market/data/services/category/category_service/category_service.dart';
-import 'package:market/models/address.dart';
+import 'package:market/core/controllers/location_controller.dart';
+import 'package:market/core/api_service.dart';
 
-import '../../../app/application/location_bloc/location_bloc.dart';
 import '../../../app/infrastructure/data_sources/remote_data_source/delivery_cost_remote_data_source.dart';
+import '../../../app/locator.dart';
 import '../../../data/services/delivery_cost/delivery_cost_service.dart';
-import '../../../models/market_category.dart';
 
 class GetDeliveryFeeViewModel extends Cubit<BaseState<DeliveryFeeState>> {
   GetDeliveryFeeViewModel() : super(BaseState());
 
-  fetchDeliveryFee({required String id}) {
+  Future<void> fetchDeliveryFee({required String id}) async {
     emit(state.copyWith(isLoading: true));
     apiInterceptor(
       apiCall: () async {
-        final result = await getDeliveryFeeService(address: Address(), id: id);
-        emit(state.copyWith(
-            data: DeliveryFeeState(deliveryInfo: result), isSuccess: true));
+        final address = await sl<LocationController>().getCurrentAddress();
+        if (address != null) {
+          final result = await getDeliveryFeeService(address: address, id: id);
+          emit(state.copyWith(
+              data: DeliveryFeeState(deliveryInfo: result), isSuccess: true));
+        } else {
+          emit(state.copyWith(isSuccess: false));
+        }
       },
       orElse: (error) {
-        emit(state.copyWith(exception: error));
+        emit(state.copyWith(exception: error,isSuccess: false));
       },
     );
   }
 
-  setFreeDelivery() {
+  void setFreeDelivery() {
     emit(state.copyWith(
         data: state.data?.copyWith(freeDelivery: true), isSuccess: true));
   }

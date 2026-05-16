@@ -31,7 +31,7 @@ class AuthRemoteDataSource {
         body: json.encode(jsonMap),
       );
       if (validateResponse(response)) {
-        return User.fromJSON(json.decode(response.body)['data']);
+        return User.fromJson(json.decode(response.body)['data']);
       }
       throw ResponseException('Something wrong happened');
     } catch (e) {
@@ -58,7 +58,7 @@ class AuthRemoteDataSource {
         body: json.encode(jsonMap),
       );
       if (validateResponse(response)) {
-        return User.fromJSON(json.decode(response.body)['data']);
+        return User.fromJson(json.decode(response.body)['data']);
       }
       throw ResponseException('Something wrong happened');
     } catch (e) {
@@ -72,10 +72,10 @@ class AuthRemoteDataSource {
       final response = await httpClient.post(
         Uri.parse(url),
         headers: {HttpHeaders.contentTypeHeader: 'application/json'},
-        body: json.encode(user.toMap(user)),
+        // body: json.encode(user.toMap(user)),
       );
       if (validateResponse(response)) {
-        return User.fromJSON(json.decode(response.body)['data']);
+        return User.fromJson(json.decode(response.body)['data']);
       } else {
         throw ('response not validated');
       }
@@ -119,9 +119,9 @@ class AuthRemoteDataSource {
       final response = await httpClient.post(
         Uri.parse(url),
         headers: {HttpHeaders.contentTypeHeader: 'application/json'},
-        body: json.encode(user.toMap(user)),
+        // body: json.encode(user.toMap(user)),
       );
-      return User.fromJSON(json.decode(response.body)['data']);
+      return User.fromJson(json.decode(response.body)['data']);
     } catch (e) {
       throw ('something wrong happened while updating user ** $e');
     }

@@ -1,4 +1,6 @@
 import 'package:dio/dio.dart';
+import 'package:market/app/locator.dart';
+import 'package:market/core/custom_interceptor.dart';
 
 import '../../../app/infrastructure/data_sources/remote_data_source/delivery_cost_remote_data_source.dart';
 import '../../../models/address.dart';
@@ -7,7 +9,8 @@ import '../../../models/market_category.dart';
 
 Future<DeliveryInfo> getDeliveryFeeService(
     {required String id, required Address address}) async {
-  final dio = Dio(BaseOptions(baseUrl: 'https://foodwood.site/jibli/api/'));
+  final dio = Dio(BaseOptions(baseUrl: 'https://foodwood.site/jibli/api/'))
+    ..interceptors.addAll([CustomInterceptor(), prettryLogger]);
   final response = await dio.get(
     "markets.php",
     queryParameters: {

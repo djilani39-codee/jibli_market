@@ -50,6 +50,101 @@ typedef ApiCall<T> = Future<T> Function();
 //
 //   return Future.error("Unknown error");
 // }
+// Future<T> apiInterceptor<T>({
+//   required ApiCall<T> apiCall,
+//   ErrorHandler? onNetworkError,
+//   ErrorHandler? onTimeoutError,
+//   ErrorHandler? onValidationError,
+//   ErrorHandler? onAuthenticationError,
+//   ErrorHandler? onOtherError,
+//   required ErrorHandler orElse,
+// }) async {
+//   try {
+//     final result = await apiCall();
+//
+//     /// ✅ في حالة Dio Response
+//     if (result is Response) {
+//       final statusCode = result.statusCode ?? 0;
+//       final data = result.data;
+//
+//       // 🔐 Auth
+//       if (statusCode == 401) {
+//         (onAuthenticationError ?? orElse)(
+//           const Exceptions.unAuthorized(),
+//         );
+//         throw const Exceptions.unAuthorized();
+//       }
+//
+//       // 🧾 Validation
+//       if (statusCode == 422) {
+//         (onValidationError ?? orElse)(
+//           const Exceptions.invalidInput(),
+//         );
+//         throw const Exceptions.invalidInput();
+//       }
+//
+//       // ❌ Business logic error
+//       if (statusCode == 200 &&
+//           data is Map<String, dynamic> &&
+//           data['success'] == false) {
+//         (onOtherError ?? orElse)(
+//           const Exceptions.other(),
+//         );
+//         throw const Exceptions.other();
+//       }
+//
+//       // ✅ Success
+//       return result as T;
+//     }
+//
+//     /// ✅ في حالة API يرجّع Model مباشرة
+//     return result;
+//   } on DioException catch (e) {
+//     // ⏱ Timeout
+//     if (e.type == DioExceptionType.connectionTimeout ||
+//         e.type == DioExceptionType.sendTimeout ||
+//         e.type == DioExceptionType.receiveTimeout) {
+//       (onTimeoutError ?? orElse)(
+//         const Exceptions.other(),
+//       );
+//     }
+//
+//     // 🌐 Network
+//     else if (e.error is SocketException) {
+//       (onNetworkError ?? orElse)(
+//         const Exceptions.network(),
+//       );
+//     }
+//
+//     // 🧾 Validation
+//     else if (e.response?.statusCode == 422) {
+//       (onValidationError ?? orElse)(
+//         const Exceptions.invalidInput(),
+//       );
+//     }
+//
+//     // 🔐 Auth
+//     else if (e.response?.statusCode == 401) {
+//       (onAuthenticationError ?? orElse)(
+//         const Exceptions.unAuthorized(),
+//       );
+//     }
+//
+//     // ❓ Other
+//     else {
+//       (onOtherError ?? orElse)(
+//         const Exceptions.other(),
+//       );
+//     }
+//
+//     rethrow;
+//   } catch (e) {
+//     (onOtherError ?? orElse)(
+//       const Exceptions.other(),
+//     );
+//     rethrow;
+//   }
+// }
 Future<T> apiInterceptor<T>({
   required ApiCall<T> apiCall,
   ErrorHandler? onNetworkError,
@@ -62,86 +157,108 @@ Future<T> apiInterceptor<T>({
   try {
     final result = await apiCall();
 
-    /// ✅ في حالة Dio Response
+    /// ✅ إذا كان Dio Response
     if (result is Response) {
       final statusCode = result.statusCode ?? 0;
       final data = result.data;
 
-      // 🔐 Auth
+      /// 🔐 Unauthorized
       if (statusCode == 401) {
-        (onAuthenticationError ?? orElse)(
-          const Exceptions.unAuthorized(),
-        );
-        throw const Exceptions.unAuthorized();
+        final exception = Exceptions.unAuthorized();
+
+        (onAuthenticationError ?? orElse)(exception);
+
+        throw exception;
       }
 
-      // 🧾 Validation
+      /// 🧾 Validation
       if (statusCode == 422) {
-        (onValidationError ?? orElse)(
-          const Exceptions.invalidInput(),
+        final exception = Exceptions.invalidInput(
+          data is Map<String, dynamic> ? data['message']?.toString() : null,
         );
-        throw const Exceptions.invalidInput();
+
+        (onValidationError ?? orElse)(exception);
+
+        throw exception;
       }
 
-      // ❌ Business logic error
+      /// ❌ success = false
       if (statusCode == 200 &&
           data is Map<String, dynamic> &&
           data['success'] == false) {
-        (onOtherError ?? orElse)(
-          const Exceptions.other(),
+        final exception = Exceptions.other(
+          data['message']?.toString(),
         );
-        throw const Exceptions.other();
+
+        (onOtherError ?? orElse)(exception);
+
+        throw exception;
       }
 
-      // ✅ Success
       return result as T;
     }
 
-    /// ✅ في حالة API يرجّع Model مباشرة
     return result;
   } on DioException catch (e) {
-    // ⏱ Timeout
+    final data = e.response?.data;
+
+    /// ⏱ Timeout
     if (e.type == DioExceptionType.connectionTimeout ||
         e.type == DioExceptionType.sendTimeout ||
         e.type == DioExceptionType.receiveTimeout) {
-      (onTimeoutError ?? orElse)(
-        const Exceptions.other(),
-      );
+      final exception = Exceptions.network();
+
+      (onTimeoutError ?? orElse)(exception);
+
+      throw exception;
     }
 
-    // 🌐 Network
-    else if (e.error is SocketException) {
-      (onNetworkError ?? orElse)(
-        const Exceptions.network(),
-      );
+    /// 🌐 Network
+    if (e.error is SocketException) {
+      final exception = const Exceptions.network();
+
+      (onNetworkError ?? orElse)(exception);
+
+      throw exception;
     }
 
-    // 🧾 Validation
-    else if (e.response?.statusCode == 422) {
-      (onValidationError ?? orElse)(
-        const Exceptions.invalidInput(),
+    /// 🧾 Validation
+    if (e.response?.statusCode == 422) {
+      final exception = Exceptions.invalidInput(
+        data is Map<String, dynamic> ? data['message']?.toString() : null,
       );
+
+      (onValidationError ?? orElse)(exception);
+
+      throw exception;
     }
 
-    // 🔐 Auth
-    else if (e.response?.statusCode == 401) {
-      (onAuthenticationError ?? orElse)(
-        const Exceptions.unAuthorized(),
-      );
+    /// 🔐 Unauthorized
+    if (e.response?.statusCode == 401) {
+      final exception = Exceptions.unAuthorized();
+
+      (onAuthenticationError ?? orElse)(exception);
+
+      throw exception;
     }
 
-    // ❓ Other
-    else {
-      (onOtherError ?? orElse)(
-        const Exceptions.other(),
-      );
-    }
-
-    rethrow;
-  } catch (e) {
-    (onOtherError ?? orElse)(
-      const Exceptions.other(),
+    /// ❌ Other API Error
+    final exception = Exceptions.other(
+      data is Map<String, dynamic> ? data['message']?.toString() : e.message,
     );
-    rethrow;
+
+    (onOtherError ?? orElse)(exception);
+
+    throw exception;
+  } catch (e) {
+    if (e is Exceptions) rethrow;
+
+    final exception = Exceptions.other(
+      e.toString(),
+    );
+
+    (onOtherError ?? orElse)(exception);
+
+    throw exception;
   }
 }

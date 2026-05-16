@@ -40,7 +40,7 @@ class Exceptions with _$Exceptions implements Exception {
 
   const factory Exceptions.network() = NetworkException;
 
-  const factory Exceptions.other() = OtherException;
+  const factory Exceptions.other([String? message]) = OtherException;
 
   const factory Exceptions.locationServiceNotEnabled() =
       LocationServiceNotEnabled;

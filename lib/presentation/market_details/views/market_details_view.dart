@@ -6,10 +6,12 @@ import 'package:market/app/application/cart_bloc/cart_bloc.dart';
 import 'package:market/app/application/category_bloc/category_bloc.dart';
 import 'package:market/app/theme/extension.dart';
 import 'package:market/core/helpers/base_state.dart';
+import 'package:market/data/local_data_source/cart_Utils.dart';
 import 'package:market/utils/ui/mbutton.dart';
 import 'package:market/utils/ui/simple_page.dart';
 import 'package:shimmer/shimmer.dart';
 
+import '../../../app/locator.dart';
 import '../../../models/category.dart';
 import '../../../models/market.dart';
 import '../view_models/get_market_details_view_model.dart';
@@ -29,14 +31,9 @@ class MarketDetailsView extends StatefulWidget {
 }
 
 class _MarketDetailsViewState extends State<MarketDetailsView> {
-  // CategoryBloc get categoryBloc => context.read<CategoryBloc>();
-  //
-  // CartBloc get cartBloc => context.read<CartBloc>();
-
   @override
   void initState() {
-    // categoryBloc.add(OnFetchCategoriesRequested(widget.market));
-    // cartBloc.add(OnInitializeCart());
+    sl<CartUtils>().clearCart();
     super.initState();
   }
 

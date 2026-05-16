@@ -1,5 +1,6 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:market/core/exceptions/exceptions.dart';
 import 'package:market/models/product.dart';
 
 import 'market.dart';
@@ -48,17 +49,47 @@ class MarketCategory {
 
 class ResponseMarketCategory {
   final List<MarketCategory> data;
-  final List<Offer>? offres;
+  final List<Offer> offres;
+  final ErrorHelper? helper;
 
-  ResponseMarketCategory({required this.data, required this.offres});
+  ResponseMarketCategory({
+    required this.data,
+    required this.offres,
+    this.helper,
+  });
 
   factory ResponseMarketCategory.fromJson(Map<String, dynamic> json) {
     return ResponseMarketCategory(
-        data: (json['data'] as List)
-            .map((e) => MarketCategory.fromJson(e))
-            .toList(),
-        offres: json['offres'] != null
-            ? (json['offres'] as List).map((e) => Offer.fromJson(e)).toList()
-            : null);
+      data: (json['data'] as List?)
+              ?.map((e) => MarketCategory.fromJson(e))
+              .toList() ??
+          [],
+      offres:
+          (json['offres'] as List?)?.map((e) => Offer.fromJson(e)).toList() ??
+              [],
+      helper: json["success"] == false ? ErrorHelper.fromJson(json) : null,
+    );
+  }
+}
+
+class ErrorHelper {
+  final String? message;
+  final bool? success;
+  final Exceptions? exceptions;
+
+  ErrorHelper({
+    this.message,
+    this.exceptions,
+    this.success,
+  });
+
+  factory ErrorHelper.fromJson(Map<String, dynamic> json) {
+    return ErrorHelper(
+      message: json["message"],
+      success: json["success"],
+      exceptions: Exceptions.other(
+        json["message"],
+      ),
+    );
   }
 }

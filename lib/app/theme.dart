@@ -17,7 +17,6 @@ class AppTheme {
     colorScheme: const ColorScheme.light(
       primary: secondaryColor,
     ),
-    indicatorColor: secondaryColor,
     scaffoldBackgroundColor: primaryColor,
     navigationBarTheme: NavigationBarThemeData(
       backgroundColor: Colors.white,
@@ -146,28 +145,8 @@ class AppTheme {
         padding: WidgetStateProperty.all(
           const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
         ),
-        backgroundColor: WidgetStateProperty.resolveWith(
-          (states) {
-            if (states.contains(WidgetState.disabled)) {
-              return secondarySoft;
-            }
-            // if (states.contains(WidgetState.hovered)) {
-            //
-            // }
-            if (states.contains(WidgetState.pressed)) {
-              return secondaryColor.withValues(alpha: 0.7); // لون عند الضغط
-            }
-
-            if (states.contains(WidgetState.hovered)) {
-              return Colors.white;
-            }
-            if (states.contains(WidgetState.focused)) {
-              return Colors.white;
-            }
-            return secondaryColor;
-          },
-        ),
-        foregroundColor: WidgetStateProperty.all(AppTheme.secondaryColor),
+        backgroundColor: WidgetStateProperty.all(AppTheme.secondaryColor),
+        foregroundColor: WidgetStateProperty.all(Colors.white),
         fixedSize: WidgetStateProperty.all(
           const Size(double.infinity, 52),
         ),
@@ -207,7 +186,7 @@ class AppTheme {
           side: const BorderSide(color: secondaryColor, width: 1),
         ),
       ),
-    ),
+    ), tabBarTheme: TabBarThemeData(indicatorColor: secondaryColor),
   );
 
   static final cupertinoLightTheme =
@@ -215,7 +194,7 @@ class AppTheme {
 
   static const Color primaryColor = Color(0xFFF4F4F4);
   static const Color secondaryColor = Color(0xFFEE2E55);
-  static const Color secondarySoft = Color(0xffCEDFDC);
+  static const Color secondarySoft = Color(0xffF25A78);
   static const Color grey = Color(0xffABABAB);
   static const Color textGrey = Color(0xffCACACA);
   static const Color textBlack = Color(0xff020202);
