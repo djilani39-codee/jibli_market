@@ -63,3 +63,16 @@ Future<void> updateProfileService({required User user}) async {
   await sl<AuthUtils>().saveUserData(result.data);
   return;
 }
+
+// save token
+Future<void> saveTokenService({required String token}) async {
+  final User? user = sl<AuthUtils>().getUser(parser: User.fromJson);
+  await sl<Dio>().post(
+    'api/fcm/token',
+    data: {
+      'device_token': token,
+      'api_token': user?.apiToken,
+    },
+  );
+  return;
+}

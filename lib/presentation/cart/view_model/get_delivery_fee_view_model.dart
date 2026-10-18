@@ -10,13 +10,18 @@ import '../../../data/services/delivery_cost/delivery_cost_service.dart';
 class GetDeliveryFeeViewModel extends Cubit<BaseState<DeliveryFeeState>> {
   GetDeliveryFeeViewModel() : super(BaseState());
 
-  Future<void> fetchDeliveryFee({required String id}) async {
+  Future<void> fetchDeliveryFee(
+      {required String id, required String? offerId}) async {
     emit(state.copyWith(isLoading: true));
     apiInterceptor(
       apiCall: () async {
         final address = await sl<LocationController>().getCurrentAddress();
         if (address != null) {
-          final result = await getDeliveryFeeService(address: address, id: id);
+          final result = await getDeliveryFeeService(
+            address: address,
+            id: id,
+            offerId: offerId,
+          );
           emit(state.copyWith(
               data: DeliveryFeeState(deliveryInfo: result), isSuccess: true));
         } else {
@@ -24,7 +29,7 @@ class GetDeliveryFeeViewModel extends Cubit<BaseState<DeliveryFeeState>> {
         }
       },
       orElse: (error) {
-        emit(state.copyWith(exception: error,isSuccess: false));
+        emit(state.copyWith(exception: error, isSuccess: false));
       },
     );
   }

@@ -87,5 +87,6 @@
   "something_went_wrong": "Something went wrong",
   "confirm_otp": "Confirm OTP",
   "code_sent_successfully": "Code sent successfully",
-  "save": "Save"
+  "save": "Save",
+  "help": "Help"
 }

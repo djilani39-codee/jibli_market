@@ -1,4 +1,5 @@
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:easy_localization/src/easy_localization_controller.dart';
@@ -10,6 +11,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 
 import '../../firebase_options.dart';
+import '../data/services/auth/auth_service.dart';
 
 @pragma('vm:entry-point')
 Future<void> onDidReceiveBackgroundNotificationResponse(
@@ -17,6 +19,11 @@ Future<void> onDidReceiveBackgroundNotificationResponse(
 
 @pragma('vm:entry-point')
 Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
+  // Messages with a `notification` payload are already displayed by the OS
+  // while the app is in the background/terminated; showing them again here
+  // produced duplicates. Only data-only messages need a local notification.
+  if (message.notification != null) return;
+
   await initTranslation();
   await Firebase.initializeApp(
     options: DefaultFirebaseOptions.currentPlatform,
@@ -24,8 +31,8 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
   FlutterLocalNotificationsPlugin().show(
     payload: jsonEncode(message.data),
     message.messageId.hashCode,
-    message.notification?.title??"",
-    message.notification?.body??"",
+    _title(message),
+    _body(message),
     const NotificationDetails(
       android: AndroidNotificationDetails(
         "jibli_notifications",
@@ -34,6 +41,12 @@ Future<void> firebaseMessagingBackgroundHandler(RemoteMessage message) async {
     ),
   );
 }
+
+String _title(RemoteMessage message) =>
+    message.notification?.title ?? message.data["title"]?.toString() ?? "";
+
+String _body(RemoteMessage message) =>
+    message.notification?.body ?? message.data["body"]?.toString() ?? "";
 
 initTranslation() async {
   await EasyLocalizationController.initEasyLocation();
@@ -57,73 +70,107 @@ initTranslation() async {
 }
 
 class NotificationSetUp {
+  static bool _initialized = false;
+
   static Future<void> init() async {
-    FirebaseMessaging messaging = FirebaseMessaging.instance;
-    FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
-    FirebaseMessaging.instance.subscribeToTopic("jibli_client");
+    // MainView can be mounted more than once (e.g. logout then login); a second
+    // onMessage listener would show every foreground notification twice.
+    if (_initialized) return;
+    _initialized = true;
 
-    /// background
-    FirebaseMessaging.onMessageOpenedApp.listen((event) async {
+    try {
+      FirebaseMessaging messaging = FirebaseMessaging.instance;
 
+      /// background
+      FirebaseMessaging.onMessageOpenedApp.listen((event) async {});
 
-    });
-
-    /// terminated
-    messaging.getInitialMessage().then(
-      (value) async {
-        if (value == null) return;
-
-      },
-    );
-
-    await messaging.requestPermission(
-      alert: true,
-      announcement: false,
-      badge: true,
-      carPlay: false,
-      criticalAlert: false,
-      provisional: false,
-      sound: true,
-    );
-
-    await _setUpNotifications();
-    FirebaseMessaging.instance.setForegroundNotificationPresentationOptions(
-      alert: true,
-      badge: true,
-      sound: true,
-    );
-
-
-    FirebaseMessaging.onMessage.listen((RemoteMessage message) {
-      // RemoteNotification? notification = message.notification;
-      // AndroidNotification? android = message.notification?.android;
-      // AppleNotification? apple = message.notification?.apple;
-
-      FlutterLocalNotificationsPlugin().show(
-        payload: jsonEncode(message.data),
-        message.messageId.hashCode,
-        message.notification?.title??"",
-        message.notification?.body??"",
-        NotificationDetails(
-          android: AndroidNotificationDetails(
-            styleInformation:
-                BigTextStyleInformation(message.data["body"].toString().tr()),
-            "jibli_notifications",
-            "High Importance Notifications",
-          ),
-          iOS: const DarwinNotificationDetails(
-            presentAlert: true,
-            badgeNumber: 1,
-            presentSound: true,
-            presentBanner: true,
-            presentList: true,
-            presentBadge: true,
-          ),
-        ),
+      /// terminated
+      messaging.getInitialMessage().then(
+        (value) async {
+          if (value == null) return;
+        },
       );
 
+      await messaging.requestPermission(
+        alert: true,
+        announcement: false,
+        badge: true,
+        carPlay: false,
+        criticalAlert: false,
+        provisional: false,
+        sound: true,
+      );
 
-    });
+      await _setUpNotifications();
+      await FirebaseMessaging.instance
+          .setForegroundNotificationPresentationOptions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+
+      messaging.onTokenRefresh.listen(
+        (token) async {
+          try {
+            await saveTokenService(token: token);
+          } catch (e) {}
+        },
+      );
+
+      FirebaseMessaging.onMessage.listen((RemoteMessage message) {
+        // iOS already presents `notification` messages in the foreground via
+        // setForegroundNotificationPresentationOptions above.
+        if (Platform.isIOS && message.notification != null) return;
+
+        FlutterLocalNotificationsPlugin().show(
+          payload: jsonEncode(message.data),
+          message.messageId.hashCode,
+          _title(message),
+          _body(message),
+          NotificationDetails(
+            android: AndroidNotificationDetails(
+              styleInformation: BigTextStyleInformation(_body(message).tr()),
+              "jibli_notifications",
+              "High Importance Notifications",
+            ),
+            iOS: const DarwinNotificationDetails(
+              presentAlert: true,
+              badgeNumber: 1,
+              presentSound: true,
+              presentBanner: true,
+              presentList: true,
+              presentBadge: true,
+            ),
+          ),
+        );
+      });
+
+      await _subscribeToTopics(messaging);
+    } catch (e) {
+      debugPrint(e.toString());
+    }
+  }
+
+  /// On iOS, FCM can't subscribe to topics until the APNs token has been
+  /// delivered (it throws `apns-token-not-set`), which happens asynchronously
+  /// after the permission prompt. Wait for it instead of failing silently.
+  static Future<void> _subscribeToTopics(FirebaseMessaging messaging) async {
+    if (Platform.isIOS) {
+      String? apnsToken = await messaging.getAPNSToken();
+      for (var i = 0; apnsToken == null && i < 10; i++) {
+        await Future.delayed(const Duration(seconds: 1));
+        apnsToken = await messaging.getAPNSToken();
+      }
+      if (apnsToken == null) {
+        debugPrint('FCM: APNs token not available, topics not subscribed');
+        return;
+      }
+    }
+
+    await messaging.subscribeToTopic("jibli_client");
+    await messaging.subscribeToTopic("test");
+    debugPrint(
+        'FCM: subscribed to topics, token: ${await messaging.getToken()}');
   }
 
   static _setUpNotifications() async {

@@ -129,10 +129,10 @@ class FAppBar extends SliverAppBar {
           controller: tabController,
           tabAlignment: TabAlignment.start,
           indicatorPadding: const EdgeInsets.symmetric(horizontal: 0),
-          indicatorColor: scheme.primary,
-          labelColor: scheme.primary,
-          unselectedLabelColor: scheme.onSurface,
-          labelStyle: TextStyles.title,
+          // indicatorColor: scheme.primary,
+          // labelColor: scheme.primary,
+          // unselectedLabelColor: scheme.onSurface,
+          // labelStyle: TextStyles.title,
           indicatorWeight: 3.0,
           tabs: categories.map((e) {
             return Tab(text: e.nam);

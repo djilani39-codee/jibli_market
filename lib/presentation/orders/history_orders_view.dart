@@ -22,13 +22,7 @@ import 'order_tile.dart';
 class HistoryOrderViews extends StatefulWidget {
   const HistoryOrderViews({
     super.key,
-    // required this.pagingController,
-    // required this.jumbToAddOrder
   });
-
-  // final PagingController<int, Order> pagingController;
-
-  // final Function() jumbToAddOrder;
 
   @override
   State<HistoryOrderViews> createState() => _HistoryOrderViewsState();
@@ -67,7 +61,7 @@ class _HistoryOrderViewsState extends State<HistoryOrderViews> {
           },
           child: PagedListView<int, OrderM>.separated(
             pagingController: pagingController,
-            padding: EdgeInsets.all(8),
+            padding: EdgeInsets.only(top: 8, right: 8, left: 8, bottom: 100),
             builderDelegate: PagedChildBuilderDelegate(
               itemBuilder: (context, item, index) => OrderTile(order: item),
               noItemsFoundIndicatorBuilder: (context) => Padding(

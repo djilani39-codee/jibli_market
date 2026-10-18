@@ -28,15 +28,24 @@ import 'firebase_options.dart';
 void main() async {
   WidgetsBinding widgetsBinding = WidgetsFlutterBinding.ensureInitialized();
 
-  FlutterNativeSplash.preserve(
-    widgetsBinding: widgetsBinding,
+  FlutterNativeSplash.preserve(widgetsBinding: widgetsBinding);
+  await Firebase.initializeApp(
+    options: DefaultFirebaseOptions.currentPlatform,
   );
-
+  FirebaseMessaging.onBackgroundMessage(firebaseMessagingBackgroundHandler);
   await configureDependencies();
-  await NotificationSetUp.init();
 
   FlutterError.presentError = (FlutterErrorDetails details) {};
 
+
+
+  FlutterNativeSplash.remove();
+  await SystemChrome.setPreferredOrientations([
+    DeviceOrientation.portraitUp,
+    DeviceOrientation.portraitDown,
+  ]);
+
+  runApp(JibliMarketApp());
   if (kDebugMode) {
     FlutterError.onError = (FlutterErrorDetails details) {
       FlutterError.dumpErrorToConsole(details);
@@ -45,13 +54,4 @@ void main() async {
       );
     };
   }
-
-  await SystemChrome.setPreferredOrientations([
-    DeviceOrientation.portraitUp,
-    DeviceOrientation.portraitDown,
-  ]);
-
-  runApp(JibliMarketApp());
-
-  FlutterNativeSplash.remove();
 }

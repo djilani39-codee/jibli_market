@@ -29,15 +29,14 @@ import '../../utils/ui/animated_sticky_header/category_section.dart';
 import '../cart/cart_screen.dart';
 
 class OfferScreen extends StatefulHookWidget {
-  static const route = '/OfferScreen';
-  final Offer product;
+  final Offer productOffer;
   final Market market;
 
   const OfferScreen({
-    Key? key,
-    required this.product,
+    super.key,
+    required this.productOffer,
     required this.market,
-  }) : super(key: key);
+  });
 
   @override
   State<OfferScreen> createState() => _OfferScreenState();
@@ -52,186 +51,168 @@ class _OfferScreenState extends State<OfferScreen> {
 
   @override
   void initState() {
-    // if (cartBloc.isProductInCart(widget.product)) {
-    // //   final productOrder = cartBloc.productOrder(widget.product);
-    // //   productOrderBloc.add(OnProductOrderUpdated(
-    // //       quantity: (productOrder.quantity ?? 1),
-    // //       options: productOrder.options ?? [],
-    // //       price: widget.product.discountPrice!,
-    // //       product: widget.product));
-    // // }
-    // // discountBloc.add(OnCheckDiscount());
-    if (!sl<CartUtils>().isProductInCart(widget.product)) {
-      sl<CartUtils>()
-          .addProduct(product: widget.product, quantity: 1, options: []);
-    }
+    handleAddToCart();
     super.initState();
+  }
+
+  handleAddToCart() async {
+    if (!sl<CartUtils>().isProductInCart(widget.productOffer)) {
+      await sl<CartUtils>().clearCart();
+      sl<CartUtils>()
+          .addProduct(product: widget.productOffer, quantity: 1, options: []);
+    }
   }
 
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductOrderBloc, ProductOrderState>(
       builder: (_, state) {
-        return Scaffold(
-          backgroundColor: Colors.white,
-          appBar: AppBar(
-            automaticallyImplyLeading: true,
-            actions: [
-              FIconButton(
-                size: 30,
-                onPressed: () => context.pushNamed(Routes.cart.name,
+        return PopScope(
+          onPopInvokedWithResult: (didPop, result) {
+            if (didPop) {
+              context.pop();
+            }
+          },
+          child: Scaffold(
+            backgroundColor: Colors.white,
+            appBar: AppBar(
+              automaticallyImplyLeading: true,
+              actions: [
+                FIconButton(
+                  size: 30,
+                  onPressed: () => context.pushNamed(
+                    Routes.cart.name,
                     extra: CartScreenArgs(
-                        marketID: widget.market.id,
-                        serviceFee: widget.market.serviceFee)),
-                icon: ListenableBuilder(
-                  listenable:
-                      sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
-                  builder: (context, state) {
-                    return Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Padding(
-                          padding: const EdgeInsets.only(top: 5.0),
-                          child: Text(
-                            sl<CartUtils>().count.toString(),
-                            style: TextStyles.caption.copyWith(
-                              fontWeight: FontWeight.w700,
-                              color: Theme.of(context).primaryColor,
+                      marketID: widget.market.id,
+                      serviceFee: widget.market.serviceFee,
+                      offerID: widget.productOffer.id,
+                    ),
+                  ),
+                  icon: ListenableBuilder(
+                    listenable:
+                        sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
+                    builder: (context, state) {
+                      return Stack(
+                        alignment: Alignment.center,
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.only(top: 5.0),
+                            child: Text(
+                              sl<CartUtils>().count.toString(),
+                              style: TextStyles.caption.copyWith(
+                                fontWeight: FontWeight.w700,
+                                color: Theme.of(context).primaryColor,
+                              ),
                             ),
                           ),
-                        ),
-                        const Icon(IconlyLight.bag_2),
-                      ],
-                    );
-                  },
+                          const Icon(IconlyLight.bag_2),
+                        ],
+                      );
+                    },
+                  ),
+                  backgroundColor: Colors.white,
+                )
+              ],
+              title: Text(widget.productOffer.localizedName ?? ""),
+            ),
+            body: SingleChildScrollView(
+              child: Padding(
+                padding: const EdgeInsets.all(10.0),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.start,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _buildFoodImageSection(widget.productOffer.productImage!.url),
+                    ValueListenableBuilder(
+                        valueListenable: sl<Box>()
+                            .listenable(keys: [LocaleDataKeys.cart.name]),
+                        builder: (context, value, child) {
+                          return Padding(
+                            padding: const EdgeInsets.only(top: 30),
+                            child: Row(
+                              mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                              children: [
+                                Row(
+                                  mainAxisAlignment: MainAxisAlignment.center,
+                                  children: [
+                                    IncreaseButton(
+                                      onPressed: () {
+                                        sl<CartUtils>().increaseQuantity(
+                                            widget.productOffer);
+                                      },
+                                    ),
+                                    const SizedBox(width: 10),
+                                    Text(
+                                      sl<CartUtils>()
+                                              .getProduct(widget.productOffer)
+                                              ?.quantity
+                                              .toInt()
+                                              .toString() ??
+                                          "0",
+                                      style: TextStyles.title
+                                          .copyWith(fontWeight: FontWeight.bold),
+                                    ),
+                                    const SizedBox(width: 10),
+                                    DecreaseButton(
+                                      onPressed: () {
+                                        if ((sl<CartUtils>()
+                                                    .getProduct(
+                                                        widget.productOffer)
+                                                    ?.quantity
+                                                    .toInt() ??
+                                                0) <=
+                                            1) {
+                                          context.pop();
+                                          return;
+                                        }
+                                        sl<CartUtils>().decreaseQuantity(
+                                            widget.productOffer);
+                                      },
+                                    ),
+                                  ],
+                                ),
+                                RichText(
+                                  softWrap: true,
+                                  text: TextSpan(children: [
+                                    TextSpan(
+                                        text:
+                                            '${(widget.productOffer.price.toInt() * (sl<CartUtils>().getProduct(widget.productOffer)?.quantity ?? 0))} دج ',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge
+                                            ?.copyWith(
+                                              decoration:
+                                                  TextDecoration.lineThrough,
+                                              color: Colors.grey,
+                                            )),
+                                    const TextSpan(text: '   '),
+                                    TextSpan(
+                                        text:
+                                            '${((widget.productOffer.discountPrice?.toInt() ?? 0) * (sl<CartUtils>().getProduct(widget.productOffer)?.quantity ?? 0)).toString()} دج ',
+                                        style:
+                                            Theme.of(context).textTheme.bodyLarge)
+                                  ]),
+                                )
+                              ],
+                            ),
+                          );
+                        }),
+                    // _buildPriceAndQuantitySection(state.quantity, state.price),
+                    _buildDescriptionSection(
+                        widget.productOffer.localizedDescription),
+                    _buildOptionsSection(
+                        widget.productOffer.options, state.quantity),
+                  ],
                 ),
-                backgroundColor: Colors.white,
-              )
-              // FIconButton(
-              //   size: 30,
-              //   onPressed: () => context.pushNamed(Routes.cart.name,
-              //       extra: widget.market.serviceFee),
-              //   // Navigator.pushNamed(context, CartScreen.route,
-              //   // arguments: widget.market.serviceFee),
-              //   icon: BlocBuilder<CartBloc, CartState>(
-              //     builder: (context, state) {
-              //       return Stack(
-              //         alignment: Alignment.center,
-              //         children: [
-              //           Padding(
-              //             padding: const EdgeInsets.only(top: 5.0),
-              //             child: Text(
-              //               state.products.length.toString(),
-              //               style: TextStyles.caption.copyWith(
-              //                 fontWeight: FontWeight.w700,
-              //                 color: Theme.of(context).primaryColor,
-              //               ),
-              //             ),
-              //           ),
-              //           const Icon(IconlyLight.bag_2),
-              //         ],
-              //       );
-              //     },
-              //   ),
-              //   backgroundColor: Colors.white,
-              // ),
-            ],
-            title: Text(widget.product.localizedName ?? ""),
-          ),
-          body: SingleChildScrollView(
-            child: Padding(
-              padding: const EdgeInsets.all(10.0),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.start,
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  _buildFoodImageSection(widget.product.productImage!.url!),
-                  ValueListenableBuilder(
-                      valueListenable: sl<Box>()
-                          .listenable(keys: [LocaleDataKeys.cart.name]),
-                      builder: (context, value, child) {
-                        return Padding(
-                          padding: const EdgeInsets.only(top: 30),
-                          child: Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                            children: [
-                              Row(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  IncreaseButton(
-                                    onPressed: () {
-                                      sl<CartUtils>()
-                                          .increaseQuantity(widget.product);
-                                    },
-                                  ),
-                                  const SizedBox(width: 10),
-                                  Text(
-                                    sl<CartUtils>()
-                                            .getProduct(widget.product)
-                                            ?.quantity
-                                            .toInt()
-                                            .toString() ??
-                                        "0",
-                                    style: TextStyles.title
-                                        .copyWith(fontWeight: FontWeight.bold),
-                                  ),
-                                  const SizedBox(width: 10),
-                                  DecreaseButton(
-                                    onPressed: () {
-                                      if ((sl<CartUtils>()
-                                                  .getProduct(widget.product)
-                                                  ?.quantity
-                                                  .toInt() ??
-                                              0) <=
-                                          1) {
-                                        context.pop();
-                                        return;
-                                      }
-                                      sl<CartUtils>()
-                                          .decreaseQuantity(widget.product);
-                                    },
-                                  ),
-                                ],
-                              ),
-                              RichText(
-                                softWrap: true,
-                                text: TextSpan(children: [
-                                  TextSpan(
-                                      text:
-                                          '${(widget.product.price!.toInt() * (sl<CartUtils>().getProduct(widget.product)?.quantity ?? 0))} دج ',
-                                      style: Theme.of(context)
-                                          .textTheme
-                                          .bodyLarge
-                                          ?.copyWith(
-                                            decoration:
-                                                TextDecoration.lineThrough,
-                                            color: Colors.grey,
-                                          )),
-                                  const TextSpan(text: '   '),
-                                  TextSpan(
-                                      text:
-                                          '${((widget.product.discountPrice?.toInt() ?? 0) * (sl<CartUtils>().getProduct(widget.product)?.quantity ?? 0)).toString()} دج ',
-                                      style:
-                                          Theme.of(context).textTheme.bodyLarge)
-                                ]),
-                              )
-                            ],
-                          ),
-                        );
-                      }),
-                  // _buildPriceAndQuantitySection(state.quantity, state.price),
-                  _buildDescriptionSection(widget.product.localizedDescription),
-                  _buildOptionsSection(widget.product.options!, state.quantity),
-                ],
               ),
             ),
-          ),
-          bottomNavigationBar: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            child: SafeArea(
-              child: _buildCartButton(
-                widget.product,
-                state,
+            bottomNavigationBar: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+              child: SafeArea(
+                child: _buildCartButton(
+                  widget.productOffer,
+                  state,
+                ),
               ),
             ),
           ),
@@ -252,7 +233,7 @@ class _OfferScreenState extends State<OfferScreen> {
               quantityButton(
                 () {
                   // productOrderBloc.add(OnQuantityChanged(quantity + 1));
-                  sl<CartUtils>().increaseQuantity(widget.product);
+                  sl<CartUtils>().increaseQuantity(widget.productOffer);
                   // if (cartBloc.isProductInCart(widget.product)) {
                   //   cartBloc.add(OnCartUpdated(
                   //     product: widget.product,
@@ -299,7 +280,7 @@ class _OfferScreenState extends State<OfferScreen> {
             text: TextSpan(children: [
               TextSpan(
                   text:
-                      '${(widget.product.price!.toInt() * quantity.toInt()).toString()} دج ',
+                      '${(widget.productOffer.price.toInt() * quantity.toInt()).toString()} دج ',
                   style: Theme.of(context).textTheme.bodyLarge?.copyWith(
                         decoration: TextDecoration.lineThrough,
                         color: Colors.grey,
@@ -307,7 +288,7 @@ class _OfferScreenState extends State<OfferScreen> {
               const TextSpan(text: '   '),
               TextSpan(
                   text:
-                      '${((widget.product.discountPrice?.toInt() ?? 0) * quantity.toInt()).toString()} دج ',
+                      '${((widget.productOffer.discountPrice?.toInt() ?? 0) * quantity.toInt()).toString()} دج ',
                   style: Theme.of(context).textTheme.bodyLarge)
             ]),
           )
@@ -420,7 +401,7 @@ class _OfferScreenState extends State<OfferScreen> {
                 borderRadius: BorderRadius.circular(15),
                 color: selected ? scheme.primary : scheme.background),
             child: Text(
-              '${option.price!.toInt() * productOrderBloc.state.quantity.toInt()} دج ',
+              '${option.price.toInt() * productOrderBloc.state.quantity.toInt()} دج ',
               style: TextStyle(
                 color: selected ? Colors.white : scheme.primary,
               ),
@@ -432,7 +413,7 @@ class _OfferScreenState extends State<OfferScreen> {
   }
 
   Widget _buildCartButton(Offer product, ProductOrderState productOrderState) {
-    return product.deliverable!
+    return product.deliverable
         ? widget.market.isOpenNow
             ? ValueListenableBuilder(
                 valueListenable:
@@ -458,8 +439,11 @@ class _OfferScreenState extends State<OfferScreen> {
                       : MButton(
                           activated: widget.market.isOpenNow,
                           leading: const Icon(IconlyBroken.plus),
-                          onTap: () => sl<CartUtils>().addProduct(
-                              product: product, quantity: 1, options: []),
+                          onTap: () async {
+                            await sl<CartUtils>().clearCart();
+                            sl<CartUtils>().addProduct(
+                                product: product, quantity: 1, options: []);
+                          },
                           text:
                               '${'add_to_cart'.tr()}( ${(productOrderState.price + productOrderState.optionsPrice).toInt() * productOrderState.quantity.toInt()}دج )',
                         );

@@ -25,9 +25,9 @@ Future<GetIt> configureDependencies() async {
   await Future.wait(
     [
       EasyLocalization.ensureInitialized(),
-      Firebase.initializeApp(
-        options: DefaultFirebaseOptions.currentPlatform,
-      ),
+      // Firebase.initializeApp(
+      //   options: DefaultFirebaseOptions.currentPlatform,
+      // ),
       GoogleSignIn.instance.initialize(
           serverClientId:
               "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com"),

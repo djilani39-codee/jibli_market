@@ -24,7 +24,6 @@ import '../../app/locator.dart';
 import '../../../utils/ui/animated_sticky_header/custom_shape.dart';
 import '../../app/theme/text_styles.dart';
 import '../../data/services/auth/request/auth_request.dart';
-import '../home/views/home_screen.dart';
 import '../widgets/loading_widget.dart';
 
 class LoginView extends StatefulWidget {
@@ -37,28 +36,15 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  // AuthBloc get authBloc => context.read<AuthBloc>();
+  String token = '';
 
-  // void _navigateToSignUpScreen(GoogleSignInAccount? googleSignInAccount) {
-  //   if (googleSignInAccount != null) {
-  //     Navigator.pushNamed(context, SignUpScreen.route);
-  //   }
-  // }
-
-  // Future<void> _onSignUpPressed() async {
-  //   if (Platform.isAndroid) {
-  //     await sl<GoogleSignIn>().signOut();
-  //     GoogleSignInAccount? googleSignInAccount =
-  //         await sl<GoogleSignIn>().signIn();
-  //     _navigateToSignUpScreen(googleSignInAccount);
-  //   }
-  //   if (Platform.isIOS) {
-  //     await sl<GoogleSignIn>().signOut();
-  //     GoogleSignInAccount? googleSignInAccount =
-  //         await sl<GoogleSignIn>().signIn();
-  //     _navigateToSignUpScreen(googleSignInAccount);
-  //   }
-  // }
+  @override
+  initState() {
+    FirebaseMessaging.instance.getToken().then((value) {
+      token = value!;
+    });
+    super.initState();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -191,6 +177,7 @@ class _LoginViewState extends State<LoginView> {
                                           request: LoginRequest(
                                             email: googleUser.email,
                                             password: googleUser.id,
+                                            token: token,
                                           ),
                                         );
                                   } on GoogleSignInException catch (e) {
@@ -304,6 +291,7 @@ class _LoginViewState extends State<LoginView> {
                                             request: LoginRequest(
                                           id: "000247.e9c6cc098fa44ef69802b752de13b6fe.0027",
                                           name: "",
+                                          token: token,
                                         ));
                                   }
                                   // FirebaseMessaging.instance
@@ -341,6 +329,7 @@ class _LoginViewState extends State<LoginView> {
                                             id: value.userIdentifier,
                                             name:
                                                 "${value.givenName} ${value.familyName}",
+                                            token: token,
                                           )
                                               // FirebaseMessaging.instance
                                               //     .getToken()

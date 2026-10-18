@@ -1,8 +1,13 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:market/app/theme/extension.dart';
 
+import '../../app/locator.dart';
+import '../../app/router.dart';
+import '../../data/local_data_source/local_data_source.dart';
+import '../../data/local_data_source/locale_data_keys.dart';
 import 'animated_indicator.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -19,6 +24,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
 
   @override
   void initState() {
+    sl<LocalDataSource>().setValue(LocaleDataKeys.isShowSplash, true);
     pageController = PageController(initialPage: 0);
     super.initState();
   }
@@ -47,20 +53,18 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
                   subtitle: 'slide2'.tr(),
                   onNext: nextPage),
               Slide(
-                  hero: Image.asset("assets/img/wheel.jpg"),
-                  subtitle: 'slide3'.tr(),
-                  onNext: nextPage),
-              // const SignInScreen(),
+                hero: Image.asset("assets/img/wheel.jpg"),
+                subtitle: 'slide3'.tr(),
+                onNext: () async {
+                  context.goNamed(Routes.login.name);
+                },
+              ),
             ]),
       ),
     );
   }
 
   Future<void> nextPage() async {
-    // print("------------------------------------------");
-    // final token = await FirebaseMessaging.instance.getToken();
-    // print(token);
-    // print("------------------------------------------");
     pageController.nextPage(
         duration: const Duration(milliseconds: 200), curve: Curves.ease);
   }

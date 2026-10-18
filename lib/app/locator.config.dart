@@ -16,6 +16,8 @@ import 'package:hive_ce_flutter/hive_flutter.dart' as _i919;
 import 'package:injectable/injectable.dart' as _i526;
 import 'package:internet_connection_checker/internet_connection_checker.dart'
     as _i973;
+import 'package:market/app/infrastructure/data_sources/local_data_source/discount_local_datasource.dart'
+    as _i217;
 import 'package:market/app/locator.dart' as _i510;
 import 'package:market/core/controllers/location_controller.dart' as _i368;
 import 'package:market/data/local_data_source/auth_data_source.dart' as _i919;
@@ -50,6 +52,8 @@ extension GetItInjectableX on _i174.GetIt {
         () => registerModule.localDataSource);
     gh.lazySingleton<_i919.AuthUtils>(() => _i919.AuthUtils());
     gh.lazySingleton<_i751.CartUtils>(() => _i751.CartUtils());
+    gh.lazySingleton<_i217.DiscountLocalDataSource>(
+        () => _i217.DiscountLocalDataSource(gh<_i558.FlutterSecureStorage>()));
     gh.lazySingleton<_i168.DiscountStorageController>(() =>
         _i168.DiscountStorageController(gh<_i558.FlutterSecureStorage>()));
     return this;

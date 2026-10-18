@@ -79,5 +79,6 @@
   "something_went_wrong": "Une erreur s'est produite",
   "confirm_otp": "Confirmer le code",
   "code_sent_successfully": "Code envoyé avec succès",
-  "save": "Enregistrer"
+  "save": "Enregistrer",
+  "help": "Aide"
 }

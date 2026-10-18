@@ -86,8 +86,11 @@ class _MarketDetailsViewState extends State<MarketDetailsView> {
       Text('connection_error'.tr(), textAlign: TextAlign.center),
       const SizedBox(height: 20),
       MButton(
-          onTap: () {},
-          // categoryBloc.add(OnFetchCategoriesRequested(widget.market)),
+          onTap: () {
+            context
+                .read<GetMarketDetailsViewModel>()
+                .fetchMarket(id: widget.market.id);
+          },
           text: 'refresh'.tr()),
     ]);
   }

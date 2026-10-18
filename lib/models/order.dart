@@ -1,4 +1,3 @@
-
 import 'package:market/models/payment.dart';
 import 'package:market/models/user.dart';
 
@@ -40,10 +39,9 @@ class OrderM {
     orderStatus =
         jsonMap['order_status_id'] != null && jsonMap['status'] != null
             ? OrderStatus(
-
                 id: jsonMap['order_status_id'].toString(),
                 status: jsonMap['status'].toString(),
-        )
+              )
             : OrderStatus.fromJSON({});
     dateTime = (jsonMap['updated_at'] != null)
         ? DateTime.parse(jsonMap['updated_at'])
@@ -88,7 +86,7 @@ class OrderM {
 }
 
 class OrderResponse {
-  List<OrderM>? data;
+  OrderM? data;
   final bool? success;
   final bool more;
 
@@ -96,12 +94,27 @@ class OrderResponse {
 
   factory OrderResponse.fromJSON(Map<String, dynamic> jsonMap) {
     return OrderResponse(
+      data: jsonMap['data'] != null ? OrderM.fromJSON(jsonMap['data']) : null,
+      more: jsonMap['more'] ?? false,
+      success: jsonMap['success'] ?? false,
+    );
+  }
+}
+
+class HistoryOrderResponse {
+  List<OrderM>? data;
+  final bool? success;
+  final bool more;
+
+  HistoryOrderResponse({this.data, this.more = false, this.success});
+
+  factory HistoryOrderResponse.fromJSON(Map<String, dynamic> jsonMap) {
+    return HistoryOrderResponse(
       data: jsonMap['data'] != null
           ? List.from(jsonMap['data'])
-              .map((element) => OrderM.fromJSON(element))
-              .toList()
-          : [],
-      more: jsonMap['more'] ?? false,
+          .map((element) => OrderM.fromJSON(element))
+          .toList()
+          : [],      more: jsonMap['more'] ?? false,
       success: jsonMap['success'] ?? false,
     );
   }

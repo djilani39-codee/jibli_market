@@ -47,3 +47,5 @@ app.*.map.json
 
 # FVM Version Cache
 .fvm/
+# Apple APNs auth keys (upload to Firebase Console, never commit)
+*.p8

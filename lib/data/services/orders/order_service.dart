@@ -14,7 +14,7 @@ import '../../../models/payment.dart';
 import '../../../models/product_order.dart';
 import '../adress/address_service.dart';
 
-Future<OrderResponse> fetchHistoryOrders({required int page}) async {
+Future<HistoryOrderResponse> fetchHistoryOrders({required int page}) async {
   final dio = Dio(
     BaseOptions(baseUrl: 'https://foodwood.site/jibli/api/'),
   )..interceptors.addAll([
@@ -22,7 +22,7 @@ Future<OrderResponse> fetchHistoryOrders({required int page}) async {
       prettryLogger,
     ]);
   final response = await dio.get("orders.php", queryParameters: {"page": page});
-  return OrderResponse.fromJSON(response.data);
+  return HistoryOrderResponse.fromJSON(response.data);
 }
 
 Future<OrderResponse?> addOrderService({

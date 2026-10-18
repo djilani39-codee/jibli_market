@@ -297,7 +297,9 @@ class Market {
   // =================== Helpers ===================
 
   bool get isOpenNow {
-    return workingTimes.any((t) => t.isOpen()) && !closed;
+    return
+      // workingTimes.any((t) => t.isOpen()) &&
+        !closed;
   }
 
   String get workingTimeText {

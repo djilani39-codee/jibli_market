@@ -1,20 +1,27 @@
 import 'package:circle_nav_bar/circle_nav_bar.dart';
 import 'package:easy_localization/easy_localization.dart' as ea;
+import 'package:firebase_core/firebase_core.dart';
+import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_screenutil/flutter_screenutil.dart';
+import 'package:gap/gap.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:iconly/iconly.dart';
 import 'package:market/app/router.dart';
+import 'package:market/app/theme.dart';
+import 'package:market/core/loast.dart';
 import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:market/data/local_data_source/local_data_source.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:market/models/user.dart';
 import 'package:market/models/wheel_state.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/locator.dart';
 import '../../../app/theme/text_styles.dart';
+import '../../../core/notification.dart';
 import '../../../data/local_data_source/discount_local_data_source.dart';
 import '../../../utils/ui/animated_sticky_header/colors.dart';
 
@@ -34,6 +41,8 @@ class MainView extends StatefulWidget {
 class _MainViewState extends State<MainView> with WidgetsBindingObserver {
   @override
   void initState() {
+    NotificationSetUp.init();
+
     sl<Box>().listenable(
         keys: [LocaleDataKeys.wheel_of_fortune.name]).addListener(hasRewards);
 
@@ -85,7 +94,36 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
             automaticallyImplyLeading: false,
             leadingWidth: double.infinity,
             // toolbarHeight: 100,
-            leading: widget.shell.currentIndex ==2
+            actions: [
+              TextButton.icon(
+                onPressed: () {
+                  final phone = sl<LocalDataSource>().getValue(
+                    LocaleDataKeys.admin_phone,
+                    defaultValue: null,
+                  );
+                  if (phone == null) {
+                    showErrorToast("something_went_wrong".tr());
+                    return;
+                  }
+                  _makePhoneCall(phone);
+                },
+                style: TextButton.styleFrom(
+                  iconAlignment: IconAlignment.end,
+                  backgroundColor: Colors.transparent,
+                  foregroundColor: AppTheme.secondaryColor,
+                  padding: EdgeInsets.zero,
+                  visualDensity: VisualDensity.compact,
+                  tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+                ),
+                label: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text("help".tr()),
+                ),
+                icon: Icon(IconlyLight.call),
+              ),
+              Gap(8),
+            ],
+            leading: widget.shell.currentIndex == 2
                 ? null
                 : Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -169,9 +207,7 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
           ),
           body: widget.shell,
           extendBody: true,
-
           bottomNavigationBar: Builder(builder: (context) {
-
             return Directionality(
               textDirection: TextDirection.ltr,
               child: Column(
@@ -213,6 +249,11 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
                     circleWidth: 60,
                     activeIndex: widget.shell.currentIndex,
                     onTap: (index) {
+                      FirebaseMessaging.instance.getToken().then(
+                        (value) {
+                          print(value);
+                        },
+                      );
                       widget.shell.goBranch(index);
                     },
                     // elevation: 0,
@@ -235,4 +276,12 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
 //   WidgetsBinding.instance.removeObserver(this);
 //   super.dispose();
 // }
+}
+
+Future<void> _makePhoneCall(String phone) async {
+  final Uri uri = Uri(
+    scheme: 'tel',
+    path: phone,
+  );
+  await launchUrl(uri);
 }

@@ -4,6 +4,7 @@ class LoginRequest {
   final String? id;
   final String? name;
   final String? phone;
+  final String? token;
 
   LoginRequest({
     this.password,
@@ -11,6 +12,7 @@ class LoginRequest {
     this.id,
     this.name,
     this.phone,
+    this.token,
   });
 
   toJson() {
@@ -20,6 +22,7 @@ class LoginRequest {
       if (id != null) "id": id,
       if (name != null) "name": name,
       if (phone != null) "phone": phone,
+      if (token != null) "device_token": token,
     };
   }
 
@@ -29,7 +32,9 @@ class LoginRequest {
       'email': "$id@foodwood.site",
       'password': "123456789",
       if (phone != null) 'phone': phone,
-      if (name?.trim().isNotEmpty ?? false) 'name': name
+      if (name?.trim().isNotEmpty ?? false) 'name': name,
+      if (token != null) "device_token": token,
+
     };
   }
 }

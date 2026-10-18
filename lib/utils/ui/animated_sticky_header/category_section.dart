@@ -126,17 +126,15 @@ class FoodTile extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10)),
                         context: context,
                         builder: (_) {
-                          return BlocProvider(
-                            create: (context) => ProductOrderBloc(food),
-                            child: ProductScreen(
-                              product: food,
-                              serviceFee: serviceFee,
-                              marketID: food.market?.id ?? "",
-                            ),
+                          return ProductScreen(
+                            product: food,
+                            serviceFee: serviceFee,
+                            marketID: food.market?.id ?? "",
                           );
                         });
                   },
-                  child: _buildFoodImage(food.productImage!.thumb, context)),
+                  child:
+                      _buildFoodImage(food.productImage?.thumb ?? "", context)),
               const SizedBox(width: 10),
               Flexible(
                 child: SizedBox(
@@ -205,7 +203,6 @@ class FoodTile extends StatelessWidget {
                                               ' ${(food.price * (sl<CartUtils>().getProduct(food)?.quantity ?? 0)).toInt()} دج ',
                                           style: TextStyles.body.copyWith(
                                             color: AppTheme.textGrey,
-
                                             fontSize: 16.5,
                                             decoration:
                                                 TextDecoration.lineThrough,
@@ -247,27 +244,30 @@ class FoodTile extends StatelessWidget {
                                               ),
                                             ),
                                             onPressed: () {
-                                              // if (!food.deliverable) {
-                                              //   if (LocationBloc
-                                              //       .market.isOpenNow) {
-                                              sl<CartUtils>().addProduct(
-                                                options: [],
-                                                product: food,
-                                                quantity: 1,
-                                              );
-                                              //   } else {
-                                              //     showErrorLongToast(
-                                              //         message:
-                                              //             "closed_market".tr());
-                                              //   }
-                                              // } else {
-                                              //   showErrorLongToast(
-                                              //       message:
-                                              //           "product_not_available"
-                                              //               .tr());
-                                              // }
+                                              if (!food.deliverable) {
+                                                if (food.market?.isOpenNow ??
+                                                    true) {
+                                                  sl<CartUtils>().addProduct(
+                                                    options: [],
+                                                    product: food,
+                                                    quantity: 1,
+                                                  );
+                                                } else {
+                                                  showErrorLongToast(
+                                                      message:
+                                                          "closed_market".tr());
+                                                }
+                                              } else {
+                                                showErrorLongToast(
+                                                    message:
+                                                        "product_not_available"
+                                                            .tr());
+                                              }
                                             },
-                                            child: Text('add_to_cart'.tr())),
+                                            child: FittedBox(
+                                              fit: BoxFit.scaleDown,
+                                              child: Text('add_to_cart'.tr()),
+                                            )),
                                       )
                               ],
                             ),

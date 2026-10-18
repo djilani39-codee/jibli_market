@@ -1,66 +1,48 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_screenutil/flutter_screenutil.dart';
 
 import 'colors.dart';
 
 class TextStyles {
   TextStyles._();
 
-  static TextStyle get title {
-    return const TextStyle(
-      fontWeight: FontWeight.w400,
-      fontFamily: 'Cairo',
-      color: lightAccentColor,
-      fontSize: 17,
-      height: 1.5,
-    );
-  }
+  static const String _fontFamily = 'Cairo';
 
-  static TextStyle get caption {
-    return const TextStyle(
-      fontWeight: FontWeight.w400,
-      fontFamily: 'Cairo',
-      fontSize: 12,
-      height: 1,
-    );
-  }
+  static const TextStyle _baseStyle = TextStyle(
+    fontFamily: _fontFamily,
+    height: 1.4,
+  );
 
-  static TextStyle get postTitle {
-    return const TextStyle(
-        fontFamily: 'Cairo',
-        height: 1.2,
+  static TextStyle get title => _baseStyle.copyWith(
+        fontWeight: FontWeight.w400,
+        color: lightAccentColor,
+        fontSize: 15.sp,
+      );
+
+  static TextStyle get caption => _baseStyle.copyWith(
+        fontWeight: FontWeight.w400,
+        fontSize: 12.sp,
+      );
+
+  static TextStyle get postTitle => _baseStyle.copyWith(
         fontWeight: FontWeight.w700,
-        fontSize: 20,
+        fontSize: 20.sp,
         overflow: TextOverflow.ellipsis,
-        color: Colors.white);
-  }
+        color: Colors.white,
+      );
 
-  static TextStyle get header {
-    return const TextStyle(
-      fontFamily: 'Cairo',
-      height: 1.4,
-      fontWeight: FontWeight.w400,
-      fontSize: 14,
-    );
-  }
+  static TextStyle get header => _baseStyle.copyWith(
+        fontWeight: FontWeight.w400,
+        fontSize: 14.sp,
+      );
 
-  static TextStyle get body {
-    return const TextStyle(
-      fontFamily: 'Cairo',
-      height: 1.4,
-      fontWeight: FontWeight.w300,
-      fontSize: 14,
-    );
-  }
+  static TextStyle get body => _baseStyle.copyWith(
+        fontWeight: FontWeight.w300,
+        fontSize: 14.sp,
+      );
 
-  static TextStyle get subtitleStyle {
-    return const TextStyle(fontSize: 14, fontWeight: FontWeight.bold);
-  }
-
-  static TextStyle get userNameStyle {
-    return const TextStyle(fontSize: 14, fontWeight: FontWeight.bold);
-  }
-
-  static TextStyle get textStyle14 {
-    return const TextStyle(fontSize: 14, fontWeight: FontWeight.bold);
-  }
+  static TextStyle get bold14 => _baseStyle.copyWith(
+        fontSize: 14.sp,
+        fontWeight: FontWeight.bold,
+      );
 }

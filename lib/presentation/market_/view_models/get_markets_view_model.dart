@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:market/core/api_service.dart';
 import 'package:market/core/controllers/location_controller.dart';
@@ -15,7 +16,9 @@ class GetAllMarketsViewModel extends Cubit<BaseState<ResponseMarketCategory>> {
     emit(state.copyWith(isLoading: true));
     apiInterceptor(
       apiCall: () async {
-        final location = await sl<LocationController>().getCurrentAddress();
+        final location = kDebugMode
+            ? null
+            : await sl<LocationController>().getCurrentAddress();
         final result = await getMarketsCategoriesService(address: location);
         final helper = result.helper;
         if (helper != null) {

@@ -76,62 +76,6 @@ class _HomeCategoriesListWidgetState extends State<HomeCategoriesListWidget>
                 sizeFactor: _scale,
                 axisAlignment: -1.0,
                 child: OffersSlider(
-                  // offers: List.generate(
-                  //   12,
-                  //   (index) {
-                  //     final market = Market(
-                  //       id: '452',
-                  //       name: 'Fresh Market',
-                  //       nameAr: 'فريش ماركت',
-                  //       nameEn: 'Fresh Market',
-                  //       image: Media(
-                  //         id: '1',
-                  //         thumb: 'https://picsum.photos/300/300?random=$index',
-                  //         name: '',
-                  //         url: '',
-                  //         icon: '',
-                  //         size: '',
-                  //       ),
-                  //       address: 'Main street',
-                  //       addressAr: 'الشارع الرئيسي',
-                  //       addressEn: 'Main street',
-                  //       description: '',
-                  //       information: '',
-                  //       latitude: '24.7136',
-                  //       longitude: '46.6753',
-                  //       closed: false,
-                  //       distance: 2.4,
-                  //       deliveryFee: 12,
-                  //       serviceFee: 3,
-                  //     );
-                  //
-                  //     return Offer(
-                  //       id: '$index',
-                  //       name: 'Burger Meal ${index + 1}',
-                  //       nameAr: 'وجبة برجر ${index + 1}',
-                  //       nameEn: 'Burger Meal ${index + 1}',
-                  //       description: 'Delicious burger with fries',
-                  //       descriptionAr: 'برجر لذيذ مع بطاطس',
-                  //       descriptionEn: 'Delicious burger with fries',
-                  //       price: 35 + index.toDouble(),
-                  //       discountPrice:
-                  //           index.isEven ? 25 + index.toDouble() : null,
-                  //       deliverable: true,
-                  //       market: market,
-                  //       productImage: Media(
-                  //         id: '$index',
-                  //         thumb:
-                  //             'https://picsum.photos/400/400?random=${index + 50}',
-                  //         name: '',
-                  //         url: '',
-                  //         icon: '',
-                  //         size: '',
-                  //       ),
-                  //       options: [],
-                  //       optionGroups: const [],
-                  //     );
-                  //   },
-                  // ),
                   offers: categories.offres ?? [],
                 ),
               ),
@@ -175,7 +119,7 @@ class _HomeCategoriesListWidgetState extends State<HomeCategoriesListWidget>
                       },
                       child: ListView.separated(
                         separatorBuilder: (context, index) => Gap(10),
-                        padding: kPadding.copyWith(top: 10, bottom: 100),
+                        padding: kPadding.copyWith(top: 10, bottom: 50),
                         itemCount: e.markets?.length ?? 0,
                         itemBuilder: (context, index) {
                           return MarketItem(

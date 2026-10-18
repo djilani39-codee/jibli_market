@@ -7,7 +7,6 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../../models/product.dart';
 import 'offer_tile.dart';
 
-
 class OffersSlider extends StatefulWidget {
   const OffersSlider({
     Key? key,
@@ -32,52 +31,13 @@ class _OffersSliderState extends State<OffersSlider> {
             options: CarouselOptions(
               enableInfiniteScroll: false,
               enlargeCenterPage: false,
-              viewportFraction:1,
+              viewportFraction: 1,
               reverse: true,
               height: 265,
+              autoPlay: true,
+              autoPlayInterval: const Duration(seconds: 5),
             ),
-            items: offers
-                .map(
-                  (e) => OfferTile(offer: e),
-                )
-                .toList());
-  }
-
-  _error() {
-    return const Center(
-      child: Text('err'),
-    );
-  }
-
-  _loading(BuildContext context) {
-    return Shimmer.fromColors(
-        baseColor: Colors.grey.shade300,
-        highlightColor: Colors.grey.shade100,
-        child: Column(
-          children: [
-            Container(
-              alignment: Alignment.center,
-              width: context.width,
-              margin: const EdgeInsets.only(bottom: 8),
-              color: Colors.grey,
-            ),
-            CarouselSlider(
-                options: CarouselOptions(
-                    enableInfiniteScroll: false,
-                    enlargeCenterPage: false,
-                    viewportFraction: 0.95,
-                    reverse: true,
-                    height: 265),
-                items: const [
-                  Card(
-                    color: Colors.green,
-                    child: SizedBox(
-                      height: 250,
-                      width: double.infinity,
-                    ),
-                  )
-                ]),
-          ],
-        ));
+            items: offers.map((e) => OfferTile(offer: e)).toList(),
+          );
   }
 }

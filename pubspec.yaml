@@ -1,9 +1,10 @@
 name: market
 description: A new Flutter project.
 publish_to: 'none'
-#version: 4.8.9+1
+#ios
+#version: 4.8.11+1
 #android
-version: 4.8.13+98
+version: 4.8.18+104
 
 environment:
 #  sdk: '>=3.0.2 <4.0.0'

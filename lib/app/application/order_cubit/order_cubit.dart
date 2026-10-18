@@ -20,13 +20,13 @@ class HistoryOrderVm extends Cubit<PagedState<OrderM>> {
         emit(const PagedState.loading());
         final r = await fetchHistoryOrders(page: page);
 
-        // if (r.data?.isEmpty ?? true) {
+        if (r.data?.isEmpty ?? true) {
           return emit(const PagedState.lastPageLoaded(data: []));
-        // }
-        // if (r.more == false) {
-        //   return emit(PagedState.lastPageLoaded(data: r.data ?? []));
-        // }
-        // emit(PagedState.pageLoaded(data: r.data ?? [], page: page + 1));
+        }
+        if (r.more == false) {
+          return emit(PagedState.lastPageLoaded(data: r.data ?? []));
+        }
+        emit(PagedState.pageLoaded(data: r.data ?? [], page: page + 1));
       },
       orElse: (error) {
         emit(PagedState.error(error: error.toString() ?? ""));

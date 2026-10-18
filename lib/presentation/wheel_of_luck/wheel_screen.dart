@@ -24,7 +24,6 @@ import '../../data/local_data_source/local_data_source.dart';
 import '../../data/local_data_source/locale_data_keys.dart';
 import '../../models/user.dart';
 import '../../models/wheel_state.dart';
-import '../home/views/home_screen.dart';
 import 'constants.dart';
 
 const colors = [

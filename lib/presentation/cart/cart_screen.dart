@@ -20,8 +20,10 @@ import 'package:market/app/theme.dart';
 import 'package:market/app/theme/extension.dart';
 import 'package:market/core/constants/ui.dart';
 import 'package:market/core/controllers/location_controller.dart';
+import 'package:market/core/exceptions/exceptions.dart';
 import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:market/data/local_data_source/cart_Utils.dart';
+import 'package:market/data/local_data_source/discount_local_data_source.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:market/presentation/cart/view_model/add_order_view_model.dart';
 import 'package:market/presentation/cart/view_model/get_delivery_fee_view_model.dart';
@@ -36,6 +38,7 @@ import '../../core/helpers/base_state.dart';
 import '../../core/loast.dart';
 import '../../models/gift.dart';
 import '../../models/option.dart';
+import '../../models/order.dart';
 import '../../models/product_order.dart';
 import '../../models/user.dart';
 import '../login/complete_phone.dart';
@@ -43,16 +46,16 @@ import '../login/complete_phone.dart';
 class CartScreenArgs {
   final String marketID;
   final double? serviceFee;
+  final String? offerID;
 
   CartScreenArgs({
     required this.marketID,
     this.serviceFee,
+    this.offerID,
   });
 }
 
 class CartScreen extends StatefulWidget {
-  static const route = '/CartScreen';
-
   const CartScreen({super.key, required this.args});
 
   final CartScreenArgs args;
@@ -62,41 +65,25 @@ class CartScreen extends StatefulWidget {
 }
 
 class _CartScreenState extends State<CartScreen> {
-  late final TextEditingController noteController;
-  late final DiscountBloc _discountBloc;
-  late final OrderBloc _orderBloc;
+  final TextEditingController noteController = TextEditingController();
+
+  // late final DiscountBloc _discountBloc;
+  // late final OrderBloc _orderBloc;
   final AddOrderVm addOrderVm = AddOrderVm();
+  ValueNotifier<Reward?> reward = ValueNotifier(null);
 
   @override
   void initState() {
     super.initState();
-    noteController = TextEditingController();
-    _discountBloc = DiscountBloc(
-      DiscountRepository(
-        DiscountLocalDataSource(sl<FlutterSecureStorage>()),
-      ),
-    )..add(OnCheckDiscount());
-    _ensureOrderDependencies();
-    _orderBloc = OrderBloc(
-      OrderRepository(
-        AuthLocalDataSource(sl<FlutterSecureStorage>()),
-        OrderRemoteDataSource(http.Client()),
-      ),
-    );
+    getReward();
   }
 
-  void _ensureOrderDependencies() {
-    if (!sl.isRegistered<AddressRemoteDataSource>()) {
-      sl.registerLazySingleton<AddressRemoteDataSource>(
-        () => AddressRemoteDataSource(http.Client()),
-      );
-    }
+  getReward() async {
+    reward.value = await sl<DiscountStorageController>().getReward();
   }
 
   @override
   void dispose() {
-    _discountBloc.close();
-    _orderBloc.close();
     noteController.dispose();
     super.dispose();
   }
@@ -108,33 +95,20 @@ class _CartScreenState extends State<CartScreen> {
 
     context.read<GetDeliveryFeeViewModel>().fetchDeliveryFee(
           id: widget.args.marketID,
+          offerId: widget.args.offerID,
         );
   }
 
-  void _showSnackBar(String message) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        backgroundColor: scheme.primary,
-        content: Text(
-          message,
-          textAlign: TextAlign.center,
-          style: const TextStyle(color: Colors.white),
-        ),
-      ),
-    );
-  }
-
-  Future<void> _handleCheckout({
-    required List<ProductOrder> products,
-    required Reward? reward,
-    required DeliveryFeeState? deliveryState,
-  }) async {
+  Future<void> _handleCheckout(
+      {required List<ProductOrder> products,
+      required Reward? reward,
+      required DeliveryFeeState? deliveryState}) async {
     if (products.isEmpty) {
       return;
     }
 
     if (widget.args.marketID.isEmpty) {
-      _showSnackBar('تعذر تحديد المتجر الحالي');
+      // _showSnackBar('تعذر تحديد المتجر الحالي');
       return;
     }
 
@@ -144,7 +118,7 @@ class _CartScreenState extends State<CartScreen> {
     }
 
     if (address == null) {
-      _showSnackBar('تعذر تحديد موقعك الحالي');
+      // _showSnackBar('تعذر تحديد موقعك الحالي');
       return;
     }
 
@@ -201,12 +175,12 @@ class _CartScreenState extends State<CartScreen> {
             Center(
               child: TextButton(
                 onPressed: () {
-                  Navigator.of(dialogContext).pop();
+                  context.pop();
                   context.goNamed(Routes.markets.name);
                 },
                 child: Text(
                   'exit'.tr(),
-                  style: TextStyle(color: scheme.primary),
+                  // style: TextStyle(color: scheme.primary),
                 ),
               ),
             ),
@@ -216,65 +190,87 @@ class _CartScreenState extends State<CartScreen> {
     );
   }
 
-  Future<void> _onOrderStateChanged(
-      BuildContext context, OrderState state) async {
-    if (state.orderState == OrderStates.added) {
-      await sl<CartUtils>().clearCart();
-      noteController.clear();
-      if (_discountBloc.state.hasDiscount) {
-        _discountBloc.add(OnRemoveDiscount());
-      }
-      if (!mounted) {
-        return;
-      }
-      await _showSuccessDialog();
-      return;
-    }
-
-    if (state.orderState == OrderStates.error) {
-      _showSnackBar(state.msg ?? 'connection_error'.tr());
-    }
-  }
+  // Future<void> _onOrderStateChanged(
+  //     BuildContext context, OrderState state) async {
+  //   if (state.orderState == OrderStates.added) {
+  //     await sl<CartUtils>().clearCart();
+  //     noteController.clear();
+  //     // if (_discountBloc.state.hasDiscount) {
+  //     //   _discountBloc.add(OnRemoveDiscount());
+  //     // }
+  //     if (!mounted) {
+  //       return;
+  //     }
+  //     await _showSuccessDialog();
+  //     return;
+  //   }
+  //
+  //   if (state.orderState == OrderStates.error) {
+  //     // _showSnackBar(state.msg ?? 'connection_error'.tr());
+  //   }
+  // }
 
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
       providers: [
-        BlocProvider<DiscountBloc>.value(value: _discountBloc),
-        BlocProvider<OrderBloc>.value(value: _orderBloc),
         BlocProvider.value(value: addOrderVm),
         BlocProvider(
           create: (context) => GetDeliveryFeeViewModel()
-            ..fetchDeliveryFee(id: widget.args.marketID),
+            ..fetchDeliveryFee(
+              id: widget.args.marketID,
+              offerId: widget.args.offerID,
+            ),
         ),
       ],
-      child: BlocListener<OrderBloc, OrderState>(
-        listener: _onOrderStateChanged,
+      child: BlocListener<AddOrderVm, BaseState<OrderResponse>>(
+        listener: (context, state) {
+          if (state.isSuccess && (state.data?.success ?? false)) {
+            _showSuccessDialog();
+            sl<CartUtils>().clearCart();
+            noteController.clear();
+            sl<DiscountStorageController>().deleteReward();
+            return;
+          }
+          if (state.exception != null) {
+            state.exception?.maybeWhen(
+              orElse: () => showErrorToast("something_went_wrong".tr()),
+              other: (m) => showErrorToast("something_went_wrong".tr()),
+              network: () => showErrorToast("no_connection".tr()),
+            );
+          }
+        },
         child: Scaffold(
           appBar: AppBar(
             automaticallyImplyLeading: true,
             title: Text('cart'.tr()),
+            actions: [
+              // IconButton(
+              //     onPressed: () {
+              //       _showSuccessDialog();
+              //     },
+              //     icon: Icon(Icons.add))
+            ],
           ),
           body: ListenableBuilder(
-            listenable: sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
+            listenable: Listenable.merge([
+              reward,
+              sl<Box>().listenable(keys: [LocaleDataKeys.cart.name])
+            ]),
             builder: (context, child) {
               final products = sl<CartUtils>().products;
-              return BlocBuilder<DiscountBloc, DiscountState>(
-                builder: (context, discountState) {
-                  final reward =
-                      discountState.hasDiscount ? discountState.reward : null;
-                  final totalPrice = sl<CartUtils>().totalPrice(reward: reward);
 
-                  if (products.isEmpty) {
-                    return _buildEmptySection();
-                  }
+              final totalPrice =
+                  sl<CartUtils>().totalPrice(reward: reward.value);
 
-                  return _buildLoadedSection(
-                    products: products,
-                    totalPrice: totalPrice,
-                    reward: reward,
-                  );
-                },
+              if (products.isEmpty) {
+                return _buildEmptySection();
+              }
+
+              return _buildLoadedSection(
+                products: products,
+                totalPrice: totalPrice,
+                reward: reward.value,
               );
             },
           ),
@@ -455,9 +451,10 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Widget _buildCouponSection() {
-    return BlocBuilder<DiscountBloc, DiscountState>(
-      builder: (context, state) {
-        if (state.hasDiscount && state.reward!.type == RewardType.discount) {
+    return ValueListenableBuilder(
+      valueListenable: reward,
+      builder: (context, value, state) {
+        if (value?.type == RewardType.discount) {
           return ClipPath(
             clipper: TicketClipper(37.5, 10),
             child: Container(
@@ -482,7 +479,7 @@ class _CartScreenState extends State<CartScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          '${'u_have_discount'.tr()}${state.reward!.value} دج ',
+                          '${'u_have_discount'.tr()}${reward.value!.value} دج ',
                           style: const TextStyle(color: Colors.white),
                           overflow: TextOverflow.visible,
                           maxLines: 2,
@@ -521,11 +518,7 @@ class _CartScreenState extends State<CartScreen> {
         const SizedBox(height: 5),
         _buildProductsList(products),
         const SizedBox(height: 5),
-        _button(
-          totalPrice,
-          products,
-          reward,
-        ),
+        _button(totalPrice, products, reward),
       ],
     );
   }
@@ -593,10 +586,7 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Widget _button(
-    double totalPrice,
-    List<ProductOrder> products,
-    Reward? reward,
-  ) {
+      double totalPrice, List<ProductOrder> products, Reward? reward) {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: BlocBuilder<GetDeliveryFeeViewModel, BaseState<DeliveryFeeState>>(
@@ -620,6 +610,9 @@ class _CartScreenState extends State<CartScreen> {
                               deliveryState.data?.deliveryInfo?.deliveryFee !=
                                   null
                           ? () {
+                              if (addOrderVm.state.isLoading) {
+                                return;
+                              }
                               if (!sl<AuthUtils>().userIsContentPhone()) {
                                 showWarningToast("complete_phone_first".tr());
                                 CompletePhoneView.open(context: context).then(

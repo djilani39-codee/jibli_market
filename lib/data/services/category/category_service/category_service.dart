@@ -1,4 +1,5 @@
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show compute;
 
 import '../../../../app/locator.dart';
 import '../../../../core/custom_interceptor.dart';
@@ -13,34 +14,70 @@ Future<List<Category>> getCategoriesService({
   required String marketId,
 }) async {
   final response = await sl<Dio>().get(
-    "/api/categories",
+    '/api/categories',
     queryParameters: {
-      "market_id": marketId,
+      'market_id': marketId,
     },
   );
 
-  final categories = (response.data["data"] as List)
+  final categories = (response.data['data'] as List)
       .map<Category>((e) => Category.fromJson(e))
       .toList();
 
-  final categoriesWithProducts = await Future.wait(
-    categories.map((category) async {
-      final products = await getProducts(
-        market: marketId,
-        category: category.id!,
-      );
+  const concurrency = 2;
 
-      return category.copyWithFoods(products);
-    }),
-  );
+  final result = <Category>[];
 
-  return categoriesWithProducts;
+  for (var i = 0; i < categories.length; i += concurrency) {
+    final batch = categories.skip(i).take(concurrency);
+
+    final categoriesWithProducts = await Future.wait(
+      batch.map((category) async {
+        final products = await getProducts(
+          market: marketId,
+          category: category.id,
+        );
+
+        return category.copyWithFoods(products);
+      }),
+    );
+
+    result.addAll(categoriesWithProducts);
+  }
+
+  return result;
 }
 
-// final uri = Uri.https('foodwood.site', '/jibli/api/markets.php', {
-//   if (address != null)
-//     'coordinates': '${address.latitude},${address.longitude}',
-// });
+Future<List<Offer>> getProducts(
+    {required String market, required String category}) async {
+  final dio = sl<Dio>();
+
+  final response = await dio.get(
+    'api/products/categories',
+    queryParameters: {
+      'with': 'market;category;options;productReviews',
+      'search': 'market_id:$market',
+      'searchFields': 'market_id:=',
+      'categories[]': [category],
+    },
+  );
+
+  final data = response.data['data'] as List;
+
+  // لو الداتا صغيرة، compute نفسه عنده overhead (فتح isolate).
+  // نحط threshold بسيط باش نتفادى overhead على قوائم صغيرة.
+  if (data.length < 50) {
+    return _parseOffers(data);
+  }
+
+  return compute(_parseOffers, data);
+}
+
+// top-level function — لازم تكون خارج الكلاس أو static
+List<Offer> _parseOffers(List<dynamic> data) {
+  return data.map((e) => Offer.fromJson(e)).toList();
+}
+
 Future<ResponseMarketCategory> getMarketsCategoriesService(
     {required Address? address}) async {
   final dio = Dio(
@@ -66,24 +103,4 @@ Future<ResponseMarketCategory> getMarketsCategoriesService(
   }
 
   return ResponseMarketCategory.fromJson(response.data);
-}
-
-Future<List<Offer>> getProducts({
-  required String market,
-  required String category,
-}) async {
-  final dio = sl<Dio>();
-
-  final response = await dio.get(
-    'api/products/categories',
-    queryParameters: {
-      'with': 'market;category;options;productReviews',
-      'search': 'market_id:$market',
-      'searchFields': 'market_id:=',
-      'categories[]': [category],
-    },
-  );
-
-  final data = response.data['data'] as List;
-  return data.map((e) => Offer.fromJson(e)).toList();
 }

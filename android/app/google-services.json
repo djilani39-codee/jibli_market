@@ -8,9 +8,9 @@
   "client": [
     {
       "client_info": {
-        "mobilesdk_app_id": "1:77890438228:android:6d097c2e7f0164c275d9c1",
+        "mobilesdk_app_id": "1:77890438228:android:a36630bf5eecaf6d75d9c1",
         "android_client_info": {
-          "package_name": "com.example.jibli_admin_food"
+          "package_name": "com.example.flutter_application_1"
         }
       },
       "oauth_client": [
@@ -20,6 +20,56 @@
         }
       ],
       "api_key": [
+        {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
+        {
+          "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "77890438228-3rsr94lg7nv00rfaog21hmq1a4pot0og.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.jibli.market475"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77890438228:android:6d097c2e7f0164c275d9c1",
+        "android_client_info": {
+          "package_name": "com.example.jibli_admin_food"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "77890438228-f7n00bc437smak90u6a42qqoq8fbklvf.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.example.jibli_admin_food",
+            "certificate_hash": "b931dd8eecc1439e69909b3d032db9e68fa80703"
+          }
+        },
+        {
+          "client_id": "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
         {
           "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
         }
@@ -57,6 +107,9 @@
       ],
       "api_key": [
         {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
+        {
           "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
         }
       ],
@@ -87,11 +140,30 @@
       },
       "oauth_client": [
         {
+          "client_id": "77890438228-2klddlktsj41ufkkid099roqer5a8sgp.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.jibli_driver",
+            "certificate_hash": "7190c3c50b32a5f483f390a7807b6c16bd69e94b"
+          }
+        },
+        {
+          "client_id": "77890438228-qsq5gtvb8okcl70h1bahiu4ijt9rp8i1.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.jibli_driver",
+            "certificate_hash": "b89b856d0d56f71b43715ad83ae57767807585b3"
+          }
+        },
+        {
           "client_id": "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com",
           "client_type": 3
         }
       ],
       "api_key": [
+        {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
         {
           "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
         }
@@ -123,7 +195,31 @@
       },
       "oauth_client": [
         {
-          "client_id": "77890438228-5p3karh81gqotieo3nd6c1gf4geilhhj.apps.googleusercontent.com",
+          "client_id": "77890438228-350et1b584dm0nhr3u2k908vopvlocht.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.market",
+            "certificate_hash": "b979bf996e94485fb53c3c6055d4e9725f373206"
+          }
+        },
+        {
+          "client_id": "77890438228-8f83h2biknofdkm09o72ot5igfsao23b.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.market",
+            "certificate_hash": "56477c372895ffab9fa8614fff952e66e40347fe"
+          }
+        },
+        {
+          "client_id": "77890438228-9u9c74fbu4c3da8sutkcsl6gg0inhlnu.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.market",
+            "certificate_hash": "71ad46fadf8016473a2381cf0ca9a4e94d796f9b"
+          }
+        },
+        {
+          "client_id": "77890438228-bfcn25mlettv51kes199i7ojgm18juio.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.jibli.market",
@@ -131,15 +227,7 @@
           }
         },
         {
-          "client_id": "77890438228-lk378iaf8jee0imbnj4sm62aeq7ird9b.apps.googleusercontent.com",
-          "client_type": 1,
-          "android_info": {
-            "package_name": "com.jibli.market",
-            "certificate_hash": "b098f3e5a591259e6616662c7ced544d536f1d7b"
-          }
-        },
-        {
-          "client_id": "77890438228-nr2altbeepjq3v0it5sfok1a5nobf0sj.apps.googleusercontent.com",
+          "client_id": "77890438228-es0o3bqm828q1ai7i4h5o6el9g7tu9t5.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.jibli.market",
@@ -147,7 +235,15 @@
           }
         },
         {
-          "client_id": "77890438228-u84aaago5bge06dgflghaojo3t78l0qv.apps.googleusercontent.com",
+          "client_id": "77890438228-f8s8cgd8ef7ud3lr6dtsehiu3rsg79of.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.market",
+            "certificate_hash": "b098f3e5a591259e6616662c7ced544d536f1d7b"
+          }
+        },
+        {
+          "client_id": "77890438228-frdvbo3qpmmk3cnecpj1fuj5q1ghv4el.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {
             "package_name": "com.jibli.market",
@@ -160,6 +256,56 @@
         }
       ],
       "api_key": [
+        {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
+        {
+          "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "77890438228-3rsr94lg7nv00rfaog21hmq1a4pot0og.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.jibli.market475"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77890438228:android:422ae0809e5ab97975d9c1",
+        "android_client_info": {
+          "package_name": "com.jibli.merchant"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "77890438228-5ho1mo4qgmqkj5v1pv44c10aougrpkrb.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.jibli.merchant",
+            "certificate_hash": "b931dd8eecc1439e69909b3d032db9e68fa80703"
+          }
+        },
+        {
+          "client_id": "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
         {
           "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
         }
@@ -196,6 +342,48 @@
         }
       ],
       "api_key": [
+        {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
+        {
+          "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com",
+              "client_type": 3
+            },
+            {
+              "client_id": "77890438228-3rsr94lg7nv00rfaog21hmq1a4pot0og.apps.googleusercontent.com",
+              "client_type": 2,
+              "ios_info": {
+                "bundle_id": "com.jibli.market475"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:77890438228:android:3ad4587f788f25b275d9c1",
+        "android_client_info": {
+          "package_name": "com.jibli.smsgateway"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "77890438228-tkoqqo10jq0cgfvnbmr341egnhn3tg5a.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyA_traEdR44ayrUQxqX-Q1tdS0eYs7aBNI"
+        },
         {
           "current_key": "AIzaSyDArceiEn8pzvkeShmR0sIUM4yFtDMHHrw"
         }

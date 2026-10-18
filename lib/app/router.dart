@@ -5,6 +5,8 @@ import 'package:google_sign_in/google_sign_in.dart';
 import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:market/presentation/main/views/main_view.dart';
 
+import '../data/local_data_source/local_data_source.dart';
+import '../data/local_data_source/locale_data_keys.dart';
 import '../presentation/orders/history_orders_view.dart';
 import 'application/product_order_bloc/product_order_bloc.dart';
 import 'locator.dart';
@@ -32,27 +34,75 @@ final router = GoRouter(
   navigatorKey: rootNavigatorKey,
   debugLogDiagnostics: true,
   errorBuilder: (context, state) => const ErrorScreen(),
-  initialLocation: Routes.login.path,
+  initialLocation: Routes.onboarding.path,
   routes: routes,
   redirect: (context, state) {
     final isLoggedIn = sl<AuthUtils>().isUserLoggedIn();
-    final isOnLogin = state.matchedLocation == Routes.login.path;
-    if (state.matchedLocation == "${Routes.login.path}/${Routes.signUp.path}") {
+
+    final isShowSplash = sl<LocalDataSource>().getValue(
+      LocaleDataKeys.isShowSplash,
+      defaultValue: false,
+    );
+
+    final location = state.matchedLocation;
+
+    final isOnLogin = location == Routes.login.path;
+    final isOnOnboarding = location == Routes.onboarding.path;
+    final isOnSignup =
+        location == "${Routes.login.path}/${Routes.signUp.path}";
+
+    // Logged in users
+    if (isLoggedIn) {
+      if (isOnLogin || isOnOnboarding) {
+        return Routes.markets.path;
+      }
+
       return null;
     }
 
-// Not logged in → force login
-    if (!isLoggedIn && !isOnLogin) {
-      return Routes.login.path;
+    // First app open
+    if (!isShowSplash && !isOnOnboarding) {
+      return Routes.onboarding.path;
     }
 
-// Logged in → prevent going back to login
-    if (isLoggedIn && isOnLogin) {
-      return Routes.markets.path;
+    // Allow signup
+    if (isOnSignup) {
+      return null;
+    }
+
+    // Guest users
+    if (!isOnLogin) {
+      return Routes.login.path;
     }
 
     return null;
   },
+//   redirect: (context, state) {
+//     final isLoggedIn = sl<AuthUtils>().isUserLoggedIn();
+//     final isShowSplash = sl<LocalDataSource>()
+//         .getValue(LocaleDataKeys.isShowSplash, defaultValue: false);
+//     ;
+//     final isOnLogin = state.matchedLocation == Routes.login.path;
+//
+// // Not logged in → force login
+//     if (!isShowSplash) {
+//       return Routes.onboarding.path;
+//     }
+//     if (state.matchedLocation == "${Routes.login.path}/${Routes.signUp.path}") {
+//       return null;
+//     }
+//
+//     if (!isLoggedIn && !isOnLogin) {
+//       return Routes.login.path;
+//     }
+//
+// // Logged in → prevent going back to login
+//     if (isLoggedIn && isOnLogin) {
+//       return Routes.markets.path;
+//     }
+//
+//     return null;
+//   },
 );
 
 final routes = <RouteBase>[
@@ -60,7 +110,7 @@ final routes = <RouteBase>[
   GoRoute(
     path: Routes.splash.path,
     name: Routes.splash.name,
-    parentNavigatorKey: rootNavigatorKey,
+    // parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) => _buildPage(
       const SplashScreen(),
       state,
@@ -131,7 +181,6 @@ final routes = <RouteBase>[
           ),
         ],
       ),
-
     ],
   ),
 
@@ -244,7 +293,7 @@ final routes = <RouteBase>[
         BlocProvider(
           create: (context) => ProductOrderBloc(offer),
           child: OfferScreen(
-            product: offer,
+            productOffer: offer,
             market: offer.market!,
           ),
         ),

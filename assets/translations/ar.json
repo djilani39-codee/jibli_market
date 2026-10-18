@@ -88,5 +88,6 @@
   "something_went_wrong": "حدث خطأ ما",
   "confirm_otp": "تـأكيد الكود",
   "code_sent_successfully": "",
-  "save": "حفظ"
+  "save": "حفظ",
+  "help": "المساعدة"
 }
