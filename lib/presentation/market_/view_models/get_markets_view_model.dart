@@ -16,9 +16,7 @@ class GetAllMarketsViewModel extends Cubit<BaseState<ResponseMarketCategory>> {
     emit(state.copyWith(isLoading: true));
     apiInterceptor(
       apiCall: () async {
-        final location = kDebugMode
-            ? null
-            : await sl<LocationController>().getCurrentAddress();
+        final location = await sl<LocationController>().getCurrentAddress();
         final result = await getMarketsCategoriesService(address: location);
         final helper = result.helper;
         if (helper != null) {

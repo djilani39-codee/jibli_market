@@ -122,7 +122,8 @@ class _OfferScreenState extends State<OfferScreen> {
                   mainAxisAlignment: MainAxisAlignment.start,
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    _buildFoodImageSection(widget.productOffer.productImage!.url),
+                    _buildFoodImageSection(
+                        widget.productOffer.productImage!.url),
                     ValueListenableBuilder(
                         valueListenable: sl<Box>()
                             .listenable(keys: [LocaleDataKeys.cart.name]),
@@ -149,8 +150,8 @@ class _OfferScreenState extends State<OfferScreen> {
                                               .toInt()
                                               .toString() ??
                                           "0",
-                                      style: TextStyles.title
-                                          .copyWith(fontWeight: FontWeight.bold),
+                                      style: TextStyles.title.copyWith(
+                                          fontWeight: FontWeight.bold),
                                     ),
                                     const SizedBox(width: 10),
                                     DecreaseButton(
@@ -189,8 +190,9 @@ class _OfferScreenState extends State<OfferScreen> {
                                     TextSpan(
                                         text:
                                             '${((widget.productOffer.discountPrice?.toInt() ?? 0) * (sl<CartUtils>().getProduct(widget.productOffer)?.quantity ?? 0)).toString()} دج ',
-                                        style:
-                                            Theme.of(context).textTheme.bodyLarge)
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodyLarge)
                                   ]),
                                 )
                               ],
@@ -306,9 +308,7 @@ class _OfferScreenState extends State<OfferScreen> {
                 'ingredients'.tr(),
                 style: TextStyles.title,
               ),
-              // subtitle: Text(
-              //   Offer.descriptionString(widget.product, context),
-              // ),
+              subtitle: Text(description),
             )
           : const SizedBox(),
     );

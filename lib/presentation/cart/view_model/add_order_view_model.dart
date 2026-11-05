@@ -18,7 +18,7 @@ class AddOrderVm extends Cubit<BaseState<OrderResponse>> {
       Reward? reward,
       String? note,
       required double serviceFee}) {
-    if (state.isLoading) return;
+    if (state.isLoading || state.isSuccess) return;
     emit(state.copyWith(isLoading: true));
     apiInterceptor(
       apiCall: () async {
