@@ -12,7 +12,7 @@ import '../../../../utils/ui/animated_sticky_header/ficon_button.dart';
 import '../../../app/locator.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/text_styles.dart';
-import '../../../data/local_data_source/cart_Utils.dart';
+import '../../../data/local_data_source/cart_utils.dart';
 import '../../../data/local_data_source/locale_data_keys.dart';
 import '../../../models/option.dart';
 import '../../../models/product.dart';
@@ -21,12 +21,16 @@ import '../../cart/cart_screen.dart';
 class ProductScreen extends StatefulHookWidget {
   final Offer product;
   final double? serviceFee;
+  final double? preparationFee;
+  final bool preparationFeeEnabled;
   final String marketID;
 
   const ProductScreen({
     super.key,
     required this.product,
     required this.serviceFee,
+    this.preparationFee,
+    this.preparationFeeEnabled = false,
     required this.marketID,
   });
 
@@ -51,7 +55,12 @@ class _ProductScreenState extends State<ProductScreen> {
             size: 30,
             onPressed: () => context.pushNamed(Routes.cart.name,
                 extra: CartScreenArgs(
-                    marketID: widget.marketID, serviceFee: widget.serviceFee)),
+                    marketID: widget.marketID,
+                    serviceFee: widget.serviceFee,
+                    preparationFee:
+                        widget.preparationFee ?? widget.product.market?.preparationFee,
+                    preparationFeeEnabled: widget.preparationFeeEnabled ||
+                        (widget.product.market?.preparationFeeEnabled ?? false))),
             icon: ListenableBuilder(
               listenable:
                   sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
@@ -77,7 +86,7 @@ class _ProductScreenState extends State<ProductScreen> {
             backgroundColor: Colors.white,
           ),
         ],
-        title: Text(widget.product.localizedName ?? ""),
+        title: Text(widget.product.localizedName),
       ),
       body: SingleChildScrollView(
         child: Padding(
@@ -168,7 +177,7 @@ class _ProductScreenState extends State<ProductScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
-                color: selected ? scheme.primary : scheme.background),
+                color: selected ? scheme.primary : scheme.surface),
             child: Text(
               '${sl<CartUtils>().optionPrice(option, widget.product)} دج ',
               style: TextStyle(
@@ -226,7 +235,6 @@ class _ProductScreenState extends State<ProductScreen> {
     //           textAlign: TextAlign.center,
     //         ),
     //       )
-    ;
   }
 
   void addProductToCart(ProductOrderState state, Offer product,

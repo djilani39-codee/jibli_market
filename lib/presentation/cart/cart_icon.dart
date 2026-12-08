@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:iconly/iconly.dart';
 import 'package:market/app/theme/extension.dart';
-import 'package:market/data/local_data_source/cart_Utils.dart';
+import 'package:market/data/local_data_source/cart_utils.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 
@@ -46,6 +46,8 @@ class CartIcon extends StatelessWidget {
             extra: CartScreenArgs(
               marketID: firstMarket?.id ?? '',
               serviceFee: firstMarket?.serviceFee,
+              preparationFee: firstMarket?.preparationFee,
+              preparationFeeEnabled: firstMarket?.preparationFeeEnabled ?? false,
             ),
           );
         });

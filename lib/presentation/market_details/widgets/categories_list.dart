@@ -1,18 +1,13 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
-import 'package:market/app/application/cart_bloc/cart_bloc.dart';
-import 'package:market/app/theme/extension.dart';
 import 'package:market/core/constants/ui.dart';
 import 'package:rect_getter/rect_getter.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 
 import '../../../../utils/ui/animated_sticky_header/category_section.dart';
 import '../../../../utils/ui/animated_sticky_header/fap_bar.dart';
-import '../../../app/locator.dart';
 import '../../../app/router.dart';
 import '../../../app/theme/colors.dart';
-import '../../../data/local_data_source/auth_data_source.dart';
 import '../../../models/category.dart';
 import '../../../models/market.dart';
 import '../../cart/cart_screen.dart';
@@ -130,7 +125,9 @@ class _CategoriesListState extends State<CategoriesList>
                 Routes.cart.name,
                 extra: CartScreenArgs(
                     marketID: widget.market.id,
-                    serviceFee: widget.market.serviceFee),
+                    serviceFee: widget.market.serviceFee,
+                    preparationFee: widget.market.preparationFee,
+                    preparationFeeEnabled: widget.market.preparationFeeEnabled),
               );
             },
             style: TextButton.styleFrom(
@@ -215,7 +212,7 @@ class _CategoriesListState extends State<CategoriesList>
         controller: scrollController,
         child: CategorySection(
           category: category,
-          serviceFee: widget.market.serviceFee ?? 0,
+          serviceFee: widget.market.serviceFee,
         ),
       ),
     );

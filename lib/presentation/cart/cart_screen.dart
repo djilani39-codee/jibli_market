@@ -1,20 +1,11 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
-import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
-import 'package:http/http.dart' as http;
 import 'package:iconly/iconly.dart';
 import 'package:lottie/lottie.dart';
 import 'package:market/app/application/discount_bloc/discount_bloc.dart';
-import 'package:market/app/application/order_bloc/order_bloc.dart';
-import 'package:market/app/infrastructure/data_sources/local_data_source/auth_local_datasource.dart';
-import 'package:market/app/infrastructure/data_sources/local_data_source/discount_local_datasource.dart';
-import 'package:market/app/infrastructure/data_sources/remote_data_source/address_remote_datasource.dart';
-import 'package:market/app/infrastructure/data_sources/remote_data_source/order_remote_datasource.dart';
-import 'package:market/app/infrastructure/repositories/discount_repository.dart';
-import 'package:market/app/infrastructure/repositories/order_repository.dart';
 import 'package:market/app/locator.dart';
 import 'package:market/app/theme.dart';
 import 'package:market/app/theme/extension.dart';
@@ -22,8 +13,9 @@ import 'package:market/core/constants/ui.dart';
 import 'package:market/core/controllers/location_controller.dart';
 import 'package:market/core/exceptions/exceptions.dart';
 import 'package:market/data/local_data_source/auth_data_source.dart';
-import 'package:market/data/local_data_source/cart_Utils.dart';
+import 'package:market/data/local_data_source/cart_utils.dart';
 import 'package:market/data/local_data_source/discount_local_data_source.dart';
+import 'package:market/data/local_data_source/delivery_offers.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:market/presentation/cart/view_model/add_order_view_model.dart';
 import 'package:market/presentation/cart/view_model/get_delivery_fee_view_model.dart';
@@ -36,21 +28,25 @@ import '../../../utils/ui/ticket_clipper.dart';
 import '../../app/router.dart';
 import '../../core/helpers/base_state.dart';
 import '../../core/loast.dart';
+import '../../models/address.dart';
 import '../../models/gift.dart';
 import '../../models/option.dart';
 import '../../models/order.dart';
 import '../../models/product_order.dart';
-import '../../models/user.dart';
 import '../login/complete_phone.dart';
 
 class CartScreenArgs {
   final String marketID;
   final double? serviceFee;
+  final double? preparationFee;
+  final bool preparationFeeEnabled;
   final String? offerID;
 
   CartScreenArgs({
     required this.marketID,
     this.serviceFee,
+    this.preparationFee,
+    this.preparationFeeEnabled = false,
     this.offerID,
   });
 }
@@ -88,6 +84,37 @@ class _CartScreenState extends State<CartScreen> {
     super.dispose();
   }
 
+  /// The offer that should waive the delivery fee.
+  ///
+  /// The offers banner already knows the offer id. When the cart is opened
+  /// from a market instead, the same offer product is added manually, so we
+  /// detect it among the cart products.
+  String? get _offerId {
+    final offerID = widget.args.offerID;
+    if (offerID != null && offerID.isNotEmpty) {
+      return offerID;
+    }
+
+    final productIds =
+        sl<CartUtils>().products.map((productOrder) => productOrder.product.id);
+    return DeliveryOffers.offerIdIn(productIds);
+  }
+
+  /// A delivery offer waives the service fee as well as the delivery fee.
+  bool get _waiveServiceFee => _offerId != null;
+
+  /// The service fee that will actually be charged.
+  double get _serviceFee {
+    final serviceFee = widget.args.serviceFee ?? 0;
+    return _waiveServiceFee ? 0 : serviceFee;
+  }
+
+  double get _preparationFee {
+    if (!widget.args.preparationFeeEnabled) return 0;
+    final fee = widget.args.preparationFee ?? 0;
+    return fee < 0 ? 0 : fee;
+  }
+
   void _refreshDeliveryFee(BuildContext context) {
     if (widget.args.marketID.isEmpty) {
       return;
@@ -95,7 +122,8 @@ class _CartScreenState extends State<CartScreen> {
 
     context.read<GetDeliveryFeeViewModel>().fetchDeliveryFee(
           id: widget.args.marketID,
-          offerId: widget.args.offerID,
+          offerId: _offerId,
+          forceRefresh: true,
         );
   }
 
@@ -112,15 +140,25 @@ class _CartScreenState extends State<CartScreen> {
       return;
     }
 
-    final address = await sl<LocationController>().getCurrentAddress();
+    // Only coordinates are needed here: the readable address already came
+    // back from the delivery-fee request. This avoids paying for another
+    // Google reverse-geocoding call at checkout.
+    final coordinates = await sl<LocationController>().getCurrentCoordinates();
     if (!mounted) {
       return;
     }
 
-    if (address == null) {
+    if (coordinates == null) {
       // _showSnackBar('تعذر تحديد موقعك الحالي');
       return;
     }
+
+    final deliveryInfo = deliveryState?.deliveryInfo;
+    final address = Address()
+      ..latitude = coordinates.latitude
+      ..longitude = coordinates.longitude
+      ..address = deliveryInfo?.address
+      ..description = deliveryInfo?.plusCode ?? deliveryInfo?.address;
 
     final deliveryFee = reward?.type == RewardType.freeDelivery
         ? 0.0
@@ -132,7 +170,7 @@ class _CartScreenState extends State<CartScreen> {
         note: noteController.text.trim().isEmpty
             ? null
             : noteController.text.trim(),
-        serviceFee: widget.args.serviceFee ?? 0,
+        serviceFee: _serviceFee,
         reward: reward);
   }
 
@@ -219,7 +257,7 @@ class _CartScreenState extends State<CartScreen> {
           create: (context) => GetDeliveryFeeViewModel()
             ..fetchDeliveryFee(
               id: widget.args.marketID,
-              offerId: widget.args.offerID,
+              offerId: _offerId,
             ),
         ),
       ],
@@ -499,6 +537,37 @@ class _CartScreenState extends State<CartScreen> {
             ),
           );
         }
+        if (value?.type == RewardType.gift) {
+          return Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: Card(
+              margin: EdgeInsets.zero,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 16,
+                  vertical: 12,
+                ),
+                child: Row(
+                  children: [
+                    const Icon(
+                      Icons.card_giftcard,
+                      color: Color(0xFFD62828),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        'جائزتك: ${value?.title ?? ''} 🎁 (سيتم تأكيدها مع الطلب)',
+                        style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                              fontWeight: FontWeight.w600,
+                            ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          );
+        }
         return const SizedBox();
       },
     );
@@ -513,6 +582,7 @@ class _CartScreenState extends State<CartScreen> {
       children: [
         _buildAddressSection(reward),
         _buildServiceFee(),
+        _buildPreparationFee(),
         _buildCouponSection(),
         _buildNoteSection(),
         const SizedBox(height: 5),
@@ -524,8 +594,10 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   Widget _buildServiceFee() {
-    final serviceFee = widget.args.serviceFee ?? 0;
-    if (serviceFee == 0) {
+    final originalServiceFee = widget.args.serviceFee ?? 0;
+    // Keep the row hidden when the market has no service fee at all, but show
+    // `0 دج` when a delivery offer waives an existing fee.
+    if (originalServiceFee == 0) {
       return const SizedBox();
     }
     return Container(
@@ -534,18 +606,39 @@ class _CartScreenState extends State<CartScreen> {
         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
         child: Row(
           children: [
-            if (serviceFee > 0) ...[
-              Text("${'service_fee'.tr()} :"),
-              Text(
-                '${formatDouble(serviceFee)} دج  ',
-                style: TextStyle(
-                  color: scheme.primary,
-                  fontWeight: FontWeight.w600,
-                ),
+            Text("${'service_fee'.tr()} :"),
+            Text(
+              '${formatDouble(_serviceFee)} دج  ',
+              style: TextStyle(
+                color: scheme.primary,
+                fontWeight: FontWeight.w600,
               ),
-            ],
+            ),
           ],
         ));
+  }
+
+  Widget _buildPreparationFee() {
+    if (!widget.args.preparationFeeEnabled || _preparationFee <= 0) {
+      return const SizedBox();
+    }
+    return Container(
+      width: context.width,
+      color: Colors.white,
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      child: Row(
+        children: [
+          const Text('رسوم التجهيز : '),
+          Text(
+            '${formatDouble(_preparationFee)} دج  ',
+            style: TextStyle(
+              color: scheme.primary,
+              fontWeight: FontWeight.w600,
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Widget _buildNoteSection() {
@@ -640,7 +733,7 @@ class _CartScreenState extends State<CartScreen> {
                           return LoadingWidget();
                         }
                         return Text(
-                            '${'order_now'.tr()}  (${formatDouble(totalPrice + (deliveryFee ?? 0) + (widget.args.serviceFee ?? 0))} دج)');
+                            '${'order_now'.tr()}  (${formatDouble(totalPrice + deliveryFee + _serviceFee + _preparationFee)} دج)');
                       }(),
                     ),
                   ),

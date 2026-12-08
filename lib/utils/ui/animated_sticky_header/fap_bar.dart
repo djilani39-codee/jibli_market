@@ -1,10 +1,8 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:iconly/iconly.dart';
-import 'package:market/app/application/cart_bloc/cart_bloc.dart';
-import 'package:market/data/local_data_source/cart_Utils.dart';
+import 'package:market/data/local_data_source/cart_utils.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:scroll_to_index/scroll_to_index.dart';
 
@@ -21,8 +19,6 @@ import 'header_clip.dart';
 class FAppBar extends SliverAppBar {
   final BuildContext context;
   final bool isCollapsed;
-  final double expandedHeight;
-  final double collapsedHeight;
   final AutoScrollController scrollController;
   final TabController tabController;
   final void Function(bool isCollapsed) onCollapsed;
@@ -31,18 +27,18 @@ class FAppBar extends SliverAppBar {
   final List<Category> categories;
 
   const FAppBar({
-    Key? key,
+    super.key,
     required this.context,
     required this.isCollapsed,
-    required this.expandedHeight,
-    required this.collapsedHeight,
+    required super.expandedHeight,
+    required super.collapsedHeight,
     required this.scrollController,
     required this.onCollapsed,
     required this.onTap,
     required this.tabController,
     required this.market,
     required this.categories,
-  }) : super(key: key, elevation: 4.0, pinned: true, forceElevated: true);
+  }) : super(elevation: 4.0, pinned: true, forceElevated: true);
 
   @override
   Color? get backgroundColor => scheme.surface;
@@ -67,7 +63,10 @@ class FAppBar extends SliverAppBar {
           size: 30,
           onPressed: () => context.pushNamed(Routes.cart.name,
               extra: CartScreenArgs(
-                  marketID: market.id, serviceFee: market.serviceFee)),
+                  marketID: market.id,
+                  serviceFee: market.serviceFee,
+                  preparationFee: market.preparationFee,
+                  preparationFeeEnabled: market.preparationFeeEnabled)),
           icon: ListenableBuilder(
             listenable: sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
             builder: (context, state) {
@@ -109,7 +108,7 @@ class FAppBar extends SliverAppBar {
             style: TextStyles.title.copyWith(color: Colors.black87),
           ),
           Text(
-            market.address!,
+            market.address,
             style: textTheme.bodySmall?.copyWith(color: scheme.primary),
           ),
           const SizedBox(height: 10),

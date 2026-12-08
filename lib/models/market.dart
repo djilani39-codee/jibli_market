@@ -201,6 +201,8 @@ class Market {
   final double distance;
   final double deliveryFee;
   final double serviceFee;
+  final bool preparationFeeEnabled;
+  final double preparationFee;
 
   List<Timer>? _workingTimes; // cache
 
@@ -221,6 +223,8 @@ class Market {
     required this.distance,
     required this.deliveryFee,
     required this.serviceFee,
+    this.preparationFeeEnabled = false,
+    this.preparationFee = 0.0,
   });
 
   factory Market.fromJSON(Map<String, dynamic> json) {
@@ -244,6 +248,11 @@ class Market {
       double.tryParse(json['delivery_fee']?.toString() ?? '') ?? 0.0,
       serviceFee:
       double.tryParse(json['service_fee']?.toString() ?? '') ?? 0.0,
+      preparationFeeEnabled: json['preparation_fee_enabled'] == true ||
+          json['preparation_fee_enabled'] == 1 ||
+          json['preparation_fee_enabled'] == '1',
+      preparationFee:
+      double.tryParse(json['preparation_fee']?.toString() ?? '') ?? 0.0,
       image:
       json['image'] != null ? Media.fromJSON(json['image']) : Media.empty(),
     );

@@ -6,7 +6,6 @@ import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hive_ce_flutter/adapters.dart';
 import 'package:iconly/iconly.dart';
-import 'package:market/app/application/cart_bloc/cart_bloc.dart';
 import 'package:market/app/application/discount_bloc/discount_bloc.dart';
 import 'package:market/app/application/product_order_bloc/product_order_bloc.dart';
 import 'package:market/app/theme/extension.dart';
@@ -18,12 +17,11 @@ import '../../../../../../utils/ui/animated_sticky_header/ficon_button.dart';
 import '../../../../../../utils/ui/quantity_button.dart';
 import '../../../../../app/router.dart';
 import '../../../../../app/theme/text_styles.dart';
-import '../../../../../models/gift.dart';
 import '../../../../../models/market.dart';
 import '../../../../../models/option.dart';
 import '../../../../../models/product.dart';
 import '../../app/locator.dart';
-import '../../data/local_data_source/cart_Utils.dart';
+import '../../data/local_data_source/cart_utils.dart';
 import '../../data/local_data_source/locale_data_keys.dart';
 import '../../utils/ui/animated_sticky_header/category_section.dart';
 import '../cart/cart_screen.dart';
@@ -63,6 +61,23 @@ class _OfferScreenState extends State<OfferScreen> {
     }
   }
 
+  void _openCart() {
+    context.pushNamed(
+      Routes.cart.name,
+      extra: CartScreenArgs(
+        marketID: widget.market.id,
+        serviceFee: widget.market.serviceFee,
+        preparationFee: widget.market.preparationFee,
+        preparationFeeEnabled: widget.market.preparationFeeEnabled,
+        // Only delivery offers should change the fees. Ordinary offers open
+        // the cart without an offer id and keep the normal service fee.
+        offerID: widget.productOffer.hasDeliveryOffer
+            ? widget.productOffer.id
+            : null,
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     return BlocBuilder<ProductOrderBloc, ProductOrderState>(
@@ -80,14 +95,7 @@ class _OfferScreenState extends State<OfferScreen> {
               actions: [
                 FIconButton(
                   size: 30,
-                  onPressed: () => context.pushNamed(
-                    Routes.cart.name,
-                    extra: CartScreenArgs(
-                      marketID: widget.market.id,
-                      serviceFee: widget.market.serviceFee,
-                      offerID: widget.productOffer.id,
-                    ),
-                  ),
+                  onPressed: _openCart,
                   icon: ListenableBuilder(
                     listenable:
                         sl<Box>().listenable(keys: [LocaleDataKeys.cart.name]),
@@ -113,7 +121,7 @@ class _OfferScreenState extends State<OfferScreen> {
                   backgroundColor: Colors.white,
                 )
               ],
-              title: Text(widget.productOffer.localizedName ?? ""),
+              title: Text(widget.productOffer.localizedName),
             ),
             body: SingleChildScrollView(
               child: Padding(
@@ -223,6 +231,7 @@ class _OfferScreenState extends State<OfferScreen> {
     );
   }
 
+  // ignore: unused_element
   Widget _buildPriceAndQuantitySection(double quantity, double price) {
     return Padding(
       padding: const EdgeInsets.only(top: 30),
@@ -399,7 +408,7 @@ class _OfferScreenState extends State<OfferScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
             decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(15),
-                color: selected ? scheme.primary : scheme.background),
+                color: selected ? scheme.primary : scheme.surface),
             child: Text(
               '${option.price.toInt() * productOrderBloc.state.quantity.toInt()} دج ',
               style: TextStyle(
@@ -421,20 +430,29 @@ class _OfferScreenState extends State<OfferScreen> {
                 builder: (context, value, child) {
                   var productInCart = sl<CartUtils>().isProductInCart(product);
                   return productInCart
-                      ? MButton(
-                          leading: Icon(
-                            IconlyBroken.delete,
-                            color: scheme.primary,
-                          ),
-                          bordered: true,
-                          onTap: () => sl<CartUtils>().removeProduct(product),
-                          // onTap: () => cartBloc.add(
-                          //   OnProductOrderRemoveRequested(
-                          //       product: product,
-                          //       reward: discountBloc.state.reward ??
-                          //           const Reward()),
-                          // ),
-                          text: 'delete_from_cart'.tr(),
+                      ? Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            MButton(
+                              leading: const Icon(
+                                IconlyLight.bag_2,
+                                color: Colors.white,
+                              ),
+                              onTap: _openCart,
+                              text: 'go_to_cart'.tr(),
+                            ),
+                            const SizedBox(height: 8),
+                            MButton(
+                              leading: Icon(
+                                IconlyBroken.delete,
+                                color: scheme.primary,
+                              ),
+                              bordered: true,
+                              onTap: () =>
+                                  sl<CartUtils>().removeProduct(product),
+                              text: 'delete_from_cart'.tr(),
+                            ),
+                          ],
                         )
                       : MButton(
                           activated: widget.market.isOpenNow,
@@ -466,7 +484,7 @@ class _OfferScreenState extends State<OfferScreen> {
 
   void addProductToCart(ProductOrderState state, Offer product,
       [String? onRedirectTo]) {
-    print(discountBloc.state.reward.toString());
+    debugPrint(discountBloc.state.reward.toString());
     // cartBloc.add(OnProductOrderAddRequested(
     //   price: state.price,
     //   quantity: state.quantity,
