@@ -12,32 +12,95 @@ import '../../models/market.dart';
 
 @singleton
 class LocationController {
+  /// Reverse geocoding is a paid Google API call. Keep the result briefly so
+  /// opening the cart, refreshing it, or placing an order does not bill the
+  /// same address again and again.
+  static const Duration _addressCacheTtl = Duration(minutes: 5);
+
+  Address? _cachedAddress;
+  DateTime? _cachedAddressAt;
+
+  /// ========================
+  /// 📍 GET CURRENT COORDINATES (NO BILLED GEOCODING)
+  /// ========================
+  ///
+  /// Use this when only latitude/longitude are needed. The markets and delivery
+  /// endpoints accept coordinates directly, so there is no reason to call the
+  /// paid Google Geocoding API for them.
+  Future<Address?> getCurrentCoordinates() async {
+    final position = await _getCurrentPosition();
+    if (position == null) return null;
+
+    return Address()
+      ..latitude = position.latitude
+      ..longitude = position.longitude;
+  }
+
   /// ========================
   /// 📍 GET CURRENT ADDRESS
   /// ========================
-  Future<Address?> getCurrentAddress() async {
-    final hasPermission = await _checkPermission();
-    if (!hasPermission) return null;
+  Future<Address?> getCurrentAddress({bool forceRefresh = false}) async {
+    final cached = _cachedAddress;
+    final cachedAt = _cachedAddressAt;
+    if (!forceRefresh &&
+        cached != null &&
+        cachedAt != null &&
+        DateTime.now().difference(cachedAt) < _addressCacheTtl) {
+      return cached;
+    }
+
+    final position = await _getCurrentPosition();
+    if (position == null) return null;
 
     try {
-      final position = await Geolocator.getCurrentPosition(
-        desiredAccuracy: LocationAccuracy.high,
-      );
-
       final geoData = await Geocoder2.getDataFromCoordinates(
         latitude: position.latitude,
         longitude: position.longitude,
-        googleMapApiKey: "AIzaSyDDtCbWd0nfW9mT7ls4K1GePOWFavRVEcQ", // ⚠️ لا تضعه مباشرة بالإنتاج
+        googleMapApiKey:
+            "AIzaSyDDtCbWd0nfW9mT7ls4K1GePOWFavRVEcQ", // ⚠️ لا تضعه مباشرة بالإنتاج
       );
 
-      return Address()
+      final address = Address()
         ..latitude = position.latitude
         ..longitude = position.longitude
         ..description = geoData.toString()
         ..address =
             '${geoData.state}, ${geoData.city}, ${geoData.streetNumber}';
+
+      _cachedAddress = address;
+      _cachedAddressAt = DateTime.now();
+      return address;
     } catch (e) {
       return null;
+    }
+  }
+
+  Future<Position?> _getCurrentPosition() async {
+    final hasPermission = await _checkPermission();
+    if (!hasPermission) {
+      try {
+        return await Geolocator.getLastKnownPosition();
+      } catch (_) {
+        return null;
+      }
+    }
+
+    try {
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown != null) return lastKnown;
+    } catch (_) {}
+
+    try {
+      return await Geolocator.getCurrentPosition(
+        desiredAccuracy: LocationAccuracy.medium,
+        timeLimit: const Duration(seconds: 8),
+      );
+    } catch (_) {
+      try {
+        return await Geolocator.getLastKnownPosition();
+      } catch (_) {
+        return null;
+      }
     }
   }
 
@@ -48,15 +111,22 @@ class LocationController {
     try {
       final serviceEnabled = await Geolocator.isLocationServiceEnabled();
       if (!serviceEnabled) {
-        await Geolocator.openLocationSettings();
-        return false;
+        try {
+          await Geolocator.openLocationSettings();
+        } catch (_) {}
+        // Keep trying; some devices still return a last known position.
       }
 
-      final permission = await Geolocator.requestPermission();
+      LocationPermission permission = await Geolocator.checkPermission();
+      if (permission == LocationPermission.denied) {
+        permission = await Geolocator.requestPermission();
+      }
 
       if (permission == LocationPermission.denied ||
           permission == LocationPermission.deniedForever) {
-        await Geolocator.openLocationSettings();
+        try {
+          await Geolocator.openLocationSettings();
+        } catch (_) {}
         return false;
       }
 
