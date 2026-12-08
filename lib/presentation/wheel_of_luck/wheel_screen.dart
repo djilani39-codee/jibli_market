@@ -14,8 +14,6 @@ import 'package:market/presentation/login/view_model/update_profile_view_model.d
 import 'package:market/presentation/wheel_of_luck/roll_button.dart';
 import 'package:market/utils/ui/animated_sticky_header/colors.dart';
 
-import '../../app/application/discount_bloc/discount_bloc.dart';
-import '../../app/infrastructure/repositories/settings_repository.dart';
 import '../../app/locator.dart';
 import '../../app/theme/text_styles.dart';
 import '../../core/helpers/base_state.dart';
@@ -24,6 +22,7 @@ import '../../data/local_data_source/local_data_source.dart';
 import '../../data/local_data_source/locale_data_keys.dart';
 import '../../models/user.dart';
 import '../../models/wheel_state.dart';
+import '../../models/gift.dart';
 import 'constants.dart';
 
 const colors = [
@@ -33,7 +32,7 @@ const colors = [
   Colors.red,
   Colors.deepPurple,
   Colors.deepOrange,
-  Colors.white,
+  Color(0xFFE09B00),
   Colors.teal,
 ];
 
@@ -89,6 +88,13 @@ class WheelScreen extends HookWidget {
           // }
         },
         child: Builder(builder: (context) {
+          final user = sl<AuthUtils>().getUser(parser: User.fromJson);
+          final points = int.tryParse(user?.address ?? "0") ?? 0;
+          final data = sl<LocalDataSource>().getValue(LocaleDataKeys.wheel_of_fortune, defaultValue: null);
+          final wheelStateData = data != null ? WheelState.fromJson(data) : null;
+          final threshold = (wheelStateData?.points ?? 1050).toInt();
+          final canSpin = points >= threshold;
+          final remaining = (threshold - points).toInt().clamp(0, threshold.toInt());
           return Scaffold(
             body: Stack(
               children: [
@@ -141,15 +147,42 @@ class WheelScreen extends HookWidget {
                   child: !isAnimating.value
                       ? Padding(
                           padding: const EdgeInsets.symmetric(vertical: 20),
-                          child: RollButtonWithPreview(
-                            selected: selectedIndex,
-                            items: Constants.fortuneValues
-                                .map((e) => e.title!)
-                                .toList(),
-                            onPressed: () {
-                              selected.add(giftIndex);
-                            },
-                          ),
+                          child: canSpin
+                              ? RollButtonWithPreview(
+                                  selected: selectedIndex,
+                                  items: Constants.fortuneValues
+                                      .map((e) => e.title!)
+                                      .toList(),
+                                  onPressed: () {
+                                    selected.add(giftIndex);
+                                  },
+                                )
+                              : Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: Colors.white.withValues(alpha: 0.92),
+                                    borderRadius: BorderRadius.circular(16),
+                                  ),
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    children: [
+                                      Text(
+                                        'لديك $points / $threshold نقطة',
+                                        style: TextStyles.title.copyWith(
+                                          color: scheme.primary,
+                                          fontWeight: FontWeight.w700,
+                                        ),
+                                        textAlign: TextAlign.center,
+                                      ),
+                                      const SizedBox(height: 8),
+                                      Text(
+                                        'باقي لك $remaining نقطة لتدوير العجلة وربح جائزة 🎁',
+                                        style: TextStyles.body,
+                                        textAlign: TextAlign.center,
+                                      ),
+                                    ],
+                                  ),
+                                ),
                         )
                       : const SizedBox(),
                 ),
@@ -204,8 +237,13 @@ class WheelScreen extends HookWidget {
               if (data == null || user == null) return;
 
               final wheelState = WheelState.fromJson(data);
+              final currentPoints = int.tryParse(user.address ?? "0") ?? 0;
+              if (currentPoints < wheelState.points) {
+                isAnimating.value = false;
+                return;
+              }
               final newUser = user.copyWith(
-                  address: (int.parse(user.address ?? "0") - wheelState.points)
+                  address: (currentPoints - wheelState.points.toInt())
                       .toString());
               context.read<UpdateProfileVM>().update(request: newUser);
               _saveRewards();
@@ -233,7 +271,7 @@ class WheelScreen extends HookWidget {
               FortuneIndicator(
                 alignment: Alignment.center,
                 child: TriangleIndicator(
-                  color: Colors.white,
+                  color: Color(0xFFD62828),
                 ),
               ),
             ],
@@ -245,12 +283,18 @@ class WheelScreen extends HookWidget {
                     borderColor: Colors.white,
                     borderWidth: 2,
                   ),
-                  child: Text(
-                    Constants.fortuneValues[i].title!,
-                    style: TextStyles.title.copyWith(
-                        color: Colors.white,
-                        fontSize: 16,
-                        fontWeight: FontWeight.w800),
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(horizontal: 10),
+                    child: Text(
+                      Constants.fortuneValues[i].title!,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyles.title.copyWith(
+                          color: Colors.white,
+                          fontSize: 13,
+                          fontWeight: FontWeight.w800),
+                    ),
                   ),
                 )
             ],
@@ -261,10 +305,11 @@ class WheelScreen extends HookWidget {
   }
 
   void _saveRewards() {
-    sl<DiscountStorageController>()
-        .saveReward(Constants.fortuneValues[giftIndex]);
+    final reward = Constants.fortuneValues[giftIndex];
+    sl<DiscountStorageController>().saveReward(reward);
     sl<DiscountStorageController>().saveSpinDate(DateTime.now());
-    sl<DiscountStorageController>().savePoints(0 - 700);
+    const points = 1050;
+    sl<DiscountStorageController>().savePoints(0 - points);
   }
 
   Future _showDialog(BuildContext context, int index) {
@@ -273,8 +318,8 @@ class WheelScreen extends HookWidget {
         barrierDismissible: false,
         context: context,
         builder: (context) {
-          return WillPopScope(
-            onWillPop: () async => false,
+          return PopScope(
+            canPop: false,
             child: AlertDialog(
               alignment: Alignment.center,
               title: Text(
@@ -322,10 +367,13 @@ class WheelScreen extends HookWidget {
   }
 
   String _getMessageFromIndex(int index) {
-    if (index == 0) {
+    final reward = Constants.fortuneValues[index];
+    if (reward.type == RewardType.freeDelivery) {
       return 'free_next_delivery'.tr();
-    } else {
-      return ' ,لقد حصلت على ${Constants.fortuneValues[index].title} على طلبك التالي ، نتمنى أن تستمتع بوجبتك مع جيبلي';
     }
+    if (reward.type == RewardType.gift) {
+      return 'مبروك! لقد ربحت ${reward.title} 🎁 تواصل معنا لاستلام جائزتك.';
+    }
+    return 'مبروك! لقد حصلت على ${reward.title} على طلبك التالي.';
   }
 }
