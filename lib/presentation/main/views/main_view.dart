@@ -184,22 +184,33 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
                                       ],
                                     ),
                                   ),
-                                if (wheelState?.active ?? false)
-                                  Row(
-                                    children: [
-                                      Text(
-                                        points <= 10
-                                            ? '$points نقاط '
-                                            : '$points نقطة ',
-                                        style: TextStyles.caption
-                                            .copyWith(color: scheme.primary),
-                                      ),
-                                      Text('/${wheelState?.points ?? "0"}',
-                                          style: TextStyles.caption.copyWith(
-                                            color: scheme.primary,
-                                            fontWeight: FontWeight.w600,
-                                          ))
-                                    ],
+                                if (user != null)
+                                  GestureDetector(
+                                    onTap: () =>
+                                        context.pushNamed(Routes.wheel.name),
+                                    child: Row(
+                                      children: [
+                                        Text(
+                                          points <= 10
+                                              ? '$points نقاط '
+                                              : '$points نقطة ',
+                                          style: TextStyles.caption
+                                              .copyWith(color: scheme.primary),
+                                        ),
+                                        Text(
+                                            '/${wheelState?.points ?? 1050}',
+                                            style: TextStyles.caption.copyWith(
+                                              color: scheme.primary,
+                                              fontWeight: FontWeight.w600,
+                                            )),
+                                        const SizedBox(width: 4),
+                                        Icon(
+                                          Icons.casino_outlined,
+                                          size: 16,
+                                          color: scheme.primary,
+                                        ),
+                                      ],
+                                    ),
                                   ),
                               ],
                             );

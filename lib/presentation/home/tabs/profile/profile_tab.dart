@@ -7,6 +7,7 @@ import 'package:iconly/iconly.dart';
 import 'package:market/app/application/auth_bloc/auth_bloc.dart';
 import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
+import 'package:market/models/wheel_state.dart';
 import 'package:market/utils/ui/mbutton.dart';
 
 import '../../../../../main.dart';
@@ -116,6 +117,37 @@ class _ProfileViewState extends State<ProfileView> {
                         : null,
                   ),
                 ],
+              );
+            }),
+        ListenableBuilder(
+            listenable: sl<Box>().listenable(keys: [
+              LocaleDataKeys.user.name,
+              LocaleDataKeys.wheel_of_fortune.name,
+            ]),
+            builder: (context, _) {
+              final wheelRaw = sl<Box>().get(
+                LocaleDataKeys.wheel_of_fortune.name,
+                defaultValue: null,
+              );
+              if (wheelRaw == null) return const SizedBox.shrink();
+              final wheelState = WheelState.fromJson(wheelRaw);
+              final user = sl<AuthUtils>().getUser(parser: User.fromJson);
+              final points = int.tryParse(user?.address ?? "0") ?? 0;
+              final threshold = (wheelState.points).toInt();
+              return ListTile(
+                title: Text(
+                  'points'.tr(),
+                  textAlign: TextAlign.start,
+                  style: Theme.of(context).textTheme.bodyLarge,
+                ),
+                subtitle: Text(
+                  '$points / $threshold\nكل طلب مُسلَّم (غير عروض) = +70 نقطة',
+                  textAlign: TextAlign.start,
+                ),
+                leading: const Icon(
+                  Icons.stars_outlined,
+                  size: 30,
+                ),
               );
             }),
         const SizedBox(
