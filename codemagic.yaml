@@ -21,32 +21,6 @@ workflows:
         script: |
           flutter config --no-enable-swift-package-manager
           flutter pub get
-      - name: Patch flutter_osm_plugin Swift 6 issue
-        script: |
-          python3 - <<'PY'
-          import glob, os
-          base = os.path.expanduser("~/.pub-cache/hosted/pub.dev")
-          for p in glob.glob(base + "/flutter_osm_plugin-*/ios/flutter_osm_plugin/Sources/flutter_osm_plugin/MapviewFactory.swift"):
-              s = open(p).read()
-              s = s.replace(
-          """        return MapCoreOSMView(frame, viewId: viewId, channel: channel, args: args, defaultPin: defaultPinPath)
-                  //return MyMapView(frame, viewId: viewId, channel: channel, args: args,dynamicOSM: dynamicOSMPath,defaultPin: defaultPinPath)""",
-          """        let view = MapCoreOSMView(frame, viewId: viewId, channel: channel, args: args, defaultPin: defaultPinPath)
-                  return view""")
-              open(p,'w').write(s)
-              print('patched', p)
-          for p in glob.glob(base + "/flutter_osm_plugin-*/ios/flutter_osm_plugin/Sources/flutter_osm_plugin/map_view/osm_map.swift"):
-              s = open(p).read()
-              s = s.replace(
-          """    func onTap(roadId: String) {
-                  let roadSelected = storedRoads[roadId]""",
-          """    func onTap(roadId: String) {
-                  let roadSelected = MainActor.assumeIsolated { self.storedRoads[roadId] }""")
-              if "MainActor.assumeIsolated { self.storedRoads[roadId] }" not in s:
-                  s = s.replace("func onTap(roadId: String) {", "func onTap(roadId: String) {\n        DispatchQueue.main.async {", 1)
-              open(p,'w').write(s)
-              print('patched', p)
-          PY
       - name: Install pods
         script: |
           cd ios && pod install
