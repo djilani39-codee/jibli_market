@@ -279,7 +279,7 @@ class WheelScreen extends HookWidget {
               for (var i = 0; i < Constants.current().length; i++)
                 FortuneItem(
                   style: FortuneItemStyle(
-                    color: colors[i],
+                    color: colors[i % colors.length],
                     borderColor: Colors.white,
                     borderWidth: 2,
                   ),
