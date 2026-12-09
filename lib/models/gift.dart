@@ -21,6 +21,22 @@ class Reward {
         'title': title,
       };
 
+  factory Reward.fromServer(Map<String, dynamic> json) {
+    final credit = int.tryParse(json['credit']?.toString() ?? '') ?? 0;
+    final freeDelivery = json['free_delivery']?.toString() == 'true' ||
+        json['free_delivery']?.toString() == '1';
+    final type = freeDelivery
+        ? RewardType.freeDelivery
+        : credit > 0
+            ? RewardType.discount
+            : RewardType.gift;
+    return Reward(
+      type: type,
+      value: credit,
+      title: json['display_name']?.toString(),
+    );
+  }
+
   factory Reward.fromJson(Map<String, dynamic> json) {
     final typeName = json['type']?.toString();
     RewardType? type;

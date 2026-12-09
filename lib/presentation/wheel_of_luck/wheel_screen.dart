@@ -42,7 +42,7 @@ class WheelScreen extends HookWidget {
   final ConfettiController _controllerCenter =
       ConfettiController(duration: const Duration(seconds: 10));
 
-  final giftIndex = roll(Constants.fortuneValues.length);
+  final giftIndex = roll(Constants.current().length);
 
   Path drawStar(Size size) {
     double degToRad(double deg) => deg * (pi / 180.0);
@@ -124,7 +124,7 @@ class WheelScreen extends HookWidget {
                 //       padding: const EdgeInsets.symmetric(vertical: 20),
                 //       child: RollButtonWithPreview(
                 //         selected: selectedIndex,
-                //         items: Constants.fortuneValues
+                //         items: Constants.current()
                 //             .map((e) => e.title!)
                 //             .toList(),
                 //         onPressed: () {
@@ -150,7 +150,7 @@ class WheelScreen extends HookWidget {
                           child: canSpin
                               ? RollButtonWithPreview(
                                   selected: selectedIndex,
-                                  items: Constants.fortuneValues
+                                  items: Constants.current()
                                       .map((e) => e.title!)
                                       .toList(),
                                   onPressed: () {
@@ -259,7 +259,7 @@ class WheelScreen extends HookWidget {
               //           .toString(),
               //     ));
               // context.read<DiscountBloc>().add(OnSaveDiscount(
-              //       Constants.fortuneValues[giftIndex],
+              //       Constants.current()[giftIndex],
               //       context.read<DiscountBloc>().state.points,
               //     ));
             },
@@ -276,7 +276,7 @@ class WheelScreen extends HookWidget {
               ),
             ],
             items: [
-              for (var i = 0; i < Constants.fortuneValues.length; i++)
+              for (var i = 0; i < Constants.current().length; i++)
                 FortuneItem(
                   style: FortuneItemStyle(
                     color: colors[i],
@@ -286,7 +286,7 @@ class WheelScreen extends HookWidget {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 10),
                     child: Text(
-                      Constants.fortuneValues[i].title!,
+                      Constants.current()[i].title!,
                       textAlign: TextAlign.center,
                       maxLines: 2,
                       overflow: TextOverflow.ellipsis,
@@ -305,7 +305,7 @@ class WheelScreen extends HookWidget {
   }
 
   void _saveRewards() {
-    final reward = Constants.fortuneValues[giftIndex];
+    final reward = Constants.current()[giftIndex];
     sl<DiscountStorageController>().saveReward(reward);
     sl<DiscountStorageController>().saveSpinDate(DateTime.now());
     const points = 1050;
@@ -367,7 +367,7 @@ class WheelScreen extends HookWidget {
   }
 
   String _getMessageFromIndex(int index) {
-    final reward = Constants.fortuneValues[index];
+    final reward = Constants.current()[index];
     if (reward.type == RewardType.freeDelivery) {
       return 'free_next_delivery'.tr();
     }
