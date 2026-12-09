@@ -7,30 +7,25 @@ import 'package:hive_ce_flutter/hive_flutter.dart';
 import 'package:market/app/theme.dart';
 import 'package:market/app/theme/extension.dart';
 import 'package:market/core/loast.dart';
-import 'package:market/data/local_data_source/cart_Utils.dart';
+import 'package:market/data/local_data_source/cart_utils.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:shimmer/shimmer.dart';
 
-import '../../../app/application/cart_bloc/cart_bloc.dart';
-import '../../../app/application/discount_bloc/discount_bloc.dart';
-import '../../../app/application/location_bloc/location_bloc.dart';
 import '../../../app/application/product_order_bloc/product_order_bloc.dart';
 import '../../../app/locator.dart';
 import '../../../app/theme/colors.dart';
 import '../../../app/theme/text_styles.dart';
 import '../../../models/category.dart';
-import '../../../models/gift.dart';
 import '../../../models/product.dart';
 import '../../../presentation/market_details/product/product_screen.dart';
-import '../quantity_button.dart';
 import 'colors.dart';
 
 class CategorySection extends StatefulWidget {
   const CategorySection({
-    Key? key,
+    super.key,
     required this.category,
     required this.serviceFee,
-  }) : super(key: key);
+  });
 
   final Category category;
   final double serviceFee;

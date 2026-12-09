@@ -7,6 +7,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_native_splash/flutter_native_splash.dart';
 import 'package:market/app/locator.dart';
 import 'package:market/app/app.dart';
+import 'package:market/core/constants/app_version.dart';
 
 import 'core/notification.dart';
 import 'firebase_options.dart';
@@ -56,7 +57,8 @@ void main() async {
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(16),
           child: Text(
-            details.exceptionAsString() + '\n\n' + details.stack.toString(),
+            'Jibli ${AppVersion.name} (${AppVersion.code})\n\n'
+            '${details.exceptionAsString()}\n\n${details.stack}',
             style: const TextStyle(color: Colors.red, fontSize: 12),
           ),
         ),
