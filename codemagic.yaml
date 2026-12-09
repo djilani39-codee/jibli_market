@@ -104,6 +104,11 @@ workflows:
               }""")
               open(p,'w').write(s)
               print('patched', p)
+          for p in glob.glob(base + "/infinite_scroll_pagination-4.1.0/lib/src/widgets/helpers/default_status_indicators/new_page_error_indicator.dart"):
+              s = open(p).read()
+              s = s.replace("child: const FooterTile(", "child: FooterTile(")
+              open(p,'w').write(s)
+              print('patched', p)
           PY
       - name: Install pods
         script: |

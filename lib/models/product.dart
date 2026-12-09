@@ -1,5 +1,4 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/cupertino.dart';
 import 'package:market/app/router.dart';
 import 'package:market/models/product_order.dart';
 
@@ -121,8 +120,6 @@ import 'option_group.dart';
 //   @override
 //   int get hashCode => id.hashCode;
 // }
-import 'package:flutter/material.dart';
-import 'package:easy_localization/easy_localization.dart';
 
 class Offer {
   final String id;
@@ -133,6 +130,12 @@ class Offer {
 
   final double price;
   final double? discountPrice;
+
+  /// Delivery price attached to an offer by the markets endpoint.
+  ///
+  /// A value of `0` means this offer comes with free delivery. The field is
+  /// only sent with banner offers, so it stays `null` for regular products.
+  final double? deliveryPrice;
 
   final String? description;
   final String? descriptionAr;
@@ -154,6 +157,7 @@ class Offer {
     this.nameAr,
     this.nameEn,
     this.discountPrice,
+    this.deliveryPrice,
     this.description,
     this.descriptionAr,
     this.descriptionEn,
@@ -176,6 +180,7 @@ class Offer {
       nameEn: json['name_en'],
       price: (json['price'] as num?)?.toDouble() ?? 0.0,
       discountPrice: (json['discount_price'] as num?)?.toDouble(),
+      deliveryPrice: double.tryParse(json['delivery_price']?.toString() ?? ''),
       description: json['description'],
       descriptionAr: json['description_ar'],
       descriptionEn: json['description_en'],
@@ -230,13 +235,20 @@ class Offer {
     }
   }
 
-
   // =========================
   // 🧮 Helpers
   // =========================
   bool get hasDiscount => discountPrice != null && discountPrice! < price;
 
   double get finalPrice => hasDiscount ? discountPrice! : price;
+
+  /// Whether the markets endpoint attached a delivery price to this offer.
+  ///
+  /// The offer may be free (`0`) or use a fixed custom delivery price.
+  bool get hasDeliveryOffer => deliveryPrice != null;
+
+  /// Whether this offer ships with free delivery (delivery price is zero).
+  bool get hasFreeDelivery => deliveryPrice != null && deliveryPrice! <= 0;
 
   // =========================
   // 🔁 copyWith
@@ -248,6 +260,7 @@ class Offer {
     String? nameEn,
     double? price,
     double? discountPrice,
+    double? deliveryPrice,
     String? description,
     String? descriptionAr,
     String? descriptionEn,
@@ -265,6 +278,7 @@ class Offer {
       nameEn: nameEn ?? this.nameEn,
       price: price ?? this.price,
       discountPrice: discountPrice ?? this.discountPrice,
+      deliveryPrice: deliveryPrice ?? this.deliveryPrice,
       description: description ?? this.description,
       descriptionAr: descriptionAr ?? this.descriptionAr,
       descriptionEn: descriptionEn ?? this.descriptionEn,
@@ -285,6 +299,7 @@ class Offer {
       "name_en": nameEn,
       "price": price,
       "discount_price": discountPrice,
+      "delivery_price": deliveryPrice,
       "description": description,
       "description_ar": descriptionAr,
       "description_en": descriptionEn,
