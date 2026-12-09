@@ -148,6 +148,8 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
                                 defaultValue: null);
                             final wheelState =
                                 data != null ? WheelState.fromJson(data) : null;
+                            final points =
+                                int.tryParse(user?.address ?? "0") ?? 0;
                             return Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -186,9 +188,9 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
                                   Row(
                                     children: [
                                       Text(
-                                        int.parse(user?.address ?? "0") <= 10
-                                            ? '${user?.address ?? "0"} نقاط '
-                                            : '${user?.address ?? "0"} نقطة ',
+                                        points <= 10
+                                            ? '$points نقاط '
+                                            : '$points نقطة ',
                                         style: TextStyles.caption
                                             .copyWith(color: scheme.primary),
                                       ),

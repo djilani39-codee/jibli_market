@@ -2,6 +2,7 @@ import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show compute;
 
 import '../../../../app/locator.dart';
+import '../../../../core/constants/app_version.dart';
 import '../../../../core/custom_interceptor.dart';
 import '../../../../models/address.dart';
 import '../../../../models/category.dart';
@@ -89,6 +90,7 @@ Future<ResponseMarketCategory> getMarketsCategoriesService(
   final response = await dio.get(
     "markets.php",
     queryParameters: {
+      'app_vc': AppVersion.code,
       if (address != null)
         "coordinates": '${address.latitude},${address.longitude}',
     },
