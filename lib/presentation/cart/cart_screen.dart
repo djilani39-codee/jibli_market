@@ -75,7 +75,9 @@ class _CartScreenState extends State<CartScreen> {
   }
 
   getReward() async {
-    reward.value = await sl<DiscountStorageController>().getReward();
+    try {
+      reward.value = await sl<DiscountStorageController>().getReward();
+    } catch (_) {}
   }
 
   @override
@@ -95,9 +97,15 @@ class _CartScreenState extends State<CartScreen> {
       return offerID;
     }
 
-    final productIds =
-        sl<CartUtils>().products.map((productOrder) => productOrder.product.id);
-    return DeliveryOffers.offerIdIn(productIds);
+    try {
+      final productIds = sl<CartUtils>()
+          .products
+          .map((productOrder) => productOrder.product.id)
+          .whereType<String>();
+      return DeliveryOffers.offerIdIn(productIds);
+    } catch (_) {
+      return null;
+    }
   }
 
   /// A delivery offer waives the service fee as well as the delivery fee.

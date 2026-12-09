@@ -30,6 +30,7 @@ class GetDeliveryFeeViewModel extends Cubit<BaseState<DeliveryFeeState>> {
       return;
     }
     _isFetching = true;
+    emit(state.copyWith(isLoading: true, isSuccess: false));
 
     try {
       final address = await sl<LocationController>().getCurrentCoordinates();
@@ -51,7 +52,6 @@ class GetDeliveryFeeViewModel extends Cubit<BaseState<DeliveryFeeState>> {
         return;
       }
 
-      emit(state.copyWith(isLoading: true));
       await apiInterceptor(
         apiCall: () async {
           final result = await getDeliveryFeeService(
@@ -75,7 +75,7 @@ class GetDeliveryFeeViewModel extends Cubit<BaseState<DeliveryFeeState>> {
         },
       );
     } catch (_) {
-      // apiInterceptor already reported the failure through `orElse`.
+      emit(state.copyWith(isLoading: false, isSuccess: false));
     } finally {
       _isFetching = false;
     }

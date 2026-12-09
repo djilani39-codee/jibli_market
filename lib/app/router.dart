@@ -214,7 +214,10 @@ final routes = <RouteBase>[
     name: Routes.cart.name,
     parentNavigatorKey: rootNavigatorKey,
     pageBuilder: (context, state) {
-      final args = state.extra as CartScreenArgs;
+      final extra = state.extra;
+      final args = extra is CartScreenArgs
+          ? extra
+          : CartScreenArgs(marketID: '');
       return _buildPage(
         CartScreen(args: args),
         state,
