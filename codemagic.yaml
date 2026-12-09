@@ -21,6 +21,90 @@ workflows:
         script: |
           flutter config --no-enable-swift-package-manager
           flutter pub get
+      - name: Patch flutter_osm_plugin for Swift 6
+        script: |
+          python3 - <<'PY'
+          import glob, os
+          base = os.path.expanduser("~/.pub-cache/hosted/pub.dev")
+          for p in glob.glob(base + "/flutter_osm_plugin-*/ios/flutter_osm_plugin/Sources/flutter_osm_plugin/map_view/osm_map.swift"):
+              s = open(p).read()
+              s = s.replace(
+          """    func onMove(center: CLLocationCoordinate2D, bounds: BoundingBox, zoom: Double) {
+                  let data: [String: Any] = [
+                      \"center\": center.toGeoPoint(), \"bounding\": bounds.toMap(), \"zoomLevel\": zoom,
+                  ]
+                  if self.mapOSM.locationManager.isTrackingEnabled() && !isMovedToLocation
+                      && latestUserLocation != nil && latestUserLocation! - center
+                  {
+                      isMovedToLocation = true
+                  }
+                  DispatchQueue.main.async {
+                      self.channel.invokeMethod(\"receiveRegionIsChanging\", arguments: data)
+                  }
+              }""",
+          """    func onMove(center: CLLocationCoordinate2D, bounds: BoundingBox, zoom: Double) {
+                  let data: [String: Any] = [
+                      \"center\": center.toGeoPoint(), \"bounding\": bounds.toMap(), \"zoomLevel\": zoom,
+                  ]
+                  DispatchQueue.main.async {
+                      if self.mapOSM.locationManager.isTrackingEnabled() && !self.isMovedToLocation
+                          && self.latestUserLocation != nil && self.latestUserLocation! - center
+                      {
+                          self.isMovedToLocation = true
+                      }
+                      self.channel.invokeMethod(\"receiveRegionIsChanging\", arguments: data)
+                  }
+              }""")
+              s = s.replace(
+          """    func onMapInteraction() {
+                  if self.mapOSM.locationManager.isTrackingEnabled() && isMovedToLocation
+                      && latestUserLocation != nil && !canSkipFollow && !userLocationWithoutControl
+                  {
+                      canSkipFollow = true
+                      self.mapOSM.stopCamera()
+                  }
+              }""",
+          """    func onMapInteraction() {
+                  DispatchQueue.main.async {
+                      if self.mapOSM.locationManager.isTrackingEnabled() && self.isMovedToLocation
+                          && self.latestUserLocation != nil && !self.canSkipFollow && !self.userLocationWithoutControl
+                      {
+                          self.canSkipFollow = true
+                          self.mapOSM.stopCamera()
+                      }
+                  }
+              }""")
+              s = s.replace(
+          """    func locationChanged(userLocation: CLLocationCoordinate2D, heading: Double) {
+                  let geoMap = userLocation.toUserLocation(heading: heading)
+                  latestUserLocation = userLocation
+                  channel.invokeMethod(\"receiveUserLocation\", arguments: geoMap)
+                  if (!isMovedToLocation || !canSkipFollow) && !userLocationWithoutControl && mapInitialized {
+                      self.mapOSM.locationManager.moveToUserLocation(animated: true)
+                  }
+
+                  if let result = resultFlutter {
+                      result(geoMap)
+                      resultFlutter = nil
+                  }
+              }""",
+          """    func locationChanged(userLocation: CLLocationCoordinate2D, heading: Double) {
+                  let geoMap = userLocation.toUserLocation(heading: heading)
+                  DispatchQueue.main.async {
+                      self.latestUserLocation = userLocation
+                      self.channel.invokeMethod(\"receiveUserLocation\", arguments: geoMap)
+                      if (!self.isMovedToLocation || !self.canSkipFollow) && !self.userLocationWithoutControl && self.mapInitialized {
+                          self.mapOSM.locationManager.moveToUserLocation(animated: true)
+                      }
+                      if let result = self.resultFlutter {
+                          result(geoMap)
+                          self.resultFlutter = nil
+                      }
+                  }
+              }""")
+              open(p,'w').write(s)
+              print('patched', p)
+          PY
       - name: Install pods
         script: |
           cd ios && pod install
