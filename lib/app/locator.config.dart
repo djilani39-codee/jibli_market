@@ -21,7 +21,7 @@ import 'package:market/app/infrastructure/data_sources/local_data_source/discoun
 import 'package:market/app/locator.dart' as _i510;
 import 'package:market/core/controllers/location_controller.dart' as _i368;
 import 'package:market/data/local_data_source/auth_data_source.dart' as _i919;
-import 'package:market/data/local_data_source/cart_Utils.dart' as _i751;
+import 'package:market/data/local_data_source/cart_utils.dart' as _i751;
 import 'package:market/data/local_data_source/discount_local_data_source.dart'
     as _i168;
 import 'package:market/data/local_data_source/local_data_source.dart' as _i1028;
@@ -38,10 +38,8 @@ extension GetItInjectableX on _i174.GetIt {
       environmentFilter,
     );
     final registerModule = _$RegisterModule();
-    await gh.factoryAsync<_i919.Box<dynamic>>(
-      () => registerModule.box(),
-      preResolve: true,
-    );
+    final box = await registerModule.box();
+    gh.singleton<_i919.Box<dynamic>>(() => box);
     gh.singleton<_i368.LocationController>(() => _i368.LocationController());
     gh.lazySingleton<_i558.FlutterSecureStorage>(
         () => registerModule.flutterSecureStorage);
