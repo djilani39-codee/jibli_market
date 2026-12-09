@@ -7,7 +7,7 @@ workflows:
       app_store_connect: Codemagic
     environment:
       flutter: stable
-      xcode: 16.3
+      xcode: 16.4
       cocoapods: default
       vars:
         BUNDLE_ID: "com.jibli.market"
