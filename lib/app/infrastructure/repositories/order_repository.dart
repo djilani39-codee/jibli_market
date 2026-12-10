@@ -1,5 +1,4 @@
 import 'package:dartz/dartz.dart';
-import 'package:injectable/injectable.dart';
 import 'package:market/app/infrastructure/data_sources/remote_data_source/address_remote_datasource.dart';
 
 import '../../../models/address.dart';
@@ -73,7 +72,7 @@ class OrderRepository {
     newOrder.user = currentUser;
     newOrder.deliveryAddress = currentAddress;
     newOrder.active = false;
-    if (reward != null && reward.value != null) {
+    if (reward != null && reward.value != null && (reward.type == RewardType.discount || reward.value == 1000)) {
       reward.value == 1000
           ? newOrder.hint = 'توصيل مجاني'
           : newOrder.hint = '${reward.value.toString()}  تخفيض بقيمة ';

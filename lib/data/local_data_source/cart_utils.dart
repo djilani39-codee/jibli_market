@@ -173,10 +173,18 @@ class CartUtils {
 
     return totalProducts + totalOptions;
   }
+  double productsSubtotal() {
+    double total = 0;
+    for (final p in products) {
+      total += p.price * p.quantity;
+    }
+    return total;
+  }
+
   double productTotalPriceWithOptions(Offer product) {
     final order = getProduct(product);
     if (order == null) return 0;
-    return (order.product.price + optionsPrice(order.options ?? [])) * order.quantity;
+    return (order.product.price + optionsPrice(order.options)) * order.quantity;
   }
   double optionsPrice(List<Option> options) {
     return options.fold(
@@ -200,7 +208,7 @@ class CartUtils {
     final index = cart.indexWhere((e) => e.product.id == product.id);
     if (index == -1) return;
 
-    final currentOptions = List<Option>.from(cart[index].options ?? []);
+    final currentOptions = List<Option>.from(cart[index].options);
 
     // Avoid duplicates
     if (currentOptions.any((o) => o.id == option.id)) return;
@@ -220,7 +228,7 @@ class CartUtils {
     final index = cart.indexWhere((e) => e.product.id == product.id);
     if (index == -1) return;
 
-    final currentOptions = List<Option>.from(cart[index].options ?? [])
+    final currentOptions = List<Option>.from(cart[index].options)
       ..removeWhere((o) => o.id == option.id);
 
     cart[index] = cart[index].copyWith(options: currentOptions);
@@ -236,7 +244,7 @@ class CartUtils {
     final index = cart.indexWhere((e) => e.product.id == product.id);
     if (index == -1) return;
 
-    final currentOptions = List<Option>.from(cart[index].options ?? []);
+    final currentOptions = List<Option>.from(cart[index].options);
     final exists = currentOptions.any((o) => o.id == option.id);
 
     if (exists) {

@@ -5,10 +5,8 @@ import 'package:market/models/order.dart';
 import 'package:market/models/user.dart';
 
 import '../../../app/locator.dart';
-import '../../../core/constants/url.dart';
 import '../../../models/address.dart';
 import '../../../models/gift.dart';
-import '../../../models/market_category.dart';
 import '../../../models/order_status.dart';
 import '../../../models/payment.dart';
 import '../../../models/product_order.dart';
@@ -53,7 +51,7 @@ Future<OrderResponse?> addOrderService({
   newOrder.user = user;
   newOrder.deliveryAddress = currentAddress;
   newOrder.active = false;
-  if (reward != null && reward.value != null) {
+  if (reward != null && reward.value != null && (reward.type == RewardType.discount || reward.value == 1000)) {
     reward.value == 1000
         ? newOrder.hint = 'توصيل مجاني'
         : newOrder.hint = '${reward.value.toString()}  تخفيض بقيمة ';

@@ -1,6 +1,6 @@
 class AppVersion {
   /// Build number sent to backend for feature gating.
   /// Bump together with pubspec/android/local.properties.
-  static const int code = 121;
+  static const int code = 122;
   static const String name = '4.8.13';
 }

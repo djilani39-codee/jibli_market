@@ -272,10 +272,21 @@ class _CartScreenState extends State<CartScreen> {
       child: BlocListener<AddOrderVm, BaseState<OrderResponse>>(
         listener: (context, state) {
           if (state.isSuccess && (state.data?.success ?? false)) {
+            final applied = reward.value;
+            final leftover = applied?.type == RewardType.discount
+                ? (applied!.value ?? 0) - sl<CartUtils>().productsSubtotal()
+                : 0.0;
             _showSuccessDialog();
             sl<CartUtils>().clearCart();
             noteController.clear();
-            sl<DiscountStorageController>().deleteReward();
+            if (applied != null && leftover > 0) {
+              sl<DiscountStorageController>().saveReward(Reward(
+                  type: RewardType.discount,
+                  value: leftover.round(),
+                  title: applied.title));
+            } else {
+              sl<DiscountStorageController>().deleteReward();
+            }
             return;
           }
           if (state.exception != null) {
@@ -500,6 +511,22 @@ class _CartScreenState extends State<CartScreen> {
     return ValueListenableBuilder(
       valueListenable: reward,
       builder: (context, value, state) {
+        if (value != null && value.type != RewardType.discount) {
+          return Container(
+            margin: const EdgeInsets.all(5),
+            padding: const EdgeInsets.all(10),
+            width: context.width,
+            decoration: BoxDecoration(
+                color: Theme.of(context).primaryColor,
+                borderRadius: BorderRadius.circular(5)),
+            child: Text(
+              value.type == RewardType.freeDelivery
+                  ? 'free_next_delivery'.tr()
+                  : value.title ?? '',
+              style: const TextStyle(color: Colors.white),
+            ),
+          );
+        }
         if (value?.type == RewardType.discount) {
           return ClipPath(
             clipper: TicketClipper(37.5, 10),
