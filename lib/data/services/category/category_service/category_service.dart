@@ -6,6 +6,7 @@ import '../../../../core/constants/app_version.dart';
 import '../../../../core/custom_interceptor.dart';
 import '../../../../models/address.dart';
 import '../../../../models/category.dart';
+import '../../../../models/delivery_company.dart';
 import '../../../../models/market_category.dart';
 import '../../../../models/product.dart';
 import '../../../local_data_source/local_data_source.dart';
@@ -99,6 +100,7 @@ Future<ResponseMarketCategory> getMarketsCategoriesService(
     sl<LocalDataSource>().setValue(
         LocaleDataKeys.wheel_of_fortune, response.data["wheel_of_fortune"]);
   }
+  DeliveryCompanies.update(response.data["delivery_companies"]);
   if (response.data["admin_phone"] != null) {
     sl<LocalDataSource>()
         .setValue(LocaleDataKeys.admin_phone, response.data["admin_phone"]);
