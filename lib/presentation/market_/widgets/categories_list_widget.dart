@@ -15,7 +15,9 @@ import 'package:shimmer/shimmer.dart';
 import '../../../../utils/ui/mbutton.dart';
 import '../../../app/application/market_categories_bloc/market_category_bloc.dart';
 import '../../../models/market.dart';
+import '../../../models/delivery_company.dart';
 import '../../../models/market_category.dart';
+import '../../delivery_companies/delivery_companies_view.dart';
 import '../../../models/media.dart';
 import '../../../models/product.dart';
 import '../../offers/offers_list.dart';
@@ -80,6 +82,49 @@ class _HomeCategoriesListWidgetState extends State<HomeCategoriesListWidget>
                 ),
               ),
             ),
+            if (DeliveryCompanies.current.isNotEmpty)
+              SliverToBoxAdapter(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 8, 12, 4),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(14),
+                    onTap: () async {
+                      await Navigator.of(context).push(
+                        MaterialPageRoute(
+                          builder: (_) => const DeliveryCompaniesView(),
+                        ),
+                      );
+                      if (mounted) setState(() {});
+                    },
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                          horizontal: 14, vertical: 12),
+                      decoration: BoxDecoration(
+                        color: Theme.of(context).primaryColor,
+                        borderRadius: BorderRadius.circular(14),
+                      ),
+                      child: Row(
+                        children: [
+                          const Icon(Icons.delivery_dining, color: Colors.white),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: Text(
+                              DeliveryCompanies.selected == null
+                                  ? 'Ï┤Ï▒┘âÏºÏ¬ Ïº┘äÏ¬┘êÏÁ┘è┘ä'
+                                  : 'Ïº┘äÏ¬┘êÏÁ┘è┘ä Ï╣Ï¿Ï▒: ${DeliveryCompanies.selected!.name}',
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
+                          ),
+                          const Icon(Icons.chevron_right, color: Colors.white),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
             SliverPersistentHeader(
               pinned: true,
               delegate: _TabBarDelegate(
