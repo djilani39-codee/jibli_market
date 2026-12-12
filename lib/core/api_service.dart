@@ -2,7 +2,6 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart';
 
 import 'exceptions/exceptions.dart';
 
@@ -253,8 +252,10 @@ Future<T> apiInterceptor<T>({
   } catch (e) {
     if (e is Exceptions) rethrow;
 
+    // FormatException carries a clean server message; e.toString() would
+    // prefix it with "FormatException: ".
     final exception = Exceptions.other(
-      e.toString(),
+      e is FormatException ? e.message : e.toString(),
     );
 
     (onOtherError ?? orElse)(exception);
