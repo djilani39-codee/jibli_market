@@ -14,6 +14,7 @@ import 'package:market/core/controllers/location_controller.dart';
 import 'package:market/core/exceptions/exceptions.dart';
 import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:market/data/local_data_source/cart_utils.dart';
+import 'package:market/models/delivery_company.dart';
 import 'package:market/data/local_data_source/discount_local_data_source.dart';
 import 'package:market/data/local_data_source/delivery_offers.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
@@ -62,6 +63,8 @@ class CartScreen extends StatefulWidget {
 
 class _CartScreenState extends State<CartScreen> {
   final TextEditingController noteController = TextEditingController();
+  final TextEditingController companyMessageController =
+      TextEditingController();
 
   // late final DiscountBloc _discountBloc;
   // late final OrderBloc _orderBloc;
@@ -143,6 +146,12 @@ class _CartScreenState extends State<CartScreen> {
       return;
     }
 
+    if (DeliveryCompanies.selected != null &&
+        companyMessageController.text.trim().isEmpty) {
+      showErrorToast('الصق رسالة شركة التوصيل قبل تأكيد الطلب');
+      return;
+    }
+
     if (widget.args.marketID.isEmpty) {
       // _showSnackBar('تعذر تحديد المتجر الحالي');
       return;
@@ -175,11 +184,44 @@ class _CartScreenState extends State<CartScreen> {
         products: products,
         address: address,
         deliveryFee: deliveryFee,
-        note: noteController.text.trim().isEmpty
-            ? null
-            : noteController.text.trim(),
+        note: _orderNote(),
         serviceFee: _serviceFee,
         reward: reward);
+  }
+
+  String? _orderNote() {
+    final company = DeliveryCompanies.selected;
+    final userNote = noteController.text.trim();
+    final companyNote = company == null
+        ? ''
+        : 'شركة التوصيل: ${company.name}\nرسالة الشركة: ${companyMessageController.text.trim()}';
+    final note = [userNote, companyNote].where((e) => e.isNotEmpty).join('\n');
+    return note.isEmpty ? null : note;
+  }
+
+  Widget _buildDeliveryCompanySection() {
+    final company = DeliveryCompanies.selected;
+    if (company == null) return const SizedBox.shrink();
+    return Container(
+      color: Colors.white,
+      padding: const EdgeInsets.all(12),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('التوصيل عبر: ${company.name}',
+              style: const TextStyle(fontWeight: FontWeight.w700)),
+          const SizedBox(height: 8),
+          TextField(
+            controller: companyMessageController,
+            maxLines: 3,
+            decoration: const InputDecoration(
+              hintText: 'الصق هنا رسالة الطلب التي استلمتها من شركة التوصيل',
+              border: OutlineInputBorder(),
+            ),
+          ),
+        ],
+      ),
+    );
   }
 
   Future<void> _showSuccessDialog() {
@@ -279,6 +321,8 @@ class _CartScreenState extends State<CartScreen> {
             _showSuccessDialog();
             sl<CartUtils>().clearCart();
             noteController.clear();
+            companyMessageController.clear();
+            DeliveryCompanies.selected = null;
             if (applied != null && leftover > 0) {
               sl<DiscountStorageController>().saveReward(Reward(
                   type: RewardType.discount,
@@ -619,6 +663,7 @@ class _CartScreenState extends State<CartScreen> {
         _buildServiceFee(),
         _buildPreparationFee(),
         _buildCouponSection(),
+        _buildDeliveryCompanySection(),
         _buildNoteSection(),
         const SizedBox(height: 5),
         _buildProductsList(products),

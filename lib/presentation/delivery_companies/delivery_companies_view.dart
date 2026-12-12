@@ -149,7 +149,10 @@ class _DeliveryCompaniesViewState extends State<DeliveryCompaniesView> {
                     ElevatedButton(
                       onPressed: selected == null
                           ? null
-                          : () => Navigator.of(context).pop(selected),
+                          : () {
+                              DeliveryCompanies.selected = selected;
+                              Navigator.of(context).pop(selected);
+                            },
                       child: const Text('اختيار هذه الشركة'),
                     ),
                   ],

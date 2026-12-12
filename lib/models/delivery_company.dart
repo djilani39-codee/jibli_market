@@ -35,6 +35,9 @@ class DeliveryCompany {
 class DeliveryCompanies {
   static List<DeliveryCompany> current = const [];
 
+  /// Company chosen for the current order, cleared after the order succeeds.
+  static DeliveryCompany? selected;
+
   static void update(dynamic raw) {
     current = raw is List
         ? raw
