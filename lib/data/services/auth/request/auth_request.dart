@@ -26,7 +26,6 @@ class LoginRequest {
     };
   }
 
-
   toJsonApple() {
     return {
       'email': "$id@foodwood.site",
@@ -34,7 +33,20 @@ class LoginRequest {
       if (phone != null) 'phone': phone,
       if (name?.trim().isNotEmpty ?? false) 'name': name,
       if (token != null) "device_token": token,
+    };
+  }
 
+  /// Body for `api/signup_signin` when the provider gives us a real email
+  /// (Google sign-up). Unlike [toJsonApple], the email is not derived from
+  /// [id]. The phone is optional: accounts can be created without one and the
+  /// number is requested later, when the customer places the first order.
+  toJsonSocial() {
+    return {
+      if (email != null) 'email': email,
+      if (password != null) 'password': password,
+      if (phone != null) 'phone': phone,
+      if (name?.trim().isNotEmpty ?? false) 'name': name,
+      if (token != null) "device_token": token,
     };
   }
 }
