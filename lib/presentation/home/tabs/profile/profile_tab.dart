@@ -26,6 +26,9 @@ class ProfileView extends StatefulWidget {
 }
 
 class _ProfileViewState extends State<ProfileView> {
+  // Points are refreshed from the server by the shell (MainView) at start
+  // and on app resume, then written to the user box this tab listens to —
+  // so they update here without a re-login and without a network call here.
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -131,6 +134,7 @@ class _ProfileViewState extends State<ProfileView> {
               );
               if (wheelRaw == null) return const SizedBox.shrink();
               final wheelState = WheelState.fromJson(wheelRaw);
+              if (!wheelState.active) return const SizedBox.shrink();
               final user = sl<AuthUtils>().getUser(parser: User.fromJson);
               final points = int.tryParse(user?.address ?? "0") ?? 0;
               final threshold = (wheelState.points).toInt();
@@ -148,6 +152,12 @@ class _ProfileViewState extends State<ProfileView> {
                   Icons.stars_outlined,
                   size: 30,
                 ),
+                trailing: const Icon(
+                  Icons.casino_outlined,
+                  size: 22,
+                  color: Colors.grey,
+                ),
+                onTap: () => context.pushNamed(Routes.wheel.name),
               );
             }),
         const SizedBox(

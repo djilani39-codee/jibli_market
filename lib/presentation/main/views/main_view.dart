@@ -16,13 +16,11 @@ import 'package:market/data/local_data_source/auth_data_source.dart';
 import 'package:market/data/local_data_source/local_data_source.dart';
 import 'package:market/data/local_data_source/locale_data_keys.dart';
 import 'package:market/models/user.dart';
-import 'package:market/models/wheel_state.dart';
+import 'package:market/data/services/auth/auth_service.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../../../app/locator.dart';
-import '../../../app/theme/text_styles.dart';
 import '../../../core/notification.dart';
-import '../../../data/local_data_source/discount_local_data_source.dart';
 import '../../../utils/ui/animated_sticky_header/colors.dart';
 
 class MainView extends StatefulWidget {
@@ -39,41 +37,50 @@ class MainView extends StatefulWidget {
 }
 
 class _MainViewState extends State<MainView> with WidgetsBindingObserver {
+  /// Timestamp of the last user refresh, to avoid re-reading on every
+  /// navigation / resume storm.
+  DateTime? _lastUserRefresh;
+
+  /// Re-reads the current user (incl. wheel points) from the server.
+  ///
+  /// Points are added server-side when an order is delivered, but the app
+  /// only read them at sign-in, so the profile stayed stale until the user
+  /// signed out and back in. Refresh on start and whenever the app returns
+  /// to the foreground; the cached value is kept on any failure.
+  Future<void> _refreshUser({bool force = false}) async {
+    final now = DateTime.now();
+    if (!force &&
+        _lastUserRefresh != null &&
+        now.difference(_lastUserRefresh!) < const Duration(minutes: 1)) {
+      return;
+    }
+    _lastUserRefresh = now;
+
+    final user = sl<AuthUtils>().getUser(parser: User.fromJson);
+    if (user == null || user.id == null || user.id!.isEmpty) return;
+
+    try {
+      await refreshCurrentUserService(user: user);
+    } catch (_) {
+      // Offline / server error: keep the cached user (and its points).
+    }
+  }
+
   @override
   void initState() {
     NotificationSetUp.init();
+    WidgetsBinding.instance.addObserver(this);
 
-    sl<Box>().listenable(
-        keys: [LocaleDataKeys.wheel_of_fortune.name]).addListener(hasRewards);
+    _refreshUser(force: true);
 
     super.initState();
   }
 
-  Future<void> hasRewards() async {
-    final data = sl<LocalDataSource>()
-        .getValue(LocaleDataKeys.wheel_of_fortune, defaultValue: null);
-
-    if (data == null) return;
-
-    final wheelState = WheelState.fromJson(data);
-
-    if (!wheelState.active) return;
-
-    final user = sl<AuthUtils>().getUser(
-      parser: User.fromJson,
-    );
-
-    final points = int.tryParse(user?.address ?? "0") ?? 0;
-
-    if (points < wheelState.points) return;
-
-    final reward = await sl<DiscountStorageController>().getReward();
-
-    if (reward != null) return;
-
-    if (!mounted) return;
-
-    context.pushNamed(Routes.wheel.name);
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state == AppLifecycleState.resumed) {
+      _refreshUser();
+    }
   }
 
   @override
@@ -81,6 +88,10 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
+
+  // The wheel of fortune is reachable from the profile tab only
+  // (see ProfileView). No points row is shown in this header, and the wheel
+  // no longer auto-opens over other screens.
 
   @override
   Widget build(BuildContext context) {
@@ -143,13 +154,6 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
                             final user = sl<AuthUtils>().getUser(
                               parser: User.fromJson,
                             );
-                            final data = sl<LocalDataSource>().getValue(
-                                LocaleDataKeys.wheel_of_fortune,
-                                defaultValue: null);
-                            final wheelState =
-                                data != null ? WheelState.fromJson(data) : null;
-                            final points =
-                                int.tryParse(user?.address ?? "0") ?? 0;
                             return Column(
                               mainAxisAlignment: MainAxisAlignment.center,
                               crossAxisAlignment: CrossAxisAlignment.start,
@@ -184,34 +188,8 @@ class _MainViewState extends State<MainView> with WidgetsBindingObserver {
                                       ],
                                     ),
                                   ),
-                                if (user != null)
-                                  GestureDetector(
-                                    onTap: () =>
-                                        context.pushNamed(Routes.wheel.name),
-                                    child: Row(
-                                      children: [
-                                        Text(
-                                          points <= 10
-                                              ? '$points نقاط '
-                                              : '$points نقطة ',
-                                          style: TextStyles.caption
-                                              .copyWith(color: scheme.primary),
-                                        ),
-                                        Text(
-                                            '/${wheelState?.points ?? 1050}',
-                                            style: TextStyles.caption.copyWith(
-                                              color: scheme.primary,
-                                              fontWeight: FontWeight.w600,
-                                            )),
-                                        const SizedBox(width: 4),
-                                        Icon(
-                                          Icons.casino_outlined,
-                                          size: 16,
-                                          color: scheme.primary,
-                                        ),
-                                      ],
-                                    ),
-                                  ),
+                                // Wheel of fortune lives in the profile tab
+                                // only; nothing wheel-related is shown here.
                               ],
                             );
                           })
